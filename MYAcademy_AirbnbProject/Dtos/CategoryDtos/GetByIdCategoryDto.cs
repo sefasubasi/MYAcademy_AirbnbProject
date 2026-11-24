@@ -1,6 +1,6 @@
 ﻿namespace MYAcademy_AirbnbProject.Dtos.CategoryDtos
 {
-    public class GetCategoryDto
+    public class GetByIdCategoryDto
     {
         public string CategoryId { get; set; }
         public string CategoryName { get; set; }
