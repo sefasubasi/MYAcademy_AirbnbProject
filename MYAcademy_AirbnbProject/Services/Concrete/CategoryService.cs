@@ -13,12 +13,15 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
     {
         private readonly IMongoCollection<Category> _categoryCollection;
         private readonly IMapper _mapper;
-        public CategoryService(IOptions<MongoDbSettings> mongoDbSettings)
+        public CategoryService(IOptions<MongoDbSettings> mongoDbSettings, IMapper mapper)
         {
-            var mongoClient = new MongoClient(mongoDbSettings.Value.ConnectionString);//database bağlantı adresi
-            var mongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);//database adı
-            _categoryCollection = mongoDatabase.GetCollection<Category>(mongoDbSettings.Value.CategoryCollectionName);//tablo
+            var mongoClient = new MongoClient(mongoDbSettings.Value.ConnectionString);
+            var mongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);
 
+            _categoryCollection = mongoDatabase.GetCollection<Category>(
+                mongoDbSettings.Value.CategoryCollectionName);
+
+            _mapper = mapper;
         }
 
         public async Task CreateCategoryAsync(CreateCategoryDto createCategoryDto)

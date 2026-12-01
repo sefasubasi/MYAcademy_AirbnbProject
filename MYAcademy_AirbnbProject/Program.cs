@@ -1,33 +1,21 @@
-//using MYAcademy_AirbnbProject.Settings.MongoDbSettings;
+using MYAcademy_AirbnbProject.Services.Abstract;
+using MYAcademy_AirbnbProject.Services.Concrete;
+using MYAcademy_AirbnbProject.Settings;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// MongoDB Ayarları
-//using MYAcademy_AirbnbProject.Settings;
+// MongoDB Settings
+builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection("MongoDbSettings"));
 
-//builder.Services.Configure<MongoDbSettings>(
-//    builder.Configuration.GetSection("MongoDbSettings"));
+// AutoMapper
+builder.Services.AddAutoMapper(typeof(Program).Assembly);
 
-//// MongoDB Client
-//builder.Services.AddSingleton<IMongoClient>(sp =>
-//{
-//    var connectionString = builder.Configuration
-//        .GetValue<string>("MongoDbSettings:ConnectionString");
-
-//    return new MongoClient(connectionString);
-//});
-
-//// MongoDB Database
-//builder.Services.AddSingleton<IMongoDatabase>(sp =>
-//{
-//    var client = sp.GetRequiredService<IMongoClient>();
-
-//    var databaseName = builder.Configuration
-//        .GetValue<string>("MongoDbSettings:DatabaseName");
-
-//    return client.GetDatabase(databaseName);
-//});
+// Dependency Injection
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<ICityService, CityService>();
 
 
+//Select CategoryName,CategoryId,ProductName From TblCategory Inner Join TblProduct On TblCAtegory.Productd=TblProduct.ProductId
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 

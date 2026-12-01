@@ -10,6 +10,5 @@
         public string AppUserCollectionName { get; set; }
         public string ReservationCollectionName { get; set; }
         public string ReviewCollectionName { get; set; }
-
     }
 }
