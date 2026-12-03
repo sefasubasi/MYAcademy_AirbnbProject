@@ -13,6 +13,7 @@ builder.Services.AddAutoMapper(typeof(Program).Assembly);
 // Dependency Injection
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICityService, CityService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 
 
 //Select CategoryName,CategoryId,ProductName From TblCategory Inner Join TblProduct On TblCAtegory.Productd=TblProduct.ProductId
