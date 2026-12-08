@@ -28,16 +28,6 @@ namespace MYAcademy_AirbnbProject.Mapping
             CreateMap<City, ResultCityDto>().ReverseMap();
             CreateMap<City, GetByIdCityDto>().ReverseMap();
 
-            CreateMap<Review, CreateReviewDto>().ReverseMap();
-            CreateMap<Review, UpdateReviewDto>().ReverseMap();
-            CreateMap<Review, ResultReviewDto>().ReverseMap();
-            CreateMap<Review, GetByIdReviewDto>().ReverseMap();
-
-            CreateMap<AppUser, CreateAppUserDto>().ReverseMap();
-
-            CreateMap<Review, ResultReviewWithAppUsersDto>().ForMember(x=>x.FirstName, opt=>opt.Ignore()).ForMember(x=>x.LastName, opt => opt.Ignore());
-
-
         }
 
     }
