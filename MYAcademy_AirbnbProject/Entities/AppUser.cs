@@ -16,6 +16,7 @@ namespace MYAcademy_AirbnbProject.Entities
         public string ProfileImageUrl { get; set; }
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
         public bool IsActive { get; set; } = true;
+        public string Country { get; set; }
 
     }
 }

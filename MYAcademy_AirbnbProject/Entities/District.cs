@@ -1,0 +1,17 @@
+﻿using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+
+namespace MYAcademy_AirbnbProject.Entities
+{
+    public class District
+    {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
+        public string DistrictId { get; set; }
+        public string DistrictName { get; set; }
+        public string CityId { get; set; }
+        public string Description { get; set; }
+        public string ImageUrl { get; set; }
+        public bool IsActive { get; set; } = true;
+    }
+}

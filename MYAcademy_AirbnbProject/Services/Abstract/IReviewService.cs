@@ -9,5 +9,11 @@ namespace MYAcademy_AirbnbProject.Services.Abstract
         Task UpdateReviewAsync(UpdateReviewDto updateReviewDto);
         Task DeleteReviewAsync(string id);
         Task<GetByIdReviewDto> GetByIdReviewAsync(string id);
+        Task<double> GetAverageRatingAsync();
+        Task<long> GetPublishedReviewCountAsync();
+        Task<long> GetTotalReviewCountAsync();
+        Task<long> GetLast30DaysReviewCountAsync();
+
+        Task<List<ResultReviewWithAppUsersDto>> GetAllReviewsWithAppUsersAsync();
     }
 }

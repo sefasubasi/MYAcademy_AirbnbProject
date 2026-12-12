@@ -1,0 +1,493 @@
+﻿@model MYAcademy_AirbnbProject.Dtos.HouseDtos.GetByIdHouseDto
+
+@{
+    ViewData["Title"] = "Konaklama Güncelle";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+}
+
+<style>
+    .hu-page {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .hu-card {
+        background: var(--surface, #fff);
+        border: 1px solid var(--line, #e5e7eb);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .hu-card-head {
+        padding: 22px 26px;
+        border-bottom: 1px solid var(--line, #e5e7eb);
+    }
+
+        .hu-card-head h3 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text, #253044);
+        }
+
+        .hu-card-head p {
+            margin: 6px 0 0;
+            color: var(--muted, #7b8494);
+            font-size: 13px;
+        }
+
+    .hu-body {
+        padding: 26px;
+    }
+
+    .hu-section {
+        margin-bottom: 28px;
+    }
+
+    .hu-section-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text, #253044);
+        margin-bottom: 17px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--line, #e5e7eb);
+    }
+
+    .hu-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .hu-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+    }
+
+        .hu-field.full {
+            grid-column: 1 / -1;
+        }
+
+    .hu-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text, #253044);
+    }
+
+    .hu-control {
+        width: 100%;
+        min-height: 43px;
+        padding: 10px 12px;
+        border: 1px solid var(--line, #dfe3e8);
+        border-radius: 8px;
+        background: var(--surface, #fff);
+        color: var(--text, #253044);
+        font-size: 13px;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+        box-sizing: border-box;
+    }
+
+        .hu-control:focus {
+            border-color: var(--accent-dark, #c18a28);
+            box-shadow: 0 0 0 3px rgba(193,138,40,.12);
+        }
+
+    textarea.hu-control {
+        min-height: 115px;
+        resize: vertical;
+    }
+
+    .hu-help {
+        font-size: 11px;
+        color: var(--muted, #7b8494);
+    }
+
+    .hu-image-area {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        padding: 15px;
+        background: var(--accent-soft, #f8f5ee);
+        border: 1px solid var(--line, #e5e7eb);
+        border-radius: 10px;
+    }
+
+    .hu-preview {
+        width: 150px;
+        height: 105px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #e9e9e9;
+    }
+
+    .hu-image-info {
+        flex: 1;
+        min-width: 180px;
+    }
+
+        .hu-image-info strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: var(--text, #253044);
+        }
+
+        .hu-image-info span {
+            font-size: 11px;
+            color: var(--muted, #7b8494);
+        }
+
+    .hu-status-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .hu-status-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 15px;
+        border: 1px solid var(--line, #e5e7eb);
+        border-radius: 9px;
+        cursor: pointer;
+        background: var(--surface, #fff);
+    }
+
+        .hu-status-item input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--accent-dark, #c18a28);
+        }
+
+        .hu-status-item span {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text, #253044);
+        }
+
+    .hu-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line, #e5e7eb);
+    }
+
+    .hu-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 42px;
+        padding: 0 20px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid transparent;
+    }
+
+    .hu-btn-primary {
+        background: var(--accent-dark, #bd8625);
+        color: #fff;
+    }
+
+        .hu-btn-primary:hover {
+            filter: brightness(.94);
+            color: #fff;
+        }
+
+    .hu-btn-secondary {
+        background: var(--surface, #fff);
+        border-color: var(--line, #dfe3e8);
+        color: var(--text, #253044);
+    }
+
+        .hu-btn-secondary:hover {
+            background: var(--accent-soft, #f8f5ee);
+        }
+
+    @@media(max-width: 700px) {
+        .hu-body {
+            padding: 17px;
+        }
+
+        .hu-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hu-field.full {
+            grid-column: auto;
+        }
+
+        .hu-status-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hu-actions {
+            flex-direction: column;
+        }
+
+        .hu-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="hu-page">
+
+    <section class="page-head">
+        <div>
+            <h1>Konaklama Güncelle</h1>
+            <p>Konaklama bilgilerini düzenleyebilir ve değişiklikleri kaydedebilirsiniz.</p>
+        </div>
+
+        <a asp-controller="House"
+           asp-action="HouseList"
+           class="hu-btn hu-btn-secondary">
+            Listeye Dön
+        </a>
+    </section>
+
+    <div class="hu-card">
+
+        <div class="hu-card-head">
+            <h3>Konaklama Bilgileri</h3>
+            <p>Seçili konaklama ilanının bilgilerini düzenleyin.</p>
+        </div>
+
+        <div class="hu-body">
+
+            <form asp-controller="House"
+                  asp-action="UpdateHouse"
+                  method="post">
+
+                <input type="hidden" asp-for="HouseId" />
+                <input type="hidden" asp-for="CreatedDate" />
+
+                @for (int i = 0; i < (Model.Images?.Count ?? 0); i++)
+                {
+                    <input type="hidden" name="Images[@i]" value="@Model.Images[i]" />
+                }
+
+                @for (int i = 0; i < (Model.AmenityIds?.Count ?? 0); i++)
+                {
+                    <input type="hidden" name="AmenityIds[@i]" value="@Model.AmenityIds[i]" />
+                }
+
+                <div class="hu-section">
+
+                    <div class="hu-section-title">Genel Bilgiler</div>
+
+                    <div class="hu-grid">
+
+                        <div class="hu-field">
+                            <label asp-for="Title" class="hu-label">Konaklama Başlığı</label>
+                            <input asp-for="Title" class="hu-control" required />
+                        </div>
+
+                        <div class="hu-field">
+                            <label asp-for="Address" class="hu-label">Adres</label>
+                            <input asp-for="Address" class="hu-control" required />
+                        </div>
+
+                        <div class="hu-field full">
+                            <label asp-for="Description" class="hu-label">Açıklama</label>
+                            <textarea asp-for="Description"
+                                      class="hu-control"
+                                      rows="4"></textarea>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="hu-section">
+
+                    <div class="hu-section-title">Konum ve Kategori</div>
+
+                    <div class="hu-grid">
+
+                        <div class="hu-field">
+                            <label asp-for="CityId" class="hu-label">Şehir</label>
+
+                            <select asp-for="CityId" class="hu-control" required>
+                                <option value="">Şehir Seçiniz</option>
+
+                                @foreach (var city in ViewBag.Cities)
+                                {
+                                    <option value="@city.CityId">@city.CityName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="hu-field">
+                            <label asp-for="CategoryId" class="hu-label">Kategori</label>
+
+                            <select asp-for="CategoryId" class="hu-control" required>
+                                <option value="">Kategori Seçiniz</option>
+
+                                @foreach (var category in ViewBag.Categories)
+                                {
+                                    <option value="@category.CategoryId">@category.CategoryName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="hu-field full">
+                            <label asp-for="DistrictId" class="hu-label">Bölge ID</label>
+                            <input asp-for="DistrictId" class="hu-control" />
+                            <span class="hu-help">Şimdilik bölge kimliği üzerinden düzenlenmektedir.</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="hu-section">
+
+                    <div class="hu-section-title">Konaklama Kapasitesi ve Fiyat</div>
+
+                    <div class="hu-grid">
+
+                        <div class="hu-field">
+                            <label asp-for="PricePerNight" class="hu-label">Gecelik Fiyat (₺)</label>
+                            <input asp-for="PricePerNight"
+                                   type="number"
+                                   step="0.01"
+                                   min="0"
+                                   class="hu-control"
+                                   required />
+                        </div>
+
+                        <div class="hu-field">
+                            <label asp-for="GuestCapacity" class="hu-label">Misafir Kapasitesi</label>
+                            <input asp-for="GuestCapacity"
+                                   type="number"
+                                   min="1"
+                                   class="hu-control" />
+                        </div>
+
+                        <div class="hu-field">
+                            <label asp-for="BedroomCount" class="hu-label">Yatak Odası</label>
+                            <input asp-for="BedroomCount"
+                                   type="number"
+                                   min="0"
+                                   class="hu-control" />
+                        </div>
+
+                        <div class="hu-field">
+                            <label asp-for="BedCount" class="hu-label">Yatak Sayısı</label>
+                            <input asp-for="BedCount"
+                                   type="number"
+                                   min="0"
+                                   class="hu-control" />
+                        </div>
+
+                        <div class="hu-field">
+                            <label asp-for="BathroomCount" class="hu-label">Banyo Sayısı</label>
+                            <input asp-for="BathroomCount"
+                                   type="number"
+                                   min="0"
+                                   class="hu-control" />
+                        </div>
+
+                        <div class="hu-field">
+                            <label asp-for="SquareMeters" class="hu-label">Metrekare</label>
+                            <input asp-for="SquareMeters"
+                                   type="number"
+                                   min="0"
+                                   class="hu-control" />
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="hu-section">
+
+                    <div class="hu-section-title">Kapak Görseli</div>
+
+                    <div class="hu-image-area">
+
+                        <img id="houseImagePreview"
+                             class="hu-preview"
+                             src="@Model.ImageUrl"
+                             alt="Konaklama görseli"
+                             onerror="this.style.display='none'" />
+
+                        <div class="hu-image-info">
+                            <strong>Kapak Görseli URL</strong>
+                            <span>Görsel bağlantısını değiştirdiğinizde önizleme güncellenir.</span>
+                        </div>
+
+                    </div>
+
+                    <div class="hu-field" style="margin-top:14px;">
+                        <input asp-for="ImageUrl"
+                               id="houseImageUrl"
+                               class="hu-control"
+                               placeholder="https://..." />
+                    </div>
+
+                </div>
+
+                <div class="hu-section">
+
+                    <div class="hu-section-title">Yayın ve Durum Ayarları</div>
+
+                    <div class="hu-status-grid">
+
+                        <label class="hu-status-item">
+                            <input asp-for="IsActive" />
+                            <span>Aktif</span>
+                        </label>
+
+                        <label class="hu-status-item">
+                            <input asp-for="IsPublished" />
+                            <span>Yayında</span>
+                        </label>
+
+                        <label class="hu-status-item">
+                            <input asp-for="IsFeatured" />
+                            <span>Öne Çıkan</span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <div class="hu-actions">
+
+                    <a asp-controller="House"
+                       asp-action="HouseList"
+                       class="hu-btn hu-btn-secondary">
+                        İptal
+                    </a>
+
+                    <button type="submit" class="hu-btn hu-btn-primary">
+                        Değişiklikleri Kaydet
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const imageUrl = document.getElementById("houseImageUrl");
+        const preview = document.getElementById("houseImagePreview");
+
+        if (imageUrl && preview) {
+            imageUrl.addEventListener("input", function() {
+                preview.style.display = "block";
+                preview.src = this.value;
+            });
+        }
+    });
+</script>

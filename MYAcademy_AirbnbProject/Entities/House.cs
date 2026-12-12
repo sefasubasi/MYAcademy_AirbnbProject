@@ -1,4 +1,5 @@
-﻿using MongoDB.Bson;
+﻿
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace MYAcademy_AirbnbProject.Entities
@@ -12,8 +13,8 @@ namespace MYAcademy_AirbnbProject.Entities
         public string Description { get; set; }
         public string CityId { get; set; }
         public string CategoryId { get; set; }
+        public string DistrictId { get; set; }
         public string Address { get; set; }
-        public string District { get; set; }
         public decimal PricePerNight { get; set; }
         public int GuestCapacity { get; set; }
         public int BedroomCount { get; set; }
@@ -22,9 +23,10 @@ namespace MYAcademy_AirbnbProject.Entities
         public int SquareMeters { get; set; }
         public string ImageUrl { get; set; }
         public List<string> Images { get; set; } = new();
-        public List<string> Amenities { get; set; } = new();
+        public List<string> AmenityIds { get; set; } = new();
         public bool IsActive { get; set; } = true;
+        public bool IsPublished { get; set; } = false;
+        public bool IsFeatured { get; set; } = false;
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
-
     }
 }

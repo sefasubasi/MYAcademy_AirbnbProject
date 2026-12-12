@@ -1,0 +1,435 @@
+﻿@using MYAcademy_AirbnbProject.Dtos.HouseDtos
+@model List<ResultHouseDto>
+
+@{
+    ViewData["Title"] = "Konaklama Listesi";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var houses = Model ?? new List<ResultHouseDto>();
+
+    var cityNames = ViewBag.CityNames as Dictionary<string, string>
+                    ?? new Dictionary<string, string>();
+
+    var categoryNames = ViewBag.CategoryNames as Dictionary<string, string>
+                        ?? new Dictionary<string, string>();
+
+    var rowNo = 0;
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<style>
+    .hl-table {
+        min-width: 1100px;
+    }
+
+        .hl-table .c-no {
+            width: 55px;
+        }
+
+    .hl-house {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 220px;
+    }
+
+    .hl-image {
+        width: 65px;
+        height: 55px;
+        border-radius: var(--radius-s);
+        object-fit: cover;
+        flex-shrink: 0;
+        background: var(--accent-soft);
+    }
+
+    .hl-image-empty {
+        width: 65px;
+        height: 55px;
+        border-radius: var(--radius-s);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+        flex-shrink: 0;
+    }
+
+    .hl-house-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+        .hl-house-info strong {
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        .hl-house-info small {
+            color: var(--muted);
+            font-size: 11px;
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+    .hl-status {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        min-width: 150px;
+    }
+
+    .hl-price {
+        font-weight: 700;
+        color: var(--accent-dark);
+        white-space: nowrap;
+    }
+
+    .hl-capacity {
+        white-space: nowrap;
+    }
+
+    .hl-empty {
+        text-align: center;
+        padding: 45px 15px !important;
+        color: var(--muted);
+    }
+
+    .hl-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 15px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .hl-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+        .hl-actions form {
+            margin: 0;
+        }
+
+    @@media (max-width: 760px) {
+        .hl-table {
+            min-width: 0;
+        }
+
+            .hl-table thead {
+                display: none;
+            }
+
+            .hl-table tbody tr {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+                padding: 15px;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .hl-table tbody td {
+                border: none;
+                padding: 5px !important;
+                min-width: 0;
+            }
+
+                .hl-table tbody td.c-no {
+                    display: none;
+                }
+
+                .hl-table tbody td.c-house {
+                    grid-column: 1 / -1;
+                }
+
+                    .hl-table tbody td.c-house::before {
+                        display: none;
+                    }
+
+                .hl-table tbody td::before {
+                    content: attr(data-label);
+                    display: block;
+                    color: var(--muted);
+                    font-size: 10px;
+                    margin-bottom: 5px;
+                }
+
+                .hl-table tbody td[data-label="İşlemler"] {
+                    grid-column: 1 / -1;
+                }
+
+        .hl-foot {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+    }
+
+    td[data-label="İşlemler"] {
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .house-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        white-space: nowrap;
+    }
+
+        .house-actions form {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 !important;
+            padding: 0;
+        }
+
+    .house-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 76px;
+        height: 36px;
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .house-action-edit {
+        color: #946719;
+        background: #fbf5e8;
+        border-color: #f0dfb9;
+    }
+
+        .house-action-edit:hover {
+            color: #fff;
+            background: #bd8625;
+            border-color: #bd8625;
+        }
+
+    .house-action-delete {
+        color: #bd4545;
+        background: #fff0f0;
+        border-color: #f3d1d1;
+    }
+
+        .house-action-delete:hover {
+            color: #fff;
+            background: #c94c4c;
+            border-color: #c94c4c;
+        }
+</style>
+
+<section class="page-head">
+    <div>
+        <h1>Konaklamalar</h1>
+        <p>Platformdaki konaklama ilanlarını görüntüleyin ve yönetin.</p>
+    </div>
+
+    <div class="page-actions">
+        <a class="btn btn-accent"
+           asp-controller="House"
+           asp-action="CreateHouse">
+            + Yeni Konaklama Ekle
+        </a>
+    </div>
+</section>
+
+<section class="card" aria-labelledby="houseTableTitle">
+
+    <div class="card-head"
+         style="padding-bottom:16px;border-bottom:1px solid var(--line)">
+
+        <h2 id="houseTableTitle">
+            Tüm Konaklamalar
+            <span class="count-chip">@houses.Count</span>
+        </h2>
+
+        <span class="meta">Kayıt sırasına göre</span>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table hl-table">
+
+            <thead>
+                <tr>
+                    <th class="c-no">#</th>
+                    <th>Konaklama</th>
+                    <th>Şehir</th>
+                    <th>Kategori</th>
+                    <th>Gecelik Fiyat</th>
+                    <th>Kapasite</th>
+                    <th>Durum</th>
+                    <th>Eklenme Tarihi</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (houses.Any())
+                {
+                    @foreach (var item in houses)
+                    {
+                        rowNo++;
+
+                        var cityName = "Şehir bulunamadı";
+
+                        if (!string.IsNullOrWhiteSpace(item.CityId)
+                            && cityNames.TryGetValue(item.CityId, out var resolvedCity))
+                        {
+                            cityName = resolvedCity;
+                        }
+
+                        var categoryName = "Kategori bulunamadı";
+
+                        if (!string.IsNullOrWhiteSpace(item.CategoryId)
+                            && categoryNames.TryGetValue(item.CategoryId, out var resolvedCategory))
+                        {
+                            categoryName = resolvedCategory;
+                        }
+
+                        <tr>
+                            <td class="c-no" data-label="#">
+                                @rowNo
+                            </td>
+
+                            <td class="c-house" data-label="Konaklama">
+                                <div class="hl-house">
+
+                                    @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                    {
+                                        <img class="hl-image"
+                                             src="@item.ImageUrl"
+                                             alt="@item.Title"
+                                             loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <div class="hl-image-empty">
+                                            Görsel yok
+                                        </div>
+                                    }
+
+                                    <div class="hl-house-info">
+                                        <strong>@item.Title</strong>
+                                        <small>@item.Address</small>
+                                    </div>
+
+                                </div>
+                            </td>
+
+                            <td data-label="Şehir">
+                                @cityName
+                            </td>
+
+                            <td data-label="Kategori">
+                                @categoryName
+                            </td>
+
+                            <td data-label="Gecelik Fiyat">
+                                <span class="hl-price">
+                                    @item.PricePerNight.ToString("N0") ₺
+                                </span>
+                            </td>
+
+                            <td data-label="Kapasite">
+                                <span class="hl-capacity">
+                                    @item.GuestCapacity kişi
+                                </span>
+                            </td>
+
+                            <td data-label="Durum">
+                                <div class="hl-status">
+
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge b-ok">Aktif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge b-done">Pasif</span>
+                                    }
+
+                                    @if (item.IsPublished)
+                                    {
+                                        <span class="badge b-ok">Yayında</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge b-done">Taslak</span>
+                                    }
+
+                                    @if (item.IsFeatured)
+                                    {
+                                        <span class="badge b-done">Öne Çıkan</span>
+                                    }
+
+                                </div>
+                            </td>
+
+                            <td data-label="Eklenme Tarihi">
+                                @item.CreatedDate.ToString("dd.MM.yyyy")
+                            </td>
+
+                            
+                            <td data-label="İşlemler">
+                                <div class="house-actions">
+
+                                    <a asp-controller="House"  asp-action="UpdateHouse" asp-route-id="@item.HouseId" class="house-action-btn house-action-edit" title="Konaklamayı düzenle">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                        Düzenle
+                                    </a>
+
+                                    <form asp-controller="House" asp-action="DeleteHouse" method="post" onsubmit="return confirm('Bu konaklamayı silmek istediğinize emin misiniz?');">
+
+                                        <input type="hidden" name="id" value="@item.HouseId" />
+
+                                        <button type="submit" class="house-action-btn house-action-delete" title="Konaklamayı sil">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                            Sil
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="hl-empty">
+                            Henüz kayıtlı konaklama bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+
+    <div class="hl-foot">
+        <span>Toplam @houses.Count konaklama kaydı listeleniyor.</span>
+        <span>Stayora Yönetim Paneli</span>
+    </div>
+
+</section>

@@ -1,0 +1,158 @@
+﻿using MongoDB.Driver;
+using MYAcademy_AirbnbProject.Dtos.ReservationDtos;
+using MYAcademy_AirbnbProject.Services.Abstract;
+using MYAcademy_AirbnbProject.Settings;
+using MYAcademy_AirbnbProject.Entities;
+using Microsoft.Extensions.Options;
+using AutoMapper;
+
+namespace MYAcademy_AirbnbProject.Services.Concrete
+{
+    public class ReservationService : IReservationService
+    {
+        private readonly IMongoCollection<Reservation> _reservationCollection;
+        private readonly IMongoCollection<House> _houseCollection;
+        private readonly IMapper _mapper;
+
+        public ReservationService(
+            IOptions<MongoDbSettings> mongoDbSettings,
+            IMapper mapper)
+        {
+            var mongoClient = new MongoClient(mongoDbSettings.Value.ConnectionString);
+            var mongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);
+
+            _reservationCollection = mongoDatabase.GetCollection<Reservation>(
+                mongoDbSettings.Value.ReservationCollectionName);
+            
+            _houseCollection = mongoDatabase.GetCollection<House>(
+    mongoDbSettings.Value.HouseCollectionName);
+
+            _mapper = mapper;
+        }
+
+        public async Task CreateReservationAsync(CreateReservationDto createReservationDto)
+        {
+            var house = await ValidateReservationAsync(createReservationDto);
+            var nightCount = (createReservationDto.CheckOutDate.Date - createReservationDto.CheckInDate.Date).Days;
+            var reservation = _mapper.Map<Reservation>(createReservationDto);
+
+            reservation.PricePerNight = house.PricePerNight;
+            reservation.TotalPrice = house.PricePerNight * nightCount;
+            reservation.ReservationStatus = "Pending";
+            reservation.PaymentStatus = "Pending";
+            reservation.CreatedDate = DateTime.UtcNow;
+
+            await _reservationCollection.InsertOneAsync(reservation);
+        }
+
+        public async Task DeleteReservationAsync(string id)
+        {
+            var reservation = await _reservationCollection.Find(x => x.ReservationId == id).FirstOrDefaultAsync();
+
+            if (reservation == null)
+                throw new Exception("Rezervasyon bulunamadı.");
+
+            if (reservation.ReservationStatus == "Completed")
+                throw new Exception("Tamamlanmış rezervasyon iptal edilemez.");
+
+            if (reservation.ReservationStatus == "Cancelled")
+                throw new Exception("Rezervasyon zaten iptal edilmiş.");
+
+            reservation.ReservationStatus = "Cancelled";
+
+            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id,reservation);
+        }
+
+        public async Task<List<ResultReservationDto>> GetAllReservationsAsync()
+        {
+            var values = await _reservationCollection.Find(x => true).ToListAsync();
+            return _mapper.Map<List<ResultReservationDto>>(values);
+        }
+
+        public async Task<GetByIdReservationDto> GetByIdReservationAsync(string id)
+        {
+            var value = await _reservationCollection
+                .Find(x => x.ReservationId == id)
+                .FirstOrDefaultAsync();
+
+            return _mapper.Map<GetByIdReservationDto>(value);
+        }
+
+        public async Task UpdateReservationAsync(UpdateReservationDto updateReservationDto)
+        {
+            var existingReservation = await _reservationCollection.Find(x => x.ReservationId == updateReservationDto.ReservationId).FirstOrDefaultAsync();
+
+            if (existingReservation == null)
+                throw new Exception("Güncellenecek rezervasyon bulunamadı.");
+
+            var createDto = _mapper.Map<CreateReservationDto>(updateReservationDto);
+            var house = await ValidateReservationAsync(createDto,updateReservationDto.ReservationId);
+            var nightCount = (createDto.CheckOutDate.Date - createDto.CheckInDate.Date).Days;
+
+            existingReservation.HouseId = createDto.HouseId;
+            existingReservation.AppUserId = createDto.AppUserId;
+            existingReservation.CheckInDate = createDto.CheckInDate;
+            existingReservation.CheckOutDate = createDto.CheckOutDate;
+            existingReservation.GuestCount = createDto.GuestCount;
+            existingReservation.PricePerNight = house.PricePerNight;
+            existingReservation.TotalPrice = house.PricePerNight * nightCount;
+            existingReservation.PaymentMethod = createDto.PaymentMethod;
+
+            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == updateReservationDto.ReservationId,existingReservation);
+        }
+
+        public async Task UpdateReservationStatusAsync(string id, string status)
+        {
+            var reservation = await _reservationCollection.Find(x => x.ReservationId == id).FirstOrDefaultAsync();
+
+            if (reservation == null)
+                throw new Exception("Rezervasyon bulunamadı.");
+
+            var validStatuses = new[]{"Pending","Approved","Completed","Cancelled"};
+
+            if (!validStatuses.Contains(status))
+                throw new Exception("Geçersiz rezervasyon durumu.");
+
+            if (reservation.ReservationStatus == "Cancelled" || reservation.ReservationStatus == "Completed")
+                throw new Exception("Bu rezervasyonun durumu artık değiştirilemez.");
+
+            reservation.ReservationStatus = status;
+
+            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id,reservation);
+        }
+
+        private async Task<House> ValidateReservationAsync(CreateReservationDto dto,string reservationId = null)
+        {
+            if (dto.CheckInDate.Date < DateTime.Today)
+                throw new Exception("Geçmiş tarih için rezervasyon yapılamaz.");
+
+            if (dto.CheckOutDate.Date <= dto.CheckInDate.Date)
+                throw new Exception("Çıkış tarihi, giriş tarihinden sonra olmalıdır.");
+
+            if (dto.GuestCount <= 0)
+                throw new Exception("Misafir sayısı en az 1 olmalıdır.");
+
+            var house = await _houseCollection
+                .Find(x => x.HouseId == dto.HouseId)
+                .FirstOrDefaultAsync();
+
+            if (house == null)
+                throw new Exception("Rezervasyon yapılacak ev bulunamadı.");
+
+            if (dto.GuestCount > house.GuestCapacity)
+                throw new Exception("Misafir sayısı evin kapasitesini aşamaz.");
+
+            var overlappingReservation = await _reservationCollection.Find(x =>
+                    x.HouseId == dto.HouseId &&
+                    x.ReservationStatus != "Cancelled" &&
+                    x.CheckInDate < dto.CheckOutDate &&
+                    x.CheckOutDate > dto.CheckInDate &&
+                    x.ReservationId != reservationId).FirstOrDefaultAsync();
+
+            if (overlappingReservation != null)
+                throw new Exception("Seçilen tarihlerde ev başka bir rezervasyona sahip.");
+
+            return house;
+        }
+    }
+}

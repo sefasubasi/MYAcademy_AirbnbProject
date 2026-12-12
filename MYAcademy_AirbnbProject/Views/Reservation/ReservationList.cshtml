@@ -1,0 +1,807 @@
+﻿@model List<MYAcademy_AirbnbProject.Dtos.ReservationDtos.ResultReservationDto>
+
+@{
+    ViewData["Title"] = "Rezervasyon Yönetimi";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var totalCount = Model?.Count ?? 0;
+    var pendingCount = Model?.Count(x => x.ReservationStatus == "Pending") ?? 0;
+    var approvedCount = Model?.Count(x => x.ReservationStatus == "Approved") ?? 0;
+    var completedCount = Model?.Count(x => x.ReservationStatus == "Completed") ?? 0;
+    var cancelledCount = Model?.Count(x => x.ReservationStatus == "Cancelled") ?? 0;
+    var totalRevenue = Model?.Where(x => x.ReservationStatus == "Completed")
+.Sum(x => x.TotalPrice) ?? 0;
+}
+
+<style>
+    :root {
+        --reservation-accent: #C68A2D;
+        --reservation-navy: #2F4254;
+        --reservation-bg: #F4F6F8;
+        --reservation-line: #E5E7EB;
+        --reservation-muted: #6B7280;
+    }
+
+    .reservation-page {
+        color: #1F2933;
+        font-family: Inter, sans-serif;
+    }
+
+        .reservation-page .page-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .reservation-page h1,
+        .reservation-page h2 {
+            font-family: Manrope, sans-serif;
+            font-weight: 800;
+        }
+
+        .reservation-page h1 {
+            font-size: 26px;
+        }
+
+        .reservation-page .subtitle {
+            color: var(--reservation-muted);
+            margin-top: 5px;
+        }
+
+        .reservation-page .btn-new {
+            background: var(--reservation-accent);
+            color: white;
+            border: 0;
+            border-radius: 6px;
+            padding: 11px 17px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+            .reservation-page .btn-new:hover {
+                background: #A87322;
+                color: white;
+            }
+
+    .reservation-stats {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .reservation-stat {
+        background: white;
+        border: 1px solid var(--reservation-line);
+        border-radius: 10px;
+        padding: 18px;
+        box-shadow: 0 1px 2px rgba(17,24,39,.04);
+    }
+
+        .reservation-stat .stat-label {
+            font-size: 13px;
+            color: var(--reservation-muted);
+        }
+
+        .reservation-stat .stat-value {
+            font-family: Manrope, sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            margin-top: 10px;
+        }
+
+        .reservation-stat .stat-note {
+            font-size: 12px;
+            color: var(--reservation-muted);
+            margin-top: 5px;
+        }
+
+    .reservation-card {
+        background: white;
+        border: 1px solid var(--reservation-line);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .reservation-card-head {
+        padding: 20px 22px 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .reservation-card-head h2 {
+            font-size: 18px;
+        }
+
+    .reservation-count {
+        background: #EBEFF3;
+        color: #3C4F61;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+
+    .reservation-meta {
+        color: var(--reservation-muted);
+        font-size: 13px;
+    }
+
+    .reservation-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px 22px;
+        border-top: 1px solid #EEF0F3;
+        border-bottom: 1px solid #EEF0F3;
+        align-items: end;
+    }
+
+        .reservation-filters .filter-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 150px;
+        }
+
+        .reservation-filters label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #4B5563;
+        }
+
+        .reservation-filters input,
+        .reservation-filters select {
+            height: 40px;
+            border: 1px solid var(--reservation-line);
+            border-radius: 6px;
+            padding: 0 11px;
+            background: white;
+            min-width: 0;
+        }
+
+        .reservation-filters .search-field {
+            flex: 1;
+            min-width: 220px;
+        }
+
+    .reservation-table-wrap {
+        overflow-x: auto;
+    }
+
+    .reservation-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+        .reservation-table th {
+            background: #F8F9FA;
+            color: #6B7280;
+            font-weight: 600;
+            text-align: left;
+            padding: 13px 15px;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--reservation-line);
+        }
+
+        .reservation-table td {
+            padding: 15px;
+            border-bottom: 1px solid #EEF0F3;
+            vertical-align: middle;
+        }
+
+        .reservation-table tbody tr:hover {
+            background: #FAFBFC;
+        }
+
+    .reservation-id {
+        color: var(--reservation-navy);
+        font-weight: 700;
+    }
+
+    .reservation-date {
+        white-space: nowrap;
+    }
+
+        .reservation-date small {
+            display: block;
+            color: var(--reservation-muted);
+            margin-top: 3px;
+        }
+
+    .reservation-amount {
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .reservation-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background: #FDF4E2;
+        color: #94661A;
+    }
+
+    .status-approved {
+        background: #E8F6EF;
+        color: #16774D;
+    }
+
+    .status-completed {
+        background: #EBEFF3;
+        color: #3C4F61;
+    }
+
+    .status-cancelled {
+        background: #FCECEB;
+        color: #B33A36;
+    }
+
+    .payment-badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border: 1px solid #E5E7EB;
+        border-radius: 5px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .reservation-empty {
+        text-align: center;
+        padding: 55px 20px;
+        color: var(--reservation-muted);
+    }
+
+        .reservation-empty h3 {
+            color: #1F2933;
+            font-size: 17px;
+            margin-bottom: 7px;
+        }
+
+    .reservation-actions {
+        display: flex;
+        gap: 6px;
+    }
+
+        .reservation-actions a {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--reservation-line);
+            border-radius: 6px;
+            color: #4B5563;
+            text-decoration: none;
+        }
+
+            .reservation-actions a:hover {
+                background: #F4F6F8;
+            }
+
+    .reservation-detail-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 10px;
+        border: 1px solid var(--reservation-line);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--reservation-navy);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+        .reservation-detail-btn:hover {
+            background: #F4F6F8;
+        }
+
+    .reservation-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(15, 23, 42, .55);
+    }
+
+        .reservation-modal-backdrop.is-open {
+            display: flex;
+        }
+
+    .reservation-modal {
+        width: 100%;
+        max-width: 620px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+
+    .reservation-modal-head,
+    .reservation-modal-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 22px;
+        border-bottom: 1px solid var(--reservation-line);
+    }
+
+        .reservation-modal-head h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+    .reservation-modal-close {
+        border: 0;
+        background: transparent;
+        color: #6B7280;
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    .reservation-modal-body {
+        padding: 22px;
+    }
+
+    .reservation-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .reservation-detail-item {
+        padding: 12px;
+        border: 1px solid #EEF0F3;
+        border-radius: 8px;
+        min-width: 0;
+    }
+
+        .reservation-detail-item small {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--reservation-muted);
+            font-size: 11px;
+        }
+
+        .reservation-detail-item strong {
+            display: block;
+            overflow-wrap: anywhere;
+            color: #1F2933;
+            font-size: 13px;
+        }
+
+    .reservation-detail-total {
+        margin-top: 16px;
+        padding: 15px;
+        border-radius: 8px;
+        background: #F8F9FA;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-weight: 700;
+    }
+
+    .reservation-modal-foot {
+        justify-content: flex-end;
+        border-top: 1px solid var(--reservation-line);
+        border-bottom: 0;
+    }
+
+        .reservation-modal-foot button {
+            border: 0;
+            border-radius: 6px;
+            padding: 9px 16px;
+            background: var(--reservation-navy);
+            color: white;
+            cursor: pointer;
+        }
+
+    @@media (max-width: 600px) {
+        .reservation-detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 1200px) {
+        .reservation-stats {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 760px) {
+        .reservation-page .page-head {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .reservation-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .reservation-stat {
+            padding: 14px;
+        }
+
+            .reservation-stat .stat-value {
+                font-size: 22px;
+            }
+
+        .reservation-filters .filter-field,
+        .reservation-filters .search-field {
+            flex: 1 1 100%;
+            min-width: 0;
+        }
+
+        .reservation-table thead {
+            display: none;
+        }
+
+        .reservation-table,
+        .reservation-table tbody,
+        .reservation-table tr,
+        .reservation-table td {
+            display: block;
+            width: 100%;
+        }
+
+            .reservation-table tbody tr {
+                padding: 14px;
+                border-bottom: 1px solid var(--reservation-line);
+            }
+
+            .reservation-table td {
+                padding: 7px 0;
+                border: 0;
+            }
+
+                .reservation-table td::before {
+                    content: attr(data-label);
+                    display: block;
+                    color: var(--reservation-muted);
+                    font-size: 11px;
+                    margin-bottom: 3px;
+                }
+    }
+</style>
+
+<div class="reservation-page">
+
+    <section class="page-head">
+        <div>
+            <h1>Rezervasyon Yönetimi</h1>
+            <p class="subtitle">
+                Sistemdeki tüm rezervasyonları görüntüleyebilir ve yönetebilirsiniz.
+            </p>
+        </div>
+
+        <div>
+            <a asp-controller="Reservation"
+               asp-action="CreateReservation"
+               class="btn-new">
+                + Yeni Rezervasyon
+            </a>
+        </div>
+    </section>
+
+    <section class="reservation-stats">
+
+        <div class="reservation-stat">
+            <div class="stat-label">Toplam Rezervasyon</div>
+            <div class="stat-value">@totalCount</div>
+            <div class="stat-note">Sistemdeki toplam kayıt</div>
+        </div>
+
+        <div class="reservation-stat">
+            <div class="stat-label">Onaylanan</div>
+            <div class="stat-value">@approvedCount</div>
+            <div class="stat-note">Onaylanmış rezervasyonlar</div>
+        </div>
+
+        <div class="reservation-stat">
+            <div class="stat-label">Bekleyen</div>
+            <div class="stat-value">@pendingCount</div>
+            <div class="stat-note">İşlem bekleyen kayıtlar</div>
+        </div>
+
+        <div class="reservation-stat">
+            <div class="stat-label">Tamamlanan</div>
+            <div class="stat-value">@completedCount</div>
+            <div class="stat-note">Tamamlanmış konaklamalar</div>
+        </div>
+
+        <div class="reservation-stat">
+            <div class="stat-label">Toplam Gelir</div>
+            <div class="stat-value">@totalRevenue.ToString("N0") ₺</div>
+            <div class="stat-note">Tamamlanan rezervasyonlar</div>
+        </div>
+
+    </section>
+
+    <section class="reservation-card">
+
+        <div class="reservation-card-head">
+            <h2>
+                Tüm Rezervasyonlar
+                <span class="reservation-count">@totalCount</span>
+            </h2>
+
+            <span class="reservation-meta">
+                Oluşturulma tarihine göre
+            </span>
+        </div>
+
+        <div class="reservation-filters">
+
+            <div class="filter-field search-field">
+                <label for="reservationSearch">Ara</label>
+                <input type="search"
+                       id="reservationSearch"
+                       placeholder="Rezervasyon numarası veya kullanıcı ID">
+            </div>
+
+            <div class="filter-field">
+                <label for="reservationStatus">Rezervasyon Durumu</label>
+                <select id="reservationStatus">
+                    <option value="">Tüm Durumlar</option>
+                    <option value="Pending">Bekliyor</option>
+                    <option value="Approved">Onaylandı</option>
+                    <option value="Completed">Tamamlandı</option>
+                    <option value="Cancelled">İptal Edildi</option>
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="paymentStatus">Ödeme Durumu</label>
+                <select id="paymentStatus">
+                    <option value="">Tüm Ödemeler</option>
+                    <option value="Pending">Bekliyor</option>
+                    <option value="Paid">Ödendi</option>
+                    <option value="Refunded">İade Edildi</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="reservation-table-wrap">
+
+            <table class="reservation-table" id="reservationTable">
+                <thead>
+                    <tr>
+                        <th>Rezervasyon No</th>
+                        <th>Misafir ID</th>
+                        <th>Konaklama ID</th>
+                        <th>Tarih Aralığı</th>
+                        <th>Kişi</th>
+                        <th>Tutar</th>
+                        <th>Rezervasyon Durumu</th>
+                        <th>Ödeme</th>
+                        <th>Oluşturulma</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model.OrderByDescending(x => x.CreatedDate))
+                        {
+                            var statusClass = item.ReservationStatus switch
+                            {
+                                "Approved" => "status-approved",
+                                "Completed" => "status-completed",
+                                "Cancelled" => "status-cancelled",
+                                _ => "status-pending"
+                            };
+
+                            var statusText = item.ReservationStatus switch
+                            {
+                                "Approved" => "Onaylandı",
+                                "Completed" => "Tamamlandı",
+                                "Cancelled" => "İptal Edildi",
+                                _ => "Bekliyor"
+                            };
+
+                            <tr>
+                                <td class="reservation-id" data-label="Rezervasyon No">
+                                    #@item.ReservationId
+                                </td>
+
+                                <td data-label="Misafir ID">
+                                    @item.AppUserId
+                                </td>
+
+                                <td data-label="Konaklama ID">
+                                    @item.HouseId
+                                </td>
+
+                                <td class="reservation-date" data-label="Tarih Aralığı">
+                                    @item.CheckInDate.ToString("dd.MM.yyyy")
+                                    <small>
+                                        - @item.CheckOutDate.ToString("dd.MM.yyyy")
+                                    </small>
+                                </td>
+
+                                <td data-label="Kişi">
+                                    @item.GuestCount kişi
+                                </td>
+
+                                <td class="reservation-amount" data-label="Tutar">
+                                    @item.TotalPrice.ToString("N2") ₺
+                                </td>
+
+                                <td data-label="Rezervasyon Durumu">
+                                    <span class="reservation-badge @statusClass">
+                                        @statusText
+                                    </span>
+                                </td>
+
+                                <td data-label="Ödeme">
+                                    <span class="payment-badge">
+                                        @item.PaymentStatus
+                                    </span>
+                                </td>
+
+                                <td data-label="Oluşturulma">
+                                    @item.CreatedDate.ToString("dd.MM.yyyy")
+                                </td>
+
+                                <td data-label="İşlemler">
+                                    <div class="reservation-actions">
+                                        <button type="button"
+                                                class="reservation-detail-btn"
+                                                title="Rezervasyon detayları"
+                                                data-id="@item.ReservationId"
+                                                data-user="@item.AppUserId"
+                                                data-house="@item.HouseId"
+                                                data-checkin="@item.CheckInDate.ToString("dd.MM.yyyy")"
+                                                data-checkout="@item.CheckOutDate.ToString("dd.MM.yyyy")"
+                                                data-guests="@item.GuestCount"
+                                                data-price="@item.PricePerNight.ToString("N2")"
+                                                data-total="@item.TotalPrice.ToString("N2")"
+                                                data-status="@item.ReservationStatus"
+                                                data-payment="@item.PaymentStatus"
+                                                data-method="@item.PaymentMethod"
+                                                data-created="@item.CreatedDate.ToString("dd.MM.yyyy HH:mm")">
+                                            <i class="fa-solid fa-eye"></i>
+                                            <span>Detay</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="10">
+                                <div class="reservation-empty">
+                                    <h3>Henüz rezervasyon bulunmuyor</h3>
+                                    <p>Sisteme yeni bir rezervasyon eklendiğinde burada görüntülenecektir.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </div>
+    </section>
+
+    <div class="reservation-modal-backdrop" id="reservationDetailModal" aria-hidden="true">
+        <div class="reservation-modal" role="dialog" aria-modal="true" aria-labelledby="reservationDetailTitle">
+            <div class="reservation-modal-head">
+                <h2 id="reservationDetailTitle">Rezervasyon Detayları</h2>
+                <button type="button" class="reservation-modal-close" id="closeReservationDetail" aria-label="Kapat">&times;</button>
+            </div>
+
+            <div class="reservation-modal-body">
+                <div class="reservation-detail-grid">
+                    <div class="reservation-detail-item"><small>Rezervasyon No</small><strong id="detailReservationId">-</strong></div>
+                    <div class="reservation-detail-item"><small>Misafir ID</small><strong id="detailUserId">-</strong></div>
+                    <div class="reservation-detail-item"><small>Konaklama ID</small><strong id="detailHouseId">-</strong></div>
+                    <div class="reservation-detail-item"><small>Konaklama Tarihleri</small><strong id="detailDates">-</strong></div>
+                    <div class="reservation-detail-item"><small>Misafir Sayısı</small><strong id="detailGuests">-</strong></div>
+                    <div class="reservation-detail-item"><small>Gecelik Fiyat</small><strong id="detailNightlyPrice">-</strong></div>
+                    <div class="reservation-detail-item"><small>Rezervasyon Durumu</small><strong id="detailReservationStatus">-</strong></div>
+                    <div class="reservation-detail-item"><small>Ödeme Durumu</small><strong id="detailPaymentStatus">-</strong></div>
+                    <div class="reservation-detail-item"><small>Ödeme Yöntemi</small><strong id="detailPaymentMethod">-</strong></div>
+                    <div class="reservation-detail-item"><small>Oluşturulma Tarihi</small><strong id="detailCreatedDate">-</strong></div>
+                </div>
+                <div class="reservation-detail-total">
+                    <span>Toplam Tutar</span>
+                    <strong id="detailTotalPrice">-</strong>
+                </div>
+            </div>
+
+            <div class="reservation-modal-foot">
+                <button type="button" id="closeReservationDetailFooter">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const searchInput = document.getElementById("reservationSearch");
+        const statusSelect = document.getElementById("reservationStatus");
+        const paymentSelect = document.getElementById("paymentStatus");
+        const rows = document.querySelectorAll("#reservationTable tbody tr");
+        const modal = document.getElementById("reservationDetailModal");
+
+        function filterReservations() {
+            const searchValue = searchInput.value.toLowerCase();
+            const statusValue = statusSelect.value;
+            const paymentValue = paymentSelect.value;
+
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                const statusText = statusSelect.options[statusSelect.selectedIndex].text;
+                const searchMatch = text.includes(searchValue);
+                const statusMatch = !statusValue || row.innerText.includes(statusText);
+                const paymentMatch = !paymentValue || text.includes(paymentValue.toLowerCase());
+                row.style.display = searchMatch && statusMatch && paymentMatch ? "" : "none";
+            });
+        }
+
+        searchInput.addEventListener("input", filterReservations);
+        statusSelect.addEventListener("change", filterReservations);
+        paymentSelect.addEventListener("change", filterReservations);
+
+        function setDetail(id, value) {
+            document.getElementById(id).textContent = value || "Belirtilmemiş";
+        }
+
+        function closeDetailModal() {
+            modal.classList.remove("is-open");
+            modal.setAttribute("aria-hidden", "true");
+        }
+
+        document.querySelectorAll(".reservation-detail-btn").forEach(button => {
+            button.addEventListener("click", function() {
+                const data = this.dataset;
+                setDetail("detailReservationId", "#" + data.id);
+                setDetail("detailUserId", data.user);
+                setDetail("detailHouseId", data.house);
+                setDetail("detailDates", data.checkin + " - " + data.checkout);
+                setDetail("detailGuests", data.guests + " kişi");
+                setDetail("detailNightlyPrice", data.price + " ₺");
+                setDetail("detailReservationStatus", data.status);
+                setDetail("detailPaymentStatus", data.payment);
+                setDetail("detailPaymentMethod", data.method);
+                setDetail("detailCreatedDate", data.created);
+                setDetail("detailTotalPrice", data.total + " ₺");
+                modal.classList.add("is-open");
+                modal.setAttribute("aria-hidden", "false");
+            });
+        });
+
+        document.getElementById("closeReservationDetail").addEventListener("click", closeDetailModal);
+        document.getElementById("closeReservationDetailFooter").addEventListener("click", closeDetailModal);
+        modal.addEventListener("click", function(event) {
+            if (event.target === modal) closeDetailModal();
+        });
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape") closeDetailModal();
+        });
+    });
+</script>
