@@ -26,6 +26,7 @@
     </div>
 
     @await Component.InvokeAsync("_AdminLayoutScriptComponentPartial")
+    @await RenderSectionAsync("Scripts", required: false)
 
 </body>
 </html>

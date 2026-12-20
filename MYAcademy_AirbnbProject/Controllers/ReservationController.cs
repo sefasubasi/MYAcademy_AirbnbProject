@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using MYAcademy_AirbnbProject.Dtos.ReservationDtos;
 using MYAcademy_AirbnbProject.Services.Abstract;
 
@@ -13,54 +14,51 @@ namespace MYAcademy_AirbnbProject.Controllers
             _reservationService = reservationService;
         }
 
+        [HttpGet]
         public async Task<IActionResult> ReservationList()
         {
-            var values = await _reservationService.GetAllReservationsAsync();
-            return View(values);
+            var reservations = await _reservationService.GetAllReservationsAsync();
+            return View(reservations);
         }
 
+        [HttpGet]
         public IActionResult CreateReservation()
         {
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateReservation(CreateReservationDto createReservationDto)
-        {
-            await _reservationService.CreateReservationAsync(createReservationDto);
-
-            return RedirectToAction("ReservationList");
-        }
-        [HttpGet("/api/reservations")]
-        public async Task<IActionResult> GetReservations()
-        {
-            var values = await _reservationService.GetAllReservationsAsync();
-            return Ok(values);
-        }
-
-
-        [HttpPost("/api/reservations")]
-        public async Task<IActionResult> CreateReservationApi(
-            [FromBody] CreateReservationDto createReservationDto)
         {
             try
             {
                 await _reservationService.CreateReservationAsync(createReservationDto);
-
-                return Ok(new
-                {
-                    Success = true,
-                    Message = "Rezervasyon başarıyla oluşturuldu."
-                });
+                TempData["SuccessMessage"] = "Rezervasyon başarıyla oluşturuldu.";
             }
             catch (Exception ex)
             {
-                return BadRequest(new
-                {
-                    Success = false,
-                    Message = ex.Message
-                });
+                TempData["ErrorMessage"] = ex.Message;
             }
+
+            return RedirectToAction(nameof(ReservationList));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateReservationStatus(string id, string status)
+        {
+            try
+            {
+                await _reservationService.UpdateReservationStatusAsync(id, status);
+                TempData["SuccessMessage"] = "Rezervasyon durumu başarıyla güncellendi.";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(ReservationList));
         }
     }
 }

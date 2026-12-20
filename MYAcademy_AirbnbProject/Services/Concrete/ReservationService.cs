@@ -12,21 +12,21 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
     {
         private readonly IMongoCollection<Reservation> _reservationCollection;
         private readonly IMongoCollection<House> _houseCollection;
+        private readonly IMongoCollection<AppUser> _appUserCollection;
+        private readonly IMongoCollection<District> _districtCollection;
+        private readonly IMongoCollection<City> _cityCollection;
         private readonly IMapper _mapper;
 
-        public ReservationService(
-            IOptions<MongoDbSettings> mongoDbSettings,
-            IMapper mapper)
+        public ReservationService(IOptions<MongoDbSettings> mongoDbSettings, IMapper mapper)
         {
             var mongoClient = new MongoClient(mongoDbSettings.Value.ConnectionString);
             var mongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);
 
-            _reservationCollection = mongoDatabase.GetCollection<Reservation>(
-                mongoDbSettings.Value.ReservationCollectionName);
-            
-            _houseCollection = mongoDatabase.GetCollection<House>(
-    mongoDbSettings.Value.HouseCollectionName);
-
+            _reservationCollection = mongoDatabase.GetCollection<Reservation>(mongoDbSettings.Value.ReservationCollectionName);
+            _houseCollection = mongoDatabase.GetCollection<House>(mongoDbSettings.Value.HouseCollectionName);
+            _appUserCollection = mongoDatabase.GetCollection<AppUser>(mongoDbSettings.Value.AppUserCollectionName);
+            _districtCollection = mongoDatabase.GetCollection<District>(mongoDbSettings.Value.DistrictCollectionName);
+            _cityCollection = mongoDatabase.GetCollection<City>(mongoDbSettings.Value.CityCollectionName);
             _mapper = mapper;
         }
 
@@ -63,11 +63,58 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id,reservation);
         }
 
+
         public async Task<List<ResultReservationDto>> GetAllReservationsAsync()
         {
-            var values = await _reservationCollection.Find(x => true).ToListAsync();
-            return _mapper.Map<List<ResultReservationDto>>(values);
+            var reservations = await _reservationCollection.Find(x => true).ToListAsync();
+            var users = await _appUserCollection.Find(x => true).ToListAsync();
+            var houses = await _houseCollection.Find(x => true).ToListAsync();
+            var districts = await _districtCollection.Find(x => true).ToListAsync();
+            var cities = await _cityCollection.Find(x => true).ToListAsync();
+
+            var cityDictionary = cities.ToDictionary(x => x.CityId);
+            var result = _mapper.Map<List<ResultReservationDto>>(reservations);
+
+            foreach (var reservation in result)
+            {
+                var user = users.FirstOrDefault(x =>string.Equals( x.AppUserId?.Trim(), reservation.AppUserId?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+                if (user != null)
+                {
+                    reservation.GuestName = $"{user.FirstName} {user.LastName}".Trim();
+                    reservation.GuestEmail = user.Email;
+                }
+                else
+                {
+                    reservation.GuestName = "Misafir bulunamadı";
+                    reservation.GuestEmail = reservation.AppUserId;
+                }
+
+                var house = houses.FirstOrDefault(x =>
+                    string.Equals( x.HouseId?.Trim(), reservation.HouseId?.Trim(), StringComparison.OrdinalIgnoreCase));
+
+                if (house != null)
+                {
+                    reservation.HouseTitle = house.Title;
+                    var district = districts.FirstOrDefault(x => string.Equals(x.DistrictId?.Trim(), house.DistrictId?.Trim(), StringComparison.OrdinalIgnoreCase));
+                    reservation.DistrictName = district?.DistrictName ?? "İlçe bilgisi bulunamadı";
+                }
+                if (cityDictionary.TryGetValue(house.CityId, out var city))
+                {
+                    reservation.CityName = city.CityName;
+                }
+                else
+                {
+                    reservation.HouseTitle = "Konaklama bulunamadı";
+                    reservation.DistrictName = "-";
+                }
+
+                reservation.NightCount = (reservation.CheckOutDate.Date - reservation.CheckInDate.Date).Days;
+            }
+
+            return result;
         }
+
 
         public async Task<GetByIdReservationDto> GetByIdReservationAsync(string id)
         {
@@ -132,9 +179,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             if (dto.GuestCount <= 0)
                 throw new Exception("Misafir sayısı en az 1 olmalıdır.");
 
-            var house = await _houseCollection
-                .Find(x => x.HouseId == dto.HouseId)
-                .FirstOrDefaultAsync();
+            var house = await _houseCollection.Find(x => x.HouseId == dto.HouseId).FirstOrDefaultAsync();
 
             if (house == null)
                 throw new Exception("Rezervasyon yapılacak ev bulunamadı.");
@@ -142,12 +187,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             if (dto.GuestCount > house.GuestCapacity)
                 throw new Exception("Misafir sayısı evin kapasitesini aşamaz.");
 
-            var overlappingReservation = await _reservationCollection.Find(x =>
-                    x.HouseId == dto.HouseId &&
-                    x.ReservationStatus != "Cancelled" &&
-                    x.CheckInDate < dto.CheckOutDate &&
-                    x.CheckOutDate > dto.CheckInDate &&
-                    x.ReservationId != reservationId).FirstOrDefaultAsync();
+            var overlappingReservation = await _reservationCollection.Find(x =>x.HouseId == dto.HouseId && x.ReservationStatus != "Cancelled" && x.CheckInDate < dto.CheckOutDate && x.CheckOutDate > dto.CheckInDate && x.ReservationId != reservationId).FirstOrDefaultAsync();
 
             if (overlappingReservation != null)
                 throw new Exception("Seçilen tarihlerde ev başka bir rezervasyona sahip.");

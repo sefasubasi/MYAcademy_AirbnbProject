@@ -1,0 +1,492 @@
+﻿@model MYAcademy_AirbnbProject.Dtos.DashboardDtos.ResultDashboardDto
+
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+}
+
+<style>
+    .dashboard-page {
+        width: 100%;
+        min-width: 0;
+    }
+
+        .dashboard-page .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-page .dashboard-heading {
+            font-size: 26px;
+            font-weight: 700;
+            color: #263247;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-page .dashboard-description {
+            color: #7b8494;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        .dashboard-page .dashboard-date {
+            color: #929baa;
+            font-size: 13px;
+            background: #fff;
+            padding: 9px 14px;
+            border-radius: 8px;
+            border: 1px solid #edf0f4;
+        }
+
+        .dashboard-page .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-page .stat-card {
+            width: 100%;
+            min-width: 0;
+            height: 100%;
+            background: #fff;
+            border: 1px solid #edf0f4;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .035);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+            .dashboard-page .stat-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 22px rgba(0, 0, 0, .07);
+            }
+
+            .dashboard-page .stat-card .card-body {
+                padding: 20px;
+            }
+
+        .dashboard-page .stat-label {
+            color: #7b8494;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-page .stat-value {
+            color: #263247;
+            font-size: 27px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            line-height: 1.2;
+        }
+
+        .dashboard-page .stat-note {
+            color: #929baa;
+            font-size: 12px;
+            margin-bottom: 0;
+        }
+
+        .dashboard-page .dashboard-charts {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            gap: 16px;
+        }
+
+        .dashboard-page .chart-card {
+            width: 100%;
+            min-width: 0;
+            background: #fff;
+            border: 1px solid #edf0f4;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .035);
+        }
+
+            .dashboard-page .chart-card .card-body {
+                padding: 22px;
+            }
+
+        .dashboard-page .chart-title {
+            color: #263247;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+
+        .dashboard-page .chart-container {
+            position: relative;
+            width: 100%;
+            height: 320px;
+        }
+
+        .dashboard-page .reservation-container {
+            height: 320px;
+        }
+
+    @@media (max-width: 1200px) {
+        .dashboard-page .dashboard-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .dashboard-page .dashboard-charts {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .dashboard-page .dashboard-stats {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .dashboard-page .dashboard-heading {
+            font-size: 22px;
+        }
+
+        .dashboard-page .stat-value {
+            font-size: 23px;
+        }
+
+        .dashboard-page .stat-card .card-body,
+        .dashboard-page .chart-card .card-body {
+            padding: 16px;
+        }
+
+        .dashboard-page .chart-container {
+            height: 260px;
+        }
+
+        .dashboard-page .reservation-container {
+            height: 280px;
+        }
+    }
+    
+    .dashboard-page .dashboard-lower {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 16px;
+        margin-top: 24px;
+    }
+
+    .dashboard-page .dashboard-list-card {
+        background: #fff;
+        border: 1px solid #edf0f4;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, .035);
+        min-width: 0;
+    }
+
+        .dashboard-page .dashboard-list-card .card-body {
+            padding: 22px;
+        }
+
+    .dashboard-page .list-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-page .list-card-title {
+        color: #263247;
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .dashboard-page .dashboard-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .dashboard-page .dashboard-table th {
+            color: #929baa;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: left;
+            padding: 11px 8px;
+            border-bottom: 1px solid #edf0f4;
+            white-space: nowrap;
+        }
+
+        .dashboard-page .dashboard-table td {
+            color: #465166;
+            font-size: 12px;
+            padding: 14px 8px;
+            border-bottom: 1px solid #f1f3f6;
+            vertical-align: middle;
+        }
+
+        .dashboard-page .dashboard-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+    .dashboard-page .dashboard-primary {
+        display: block;
+        color: #263247;
+        font-weight: 600;
+        font-size: 12px;
+    }
+
+    .dashboard-page .dashboard-secondary {
+        display: block;
+        color: #929baa;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .dashboard-page .dashboard-status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .dashboard-page .status-pending {
+        background: #fff5df;
+        color: #b77b16;
+    }
+
+    .dashboard-page .status-approved {
+        background: #e8f0ff;
+        color: #426bc4;
+    }
+
+    .dashboard-page .status-completed {
+        background: #e6f6ee;
+        color: #23865b;
+    }
+
+    .dashboard-page .status-cancelled {
+        background: #ffebeb;
+        color: #c34d4d;
+    }
+
+    .dashboard-page .dashboard-empty {
+        text-align: center;
+        color: #929baa;
+        padding: 35px 10px;
+        font-size: 13px;
+    }
+
+    .dashboard-page .checkin-item {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 14px 0;
+        border-bottom: 1px solid #f1f3f6;
+    }
+
+        .dashboard-page .checkin-item:last-child {
+            border-bottom: 0;
+        }
+
+    .dashboard-page .checkin-date {
+        width: 48px;
+        min-width: 48px;
+        height: 52px;
+        border-radius: 10px;
+        background: #edf2ff;
+        color: #5479F7;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .dashboard-page .checkin-date strong {
+            font-size: 17px;
+            line-height: 1;
+        }
+
+        .dashboard-page .checkin-date span {
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+    .dashboard-page .checkin-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+        .dashboard-page .checkin-info strong {
+            display: block;
+            color: #263247;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .dashboard-page .checkin-info span {
+            display: block;
+            color: #929baa;
+            font-size: 11px;
+        }
+
+    .dashboard-page .checkin-price {
+        color: #263247;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    @@media (max-width: 1200px) {
+        .dashboard-page .dashboard-lower {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .dashboard-page .dashboard-list-card .card-body {
+            padding: 16px;
+        }
+
+        .dashboard-page .dashboard-table th,
+        .dashboard-page .dashboard-table td {
+            padding: 10px 6px;
+        }
+
+        .dashboard-page .dashboard-table {
+            min-width: 500px;
+        }
+
+        .dashboard-page .dashboard-table-wrap {
+            overflow-x: auto;
+        }
+    }
+</style>
+
+<div class="dashboard-page">
+
+    <div class="dashboard-header">
+        <div>
+            <h2 class="dashboard-heading">Dashboard</h2>
+            <p class="dashboard-description">
+                Stayora yönetim paneline genel bakış.
+            </p>
+        </div>
+
+        <div class="dashboard-date">
+            <i class="far fa-calendar-alt me-1"></i>
+            @DateTime.Now.ToString("dd MMMM yyyy")
+        </div>
+    </div>
+
+    <div class="dashboard-stats">
+
+        <div class="card stat-card">
+            <div class="card-body">
+                <p class="stat-label">Toplam Rezervasyon</p>
+                <h3 class="stat-value">@Model.TotalReservations</h3>
+                <p class="stat-note">Tüm rezervasyonlar</p>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="card-body">
+                <p class="stat-label">Toplam Müşteri</p>
+                <h3 class="stat-value">@Model.TotalCustomers</h3>
+                <p class="stat-note">Aktif: @Model.ActiveCustomers</p>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="card-body">
+                <p class="stat-label">Toplam Ev</p>
+                <h3 class="stat-value">@Model.TotalHouses</h3>
+                <p class="stat-note">Yayında: @Model.PublishedHouses</p>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="card-body">
+                <p class="stat-label">Toplam Gelir</p>
+                <h3 class="stat-value">@Model.TotalRevenue.ToString("N2") ₺</h3>
+                <p class="stat-note">Ödemesi alınan rezervasyonlar</p>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="card-body">
+                <p class="stat-label">Bekleyen Rezervasyon</p>
+                <h3 class="stat-value">@Model.PendingReservations</h3>
+                <p class="stat-note">İşlem bekliyor</p>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="card-body">
+                <p class="stat-label">Onaylanan Rezervasyon</p>
+                <h3 class="stat-value">@Model.ApprovedReservations</h3>
+                <p class="stat-note">Onaylanmış kayıtlar</p>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="card-body">
+                <p class="stat-label">Ortalama Puan</p>
+                <h3 class="stat-value">@Model.AverageRating.ToString("N1") / 5</h3>
+                <p class="stat-note">@Model.TotalReviews değerlendirme</p>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <div class="card-body">
+                <p class="stat-label">Tamamlanan Rezervasyon</p>
+                <h3 class="stat-value">@Model.CompletedReservations</h3>
+                <p class="stat-note">Tamamlanmış işlemler</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="dashboard-charts">
+
+        <div class="card chart-card">
+            <div class="card-body">
+                <h5 class="chart-title">Aylık Gelir</h5>
+
+                <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card chart-card">
+            <div class="card-body">
+                <h5 class="chart-title">Rezervasyon Durumları</h5>
+
+                <div class="chart-container reservation-container">
+                    <canvas id="reservationChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/chart-config.js" asp-append-version="true"></script>
+}
+    
+@{
+    var monthLabelsJson = System.Text.Json.JsonSerializer.Serialize(Model.MonthLabels);
+    var monthlyRevenueJson = System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRevenue);
+    var statusLabelsJson = System.Text.Json.JsonSerializer.Serialize(Model.ReservationStatusLabels);
+    var statusCountsJson = System.Text.Json.JsonSerializer.Serialize(Model.ReservationStatusCounts);
+}
+
+<script type="application/json" id="monthLabelsData">@Html.Raw(monthLabelsJson)</script>
+<script type="application/json" id="monthlyRevenueData">@Html.Raw(monthlyRevenueJson)</script>
+<script type="application/json" id="statusLabelsData">@Html.Raw(statusLabelsJson)</script>
+<script type="application/json" id="statusCountsData">@Html.Raw(statusCountsJson)</script>
+
+
