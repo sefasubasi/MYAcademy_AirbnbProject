@@ -29,12 +29,21 @@ namespace MYAcademy_AirbnbProject.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CreateReservation(CreateReservationDto createReservationDto)
+        public async Task<IActionResult> CreateReservation(
+            CreateReservationDto createReservationDto)
         {
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] = "Lütfen rezervasyon bilgilerini kontrol edin.";
+                return RedirectToAction(nameof(ReservationList));
+            }
+
             try
             {
                 await _reservationService.CreateReservationAsync(createReservationDto);
-                TempData["SuccessMessage"] = "Rezervasyon başarıyla oluşturuldu.";
+
+                TempData["SuccessMessage"] =
+                    "Rezervasyon başarıyla oluşturuldu.";
             }
             catch (Exception ex)
             {
@@ -46,12 +55,40 @@ namespace MYAcademy_AirbnbProject.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateReservationStatus(string id, string status)
+        public async Task<IActionResult> UpdateReservationStatus(
+            string id,
+            string status)
         {
             try
             {
                 await _reservationService.UpdateReservationStatusAsync(id, status);
-                TempData["SuccessMessage"] = "Rezervasyon durumu başarıyla güncellendi.";
+
+                TempData["SuccessMessage"] =
+                    "Rezervasyon durumu başarıyla güncellendi.";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(ReservationList));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdatePaymentStatus(
+            string id,
+            string paymentStatus)
+        {
+            try
+            {
+                await _reservationService.UpdatePaymentStatusAsync(
+                    id,
+                    paymentStatus
+                );
+
+                TempData["SuccessMessage"] =
+                    "Ödeme durumu başarıyla güncellendi.";
             }
             catch (Exception ex)
             {

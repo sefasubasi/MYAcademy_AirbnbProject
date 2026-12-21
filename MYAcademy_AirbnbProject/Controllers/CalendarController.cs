@@ -18,36 +18,21 @@ namespace MYAcademy_AirbnbProject.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetCalendarData(
-            DateTime? startDate,
-            DateTime? endDate)
+        public async Task<IActionResult> GetCalendarData(DateTime? startDate,DateTime? endDate)
         {
             try
             {
-                var start = startDate ?? new DateTime(
-                    DateTime.Today.Year,
-                    DateTime.Today.Month,
-                    1);
+                var start = startDate ?? new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
 
                 var end = endDate ?? start.AddMonths(1).AddDays(-1);
 
-                var result = await _calendarService.GetCalendarDataAsync(
-                    start,
-                    end);
+                var result = await _calendarService.GetCalendarDataAsync( start, end);
 
-                return Json(new
-                {
-                    success = true,
-                    data = result
-                });
+                return Json(new{success = true,data = result});
             }
             catch (Exception ex)
             {
-                return BadRequest(new
-                {
-                    success = false,
-                    message = ex.Message
-                });
+                return BadRequest(new{success = false,message = ex.Message});
             }
         }
     }
