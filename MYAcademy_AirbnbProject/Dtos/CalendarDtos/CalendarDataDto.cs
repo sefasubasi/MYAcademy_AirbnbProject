@@ -1,4 +1,4 @@
-﻿namespace MYAcademy_AirbnbProject.Dtos.CalendarDtos
+﻿namespace Business.DTOs.Calendar
 {
     public class CalendarDataDto
     {
