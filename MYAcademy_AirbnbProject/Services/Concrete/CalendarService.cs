@@ -1,5 +1,4 @@
-﻿
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using MYAcademy_AirbnbProject.Dtos.CalendarDtos;
 using MYAcademy_AirbnbProject.Entities;
@@ -21,54 +20,131 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             var mongoClient = new MongoClient(mongoDbSettings.Value.ConnectionString);
             var mongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);
 
-            _reservationCollection = mongoDatabase.GetCollection<Reservation>(mongoDbSettings.Value.ReservationCollectionName);
-            _houseCollection = mongoDatabase.GetCollection<House>(mongoDbSettings.Value.HouseCollectionName);
-            _appUserCollection = mongoDatabase.GetCollection<AppUser>(mongoDbSettings.Value.AppUserCollectionName);
-            _districtCollection = mongoDatabase.GetCollection<District>(mongoDbSettings.Value.DistrictCollectionName);
-            _cityCollection = mongoDatabase.GetCollection<City>(mongoDbSettings.Value.CityCollectionName);
+            _reservationCollection =mongoDatabase.GetCollection<Reservation>(mongoDbSettings.Value.ReservationCollectionName);
+            _houseCollection =mongoDatabase.GetCollection<House>(mongoDbSettings.Value.HouseCollectionName);
+            _appUserCollection =mongoDatabase.GetCollection<AppUser>(mongoDbSettings.Value.AppUserCollectionName);
+            _districtCollection =mongoDatabase.GetCollection<District>(mongoDbSettings.Value.DistrictCollectionName);
+            _cityCollection =mongoDatabase.GetCollection<City>(mongoDbSettings.Value.CityCollectionName);
         }
 
-        public async Task<List<CalendarReservationDto>> GetCalendarReservationsAsync()
+        public async Task<CalendarDataDto> GetCalendarDataAsync(DateTime startDate,DateTime endDate)
         {
-            var reservations = await _reservationCollection.Find(x => true).ToListAsync();
-            var users = await _appUserCollection.Find(x => true).ToListAsync();
+            startDate = startDate.Date;
+            endDate = endDate.Date;
+
+            if (endDate < startDate)
+                throw new ArgumentException("Bitiş tarihi başlangıç tarihinden önce olamaz.");
+
+            var today = DateTime.Today;
+            var tomorrow = today.AddDays(1);
+            var sevenDaysLater = today.AddDays(7);
+            var calendarReservations = await _reservationCollection.Find(x =>x.CheckInDate < endDate.AddDays(1) &&x.CheckOutDate > startDate).ToListAsync();
+            var todayReservations = await _reservationCollection.Find(x =>x.ReservationStatus != "Cancelled" &&x.CheckInDate < tomorrow &&x.CheckOutDate > today).ToListAsync();
+
+            var upcomingReservations = await _reservationCollection.Find(x =>x.ReservationStatus != "Cancelled" &&((x.CheckInDate >= today && x.CheckInDate < sevenDaysLater.AddDays(1)) ||(x.CheckOutDate >= today && x.CheckOutDate < sevenDaysLater.AddDays(1)))).ToListAsync();
+
+            var allReservations = calendarReservations.Concat(todayReservations).Concat(upcomingReservations).GroupBy(x => x.ReservationId).Select(x => x.First()).ToList();
+
             var houses = await _houseCollection.Find(x => true).ToListAsync();
+            var users = await _appUserCollection.Find(x => true).ToListAsync();
             var districts = await _districtCollection.Find(x => true).ToListAsync();
             var cities = await _cityCollection.Find(x => true).ToListAsync();
 
-            var result = new List<CalendarReservationDto>();
+            var houseDictionary = houses.Where(x => !string.IsNullOrWhiteSpace(x.HouseId)).GroupBy(x => x.HouseId, StringComparer.OrdinalIgnoreCase).ToDictionary(x => x.Key, x => x.First(),StringComparer.OrdinalIgnoreCase);
+            var userDictionary = users.Where(x => !string.IsNullOrWhiteSpace(x.AppUserId)).GroupBy(x => x.AppUserId, StringComparer.OrdinalIgnoreCase).ToDictionary(x => x.Key, x => x.First(),StringComparer.OrdinalIgnoreCase);
+            var districtDictionary = districts.Where(x => !string.IsNullOrWhiteSpace(x.DistrictId)).GroupBy(x => x.DistrictId, StringComparer.OrdinalIgnoreCase).ToDictionary(x => x.Key, x => x.First(),StringComparer.OrdinalIgnoreCase);
+            var cityDictionary = cities.Where(x => !string.IsNullOrWhiteSpace(x.CityId)).GroupBy(x => x.CityId, StringComparer.OrdinalIgnoreCase).ToDictionary(x => x.Key, x => x.First(),StringComparer.OrdinalIgnoreCase);
+            var dtoDictionary = allReservations.ToDictionary(x => x.ReservationId,x => MapReservation(x, houseDictionary,userDictionary,districtDictionary,cityDictionary));
 
-            foreach (var reservation in reservations)
+            var data = new CalendarDataDto
             {
-                var user = users.FirstOrDefault(x => string.Equals(x.AppUserId?.Trim(), reservation.AppUserId?.Trim(), StringComparison.OrdinalIgnoreCase));
-                var house = houses.FirstOrDefault(x => string.Equals(x.HouseId?.Trim(), reservation.HouseId?.Trim(), StringComparison.OrdinalIgnoreCase));
-                var district = districts.FirstOrDefault(x => string.Equals(x.DistrictId?.Trim(), house?.DistrictId?.Trim(), StringComparison.OrdinalIgnoreCase));
-                var city = cities.FirstOrDefault(x => string.Equals(x.CityId?.Trim(), house?.CityId?.Trim(), StringComparison.OrdinalIgnoreCase));
+                Reservations = calendarReservations.Where(x => dtoDictionary.ContainsKey(x.ReservationId)).Select(x => dtoDictionary[x.ReservationId]).OrderBy(x => x.CheckInDate).ToList(),
+                TodayReservations = todayReservations.Where(x => dtoDictionary.ContainsKey(x.ReservationId)).Select(x => dtoDictionary[x.ReservationId]).OrderBy(x => x.CheckInDate).ToList(),
+                UpcomingReservations = upcomingReservations.Where(x => dtoDictionary.ContainsKey(x.ReservationId)).Select(x => dtoDictionary[x.ReservationId]).OrderBy(x => x.CheckInDate).ToList(),
+                Stats = await GetCalendarStatsAsync(startDate, today)
+            };
 
-                result.Add(new CalendarReservationDto
+            return data;
+        }
+
+        public async Task<CalendarStatsDto> GetCalendarStatsAsync(DateTime selectedMonth,DateTime? referenceDate = null)
+        {
+            var today = (referenceDate ?? DateTime.Today).Date;
+            var monthStart = new DateTime(selectedMonth.Year,selectedMonth.Month,1);
+            var monthEnd = monthStart.AddMonths(1);
+            var todayReservations = await _reservationCollection.Find(x =>x.ReservationStatus != "Cancelled" &&x.CheckInDate < today.AddDays(1) &&x.CheckOutDate > today).ToListAsync();
+            var monthlyReservations = await _reservationCollection.Find(x =>x.ReservationStatus != "Cancelled" &&x.CheckInDate >= monthStart &&x.CheckInDate < monthEnd).ToListAsync();
+            var activeHouses = await _houseCollection.Find(x =>x.IsActive && x.IsPublished).ToListAsync();
+            var activeHouseIds = activeHouses.Select(x => x.HouseId).Where(x => !string.IsNullOrWhiteSpace(x)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var occupiedHouseIds = todayReservations.Where(x =>x.CheckInDate.Date <= today &&x.CheckOutDate.Date > today &&!string.IsNullOrWhiteSpace(x.HouseId) &&activeHouseIds.Contains(x.HouseId)).Select(x => x.HouseId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var totalHouses = activeHouseIds.Count;
+            var occupiedHouses = occupiedHouseIds.Count;
+            var occupancyRate = totalHouses == 0? 0: Math.Round((double)occupiedHouses / totalHouses * 100, 1);
+
+            return new CalendarStatsDto
+            {
+                TodayCheckIns = todayReservations.Count(x =>x.CheckInDate.Date == today),
+                TodayCheckOuts = todayReservations.Count(x =>x.CheckOutDate.Date == today),
+                TonightStays = todayReservations.Count(x =>x.CheckInDate.Date <= today &&x.CheckOutDate.Date > today),
+                OccupiedHouses = occupiedHouses,
+                TotalHouses = totalHouses,
+                OccupancyRate = occupancyRate,
+                MonthlyCheckIns = monthlyReservations.Count
+            };
+        }
+
+        private static CalendarReservationDto MapReservation(Reservation reservation,Dictionary<string, House> houses,Dictionary<string, AppUser> users,Dictionary<string, District> districts,Dictionary<string, City> cities)
+        {
+            House? house = null;
+            AppUser? user = null;
+
+            if (!string.IsNullOrWhiteSpace(reservation.HouseId))
+                houses.TryGetValue(reservation.HouseId, out house);
+
+            if (!string.IsNullOrWhiteSpace(reservation.AppUserId))
+                users.TryGetValue(reservation.AppUserId, out user);
+
+            var districtName = "-";
+            var cityName = "-";
+            var houseTitle = "Konaklama bulunamadı";
+
+            if (house != null)
+            {
+                houseTitle = house.Title ?? "İsimsiz konaklama";
+
+                if (!string.IsNullOrWhiteSpace(house.DistrictId) &&districts.TryGetValue(house.DistrictId, out var district))
                 {
-                    ReservationId = reservation.ReservationId,
-                    HouseId = reservation.HouseId,
-                    HouseTitle = house?.Title ?? "Konaklama bulunamadı",
-                    AppUserId = reservation.AppUserId,
-                    GuestName = user != null ? $"{user.FirstName} {user.LastName}".Trim() : "Misafir bulunamadı",
-                    GuestEmail = user?.Email ?? "-",
-                    DistrictName = district?.DistrictName ?? "-",
-                    CityName = city?.CityName ?? "-",
-                    CheckInDate = reservation.CheckInDate,
-                    CheckOutDate = reservation.CheckOutDate,
-                    GuestCount = reservation.GuestCount,
-                    NightCount = (reservation.CheckOutDate.Date - reservation.CheckInDate.Date).Days,
-                    PricePerNight = reservation.PricePerNight,
-                    TotalPrice = reservation.TotalPrice,
-                    PaymentStatus = reservation.PaymentStatus,
-                    PaymentMethod = reservation.PaymentMethod,
-                    ReservationStatus = reservation.ReservationStatus,
-                    CreatedDate = reservation.CreatedDate
-                });
+                    districtName = district.DistrictName ?? "-";
+                }
+
+                if (!string.IsNullOrWhiteSpace(house.CityId) &&cities.TryGetValue(house.CityId, out var city))
+                {
+                    cityName = city.CityName ?? "-";
+                }
             }
 
-            return result.OrderBy(x => x.CheckInDate).ToList();
+            return new CalendarReservationDto
+            {
+                ReservationId = reservation.ReservationId,
+                HouseId = reservation.HouseId,
+                HouseTitle = houseTitle,
+
+                AppUserId = reservation.AppUserId,
+                CustomerName = user == null? "Misafir bulunamadı": $"{user.FirstName} {user.LastName}".Trim(),
+
+                CityName = cityName,
+                DistrictName = districtName,
+
+                CheckInDate = reservation.CheckInDate,
+                CheckOutDate = reservation.CheckOutDate,
+
+                GuestCount = reservation.GuestCount,
+                AccommodationDays = (reservation.CheckOutDate.Date - reservation.CheckInDate.Date).Days,
+
+                TotalPrice = reservation.TotalPrice,
+                ReservationStatus = reservation.ReservationStatus,
+                PaymentStatus = reservation.PaymentStatus
+            };
         }
     }
 }

@@ -1,10 +1,10 @@
-﻿using Business.DTOs.Calendar;
+﻿using MYAcademy_AirbnbProject.Dtos.CalendarDtos;
 
-namespace Business.Abstract
+namespace MYAcademy_AirbnbProject.Services.Abstract
 {
     public interface ICalendarService
     {
         Task<CalendarDataDto> GetCalendarDataAsync(DateTime startDate,DateTime endDate);
-        Task<CalendarStatsDto> GetCalendarStatsAsync(DateTime date);
+        Task<CalendarStatsDto> GetCalendarStatsAsync(DateTime selectedMonth, DateTime? referenceDate = null);
     }
 }

@@ -216,5 +216,13 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             };
         }
 
+        public async Task UpdatePaymentStatusAsync(string id, string paymentStatus)
+        {
+            var filter = Builders<Reservation>.Filter.Eq(x => x.ReservationId, id);
+            var update = Builders<Reservation>.Update.Set(x => x.PaymentStatus, paymentStatus);
+
+            await _reservationCollection.UpdateOneAsync(filter, update);
+        }
+
     }
 }

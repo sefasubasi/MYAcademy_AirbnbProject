@@ -11,5 +11,6 @@ namespace MYAcademy_AirbnbProject.Services.Abstract
         Task UpdateReservationAsync(UpdateReservationDto updateReservationDto);
         Task UpdateReservationStatusAsync(string id, string status);
         Task<ReservationCreateOptionsDto> GetReservationCreateOptionsAsync();
+        Task UpdatePaymentStatusAsync(string id, string paymentStatus);
     }
 }

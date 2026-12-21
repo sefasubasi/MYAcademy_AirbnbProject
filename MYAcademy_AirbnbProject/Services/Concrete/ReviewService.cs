@@ -102,13 +102,9 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
 
         public async Task<ReservationCreateOptionsDto> GetReservationCreateOptionsAsync()
         {
-            var houses = await _houseCollection
-                .Find(x => x.IsActive && x.IsPublished)
-                .ToListAsync();
+            var houses = await _houseCollection.Find(x => x.IsActive && x.IsPublished).ToListAsync();
 
-            var users = await _appUserCollection
-                .Find(x => x.IsActive)
-                .ToListAsync();
+            var users = await _appUserCollection.Find(x => x.IsActive).ToListAsync();
 
             return new ReservationCreateOptionsDto
             {

@@ -18,8 +18,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             var mongoClient = new MongoClient(mongoDbSettings.Value.ConnectionString);
             var mongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);
 
-            _categoryCollection = mongoDatabase.GetCollection<Category>(
-                mongoDbSettings.Value.CategoryCollectionName);
+            _categoryCollection = mongoDatabase.GetCollection<Category>(mongoDbSettings.Value.CategoryCollectionName);
 
             _mapper = mapper;
         }

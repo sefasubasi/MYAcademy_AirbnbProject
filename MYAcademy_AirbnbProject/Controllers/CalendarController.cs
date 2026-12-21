@@ -22,12 +22,9 @@ namespace MYAcademy_AirbnbProject.Controllers
         {
             try
             {
-                var start = startDate ?? new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-
+                var start = startDate ?? new DateTime(DateTime.Today.Year,DateTime.Today.Month,1);
                 var end = endDate ?? start.AddMonths(1).AddDays(-1);
-
-                var result = await _calendarService.GetCalendarDataAsync( start, end);
-
+                var result = await _calendarService.GetCalendarDataAsync(start,end);
                 return Json(new{success = true,data = result});
             }
             catch (Exception ex)

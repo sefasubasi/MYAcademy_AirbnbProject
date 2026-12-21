@@ -1190,7 +1190,8 @@
                                 <option value="">Konaklama seçin</option>
                                 @foreach (var house in createOptions.Houses)
                                 {
-                                    <option value="@house.Id" data-price="@house.PricePerNight.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                    <option value="@house.Id"
+                                            data-price="@house.PricePerNight.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                                         @house.Name - @house.PricePerNight.ToString("N0") ₺ / gece
                                     </option>
                                 }
