@@ -7,8 +7,8 @@
     var isHouseList = currentController == "House" && currentAction == "HouseList";
     var isCategoryList = currentController == "Category" && currentAction == "CategoryList";
     var isCityList = currentController == "City" && currentAction == "CityList";
-    var isReviewList = currentController == "Review" &&
-                       (currentAction == "ReviewList" || currentAction == "ReviewList2");
+    var isReviewList = currentController == "Review" && (currentAction == "ReviewList" || currentAction == "ReviewList2");
+    var isReservationCalendar = currentController == "Calendar" && currentAction == "ReservationCalendar";
 }
 
 <aside class="sidebar" id="sidebar" aria-label="Yönetim menüsü">
@@ -69,12 +69,20 @@
                 </li>
 
                 <li>
-                    <a href="#" class="sb-link" data-soon title="Takvim Görünümü">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-                            <path d="M3.5 10h17M8 3v4M16 3v4" />
+                    <a asp-controller="Calendar"
+                       asp-action="ReservationCalendar"
+                       class="sb-link"
+                       aria-current="@(isReservationCalendar ? "page" : null)"
+                       title="Rezervasyon Takvimi">
+
+                        <svg viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="3.5" width="16" height="17" rx="2" />
+                            <path d="M8 8h8M8 12h8M8 16h5" />
                         </svg>
-                        <span>Takvim Görünümü</span>
+
+                        <span>Rezervasyon Takvimi</span>
                     </a>
                 </li>
 
