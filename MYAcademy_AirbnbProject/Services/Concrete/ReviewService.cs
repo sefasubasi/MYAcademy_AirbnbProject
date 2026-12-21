@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using MYAcademy_AirbnbProject.Dtos.ReservationDtos;
 using MYAcademy_AirbnbProject.Dtos.ReviewDtos;
 using MYAcademy_AirbnbProject.Entities;
 using MYAcademy_AirbnbProject.Services.Abstract;
@@ -13,6 +14,8 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
     {
         private readonly IMongoCollection<Review> _ReviewCollection;
         private readonly IMongoCollection<AppUser> _appUserCollection;
+        private readonly IMongoCollection<House> _houseCollection;
+        
         private readonly IMapper _mapper;
         public ReviewService(IOptions<MongoDbSettings> mongoDbSettings, IMapper mapper)
         {
@@ -21,7 +24,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
 
             _ReviewCollection = mongoDatabase.GetCollection<Review>(mongoDbSettings.Value.ReviewCollectionName);
             _appUserCollection = mongoDatabase.GetCollection<AppUser>(mongoDbSettings.Value.AppUserCollectionName);
-
+            _houseCollection = mongoDatabase.GetCollection<House>(mongoDbSettings.Value.HouseCollectionName);
             _mapper = mapper;
         }
         public async Task CreateReviewAsync(CreateReviewDto createReviewDto)
@@ -85,7 +88,6 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             return values;
         }
 
-
         public async Task<long> GetTotalReviewCountAsync()
         {
            return await _ReviewCollection.CountDocumentsAsync(x => true);
@@ -96,5 +98,33 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             var value =_mapper.Map<Review>(updateReviewDto);
             await _ReviewCollection.FindOneAndReplaceAsync(x => x.ReviewId == updateReviewDto.ReviewId, value);
         }
+
+
+        public async Task<ReservationCreateOptionsDto> GetReservationCreateOptionsAsync()
+        {
+            var houses = await _houseCollection
+                .Find(x => x.IsActive && x.IsPublished)
+                .ToListAsync();
+
+            var users = await _appUserCollection
+                .Find(x => x.IsActive)
+                .ToListAsync();
+
+            return new ReservationCreateOptionsDto
+            {
+                Houses = houses.Select(x => new ReservationOptionDto
+                {
+                    Id = x.HouseId,
+                    Name = $"{x.Title} - {x.PricePerNight:N0} ₺ / gece"
+                }).ToList(),
+
+                Users = users.Select(x => new ReservationOptionDto
+                {
+                    Id = x.AppUserId,
+                    Name = $"{x.FirstName} {x.LastName} - {x.Email}"
+                }).ToList()
+            };
+        }
+
     }
 }

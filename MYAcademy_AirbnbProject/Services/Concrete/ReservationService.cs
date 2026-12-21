@@ -27,6 +27,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             _appUserCollection = mongoDatabase.GetCollection<AppUser>(mongoDbSettings.Value.AppUserCollectionName);
             _districtCollection = mongoDatabase.GetCollection<District>(mongoDbSettings.Value.DistrictCollectionName);
             _cityCollection = mongoDatabase.GetCollection<City>(mongoDbSettings.Value.CityCollectionName);
+           
             _mapper = mapper;
         }
 
@@ -118,9 +119,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
 
         public async Task<GetByIdReservationDto> GetByIdReservationAsync(string id)
         {
-            var value = await _reservationCollection
-                .Find(x => x.ReservationId == id)
-                .FirstOrDefaultAsync();
+            var value = await _reservationCollection.Find(x => x.ReservationId == id).FirstOrDefaultAsync();
 
             return _mapper.Map<GetByIdReservationDto>(value);
         }
@@ -194,5 +193,28 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
 
             return house;
         }
+
+        public async Task<ReservationCreateOptionsDto> GetReservationCreateOptionsAsync()
+        {
+            var houses = await _houseCollection.Find(x => x.IsActive && x.IsPublished).ToListAsync();
+            var users = await _appUserCollection.Find(x => x.IsActive).ToListAsync();
+
+            return new ReservationCreateOptionsDto
+            {
+                Houses = houses.Select(x => new ReservationOptionDto
+                {
+                    Id = x.HouseId,
+                    Name = x.Title,
+                    PricePerNight = x.PricePerNight
+                }).ToList(),
+
+                Users = users.Select(x => new ReservationOptionDto
+                {
+                    Id = x.AppUserId,
+                    Name = $"{x.FirstName} {x.LastName} - {x.Email}"
+                }).ToList()
+            };
+        }
+
     }
 }

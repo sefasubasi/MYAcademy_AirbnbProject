@@ -14,12 +14,17 @@ namespace MYAcademy_AirbnbProject.Controllers
             _reservationService = reservationService;
         }
 
+
         [HttpGet]
         public async Task<IActionResult> ReservationList()
         {
             var reservations = await _reservationService.GetAllReservationsAsync();
+
+            ViewBag.CreateOptions =await _reservationService.GetReservationCreateOptionsAsync();
+
             return View(reservations);
         }
+
 
         [HttpGet]
         public IActionResult CreateReservation()

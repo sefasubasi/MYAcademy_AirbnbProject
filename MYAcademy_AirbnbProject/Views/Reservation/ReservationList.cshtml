@@ -668,6 +668,158 @@
             grid-template-columns: 1fr;
         }
     }
+
+    .create-reservation-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    height: 42px;
+    padding: 0 17px;
+    border: 0;
+    border-radius: 8px;
+    background: #30465a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.create-reservation-btn:hover {
+    background: #405d75;
+    transform: translateY(-1px);
+}
+
+.create-modal-subtitle {
+    margin: 6px 0 0;
+    color: #8994a0;
+    font-size: 12px;
+}
+
+.create-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.create-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.create-form-field.full {
+    grid-column: 1 / -1;
+}
+
+.create-form-field label {
+    color: #526276;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.create-form-field input,
+.create-form-field select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #e1e6eb;
+    border-radius: 7px;
+    background: #fff;
+    color: #354456;
+    font-size: 12px;
+    outline: none;
+}
+
+.create-form-field input:focus,
+.create-form-field select:focus {
+    border-color: #c28b3c;
+    box-shadow: 0 0 0 3px rgba(194, 139, 60, .10);
+}
+
+.create-form-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 20px;
+    padding: 13px;
+    border-radius: 8px;
+    background: #f7f8fa;
+    color: #718092;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.create-form-info .ui-icon {
+    color: #bd8738;
+    flex-shrink: 0;
+}
+
+.create-modal-footer {
+    gap: 9px;
+}
+
+.create-cancel-btn,
+.create-submit-btn {
+    height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.create-cancel-btn {
+    background: #edf0f3;
+    color: #526276;
+}
+
+.create-submit-btn {
+    background: #30465a;
+    color: #fff;
+}
+
+.create-submit-btn:hover {
+    background: #405d75;
+}
+
+@@media (max-width: 480px) {
+    .create-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .create-form-field.full {
+        grid-column: auto;
+    }
+
+    .create-reservation-btn {
+        width: 100%;
+    }
+}
+
+    .total-price-display {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px 16px;
+        border: 1px solid #e5e9ee;
+        border-radius: 8px;
+        background: #f8f9fb;
+    }
+
+        .total-price-display span {
+            color: #30465a;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .total-price-display small {
+            color: #8994a0;
+            font-size: 11px;
+        }
 </style>
 
 <div class="reservation-page">
@@ -693,6 +845,14 @@
             <h1>Rezervasyon Yönetimi</h1>
             <p>Sistemdeki rezervasyonları görüntüleyebilir ve yönetebilirsiniz.</p>
         </div>
+
+        <button type="button" class="create-reservation-btn" id="openCreateReservation">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.5">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+            Yeni Rezervasyon
+        </button>
     </section>
 
     <section class="reservation-stats">
@@ -991,281 +1151,128 @@
         </div>
     </section>
 
-    <div class="reservation-modal-backdrop" id="reservationDetailModal" aria-hidden="true">
-        <div class="reservation-modal" role="dialog" aria-modal="true" aria-labelledby="reservationDetailTitle">
+
+    @{
+        var createOptions = ViewBag.CreateOptions
+            as MYAcademy_AirbnbProject.Dtos.ReservationDtos.ReservationCreateOptionsDto
+            ?? new MYAcademy_AirbnbProject.Dtos.ReservationDtos.ReservationCreateOptionsDto();
+    }
+
+    <div class="reservation-modal-backdrop" id="createReservationModal" aria-hidden="true">
+        <div class="reservation-modal" role="dialog" aria-modal="true"
+             aria-labelledby="createReservationTitle">
+
             <div class="reservation-modal-head">
-                <h2 id="reservationDetailTitle">Rezervasyon Detayları</h2>
-                <button type="button" class="reservation-modal-close" id="closeReservationDetail" aria-label="Kapat">&times;</button>
-            </div>
-
-            <div class="reservation-modal-body">
-                <div class="reservation-detail-grid">
-                    <div class="reservation-detail-item"><small>Rezervasyon No</small><strong id="detailReservationId">-</strong></div>
-                    <div class="reservation-detail-item"><small>Misafir</small><strong id="detailGuest">-</strong></div>
-                    <div class="reservation-detail-item"><small>E-posta</small><strong id="detailEmail">-</strong></div>
-                    <div class="reservation-detail-item"><small>Konaklama</small><strong id="detailHouse">-</strong></div>
-                    <div class="reservation-detail-item"><small>İlçe</small><strong id="detailDistrict">-</strong></div>
-                    <div class="reservation-detail-item"><small>Konaklama Tarihleri</small><strong id="detailDates">-</strong></div>
-                    <div class="reservation-detail-item"><small>Gece Sayısı</small><strong id="detailNights">-</strong></div>
-                    <div class="reservation-detail-item"><small>Misafir Sayısı</small><strong id="detailGuests">-</strong></div>
-                    <div class="reservation-detail-item"><small>Gecelik Fiyat</small><strong id="detailNightlyPrice">-</strong></div>
-                    <div class="reservation-detail-item"><small>Rezervasyon Durumu</small><strong id="detailReservationStatus">-</strong></div>
-                    <div class="reservation-detail-item"><small>Ödeme Durumu</small><strong id="detailPaymentStatus">-</strong></div>
-                    <div class="reservation-detail-item"><small>Ödeme Yöntemi</small><strong id="detailPaymentMethod">-</strong></div>
-                    <div class="reservation-detail-item"><small>Oluşturulma Tarihi</small><strong id="detailCreatedDate">-</strong></div>
+                <div>
+                    <h2 id="createReservationTitle">Yeni Rezervasyon</h2>
+                    <p class="create-modal-subtitle">Yeni bir konaklama rezervasyonu oluşturun.</p>
                 </div>
 
-                <div class="reservation-detail-total">
-                    <span>Toplam Tutar</span>
-                    <strong id="detailTotalPrice">-</strong>
-                </div>
+                <button type="button" class="reservation-modal-close"
+                        id="closeCreateReservation" aria-label="Kapat">
+                    &times;
+                </button>
             </div>
 
-            <div class="reservation-modal-foot">
-                <button type="button" id="closeReservationDetailFooter">Kapat</button>
-            </div>
+            <form asp-controller="Reservation"
+                  asp-action="CreateReservation"
+                  method="post"
+                  id="createReservationForm">
+
+                @Html.AntiForgeryToken()
+
+                <div class="reservation-modal-body">
+                    <div class="create-form-grid">
+
+                        <div class="create-form-field full">
+                            <label for="createHouseId">Konaklama</label>
+                            <select id="createHouseId" name="HouseId" required>
+                                <option value="">Konaklama seçin</option>
+                                @foreach (var house in createOptions.Houses)
+                                {
+                                    <option value="@house.Id" data-price="@house.PricePerNight.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                        @house.Name - @house.PricePerNight.ToString("N0") ₺ / gece
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="create-form-field full">
+                            <label>Toplam Konaklama Ücreti</label>
+                            <div class="total-price-display">
+                                <span id="createTotalPrice">0 ₺</span>
+                                <small id="createTotalNight">Tarihleri seçin</small>
+                            </div>
+                        </div>
+
+                        <div class="create-form-field full">
+                            <label for="createAppUserId">Misafir</label>
+                            <select id="createAppUserId" name="AppUserId" required>
+                                <option value="">Misafir seçin</option>
+                                @foreach (var user in createOptions.Users)
+                                {
+                                    <option value="@user.Id">@user.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="create-form-field">
+                            <label for="createCheckIn">Giriş Tarihi</label>
+                            <input type="date" id="createCheckIn"
+                                   name="CheckInDate" required />
+                        </div>
+
+                        <div class="create-form-field">
+                            <label for="createCheckOut">Çıkış Tarihi</label>
+                            <input type="date" id="createCheckOut"
+                                   name="CheckOutDate" required />
+                        </div>
+
+                        <div class="create-form-field">
+                            <label for="createGuestCount">Misafir Sayısı</label>
+                            <input type="number" id="createGuestCount"
+                                   name="GuestCount" min="1" value="1" required />
+                        </div>
+
+                        <div class="create-form-field">
+                            <label for="createPaymentMethod">Ödeme Yöntemi</label>
+                            <select id="createPaymentMethod" name="PaymentMethod" required>
+                                <option value="">Ödeme yöntemi seçin</option>
+                                <option value="CreditCard">Kredi Kartı</option>
+                                <option value="BankTransfer">Banka Havalesi</option>
+                                <option value="Cash">Nakit</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="create-form-info">
+                        <svg class="ui-icon" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 11v5m0-8h.01" />
+                        </svg>
+                        Rezervasyon tutarı, konaklamanın gecelik fiyatına göre
+                        sistem tarafından otomatik hesaplanacaktır.
+                    </div>
+                </div>
+
+                <div class="reservation-modal-foot create-modal-footer">
+                    <button type="button" class="create-cancel-btn"
+                            id="cancelCreateReservation">
+                        Vazgeç
+                    </button>
+
+                    <button type="submit" class="create-submit-btn">
+                        Rezervasyonu Oluştur
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const searchInput = document.getElementById("reservationSearch");
-        const statusSelect = document.getElementById("reservationStatus");
-        const paymentSelect = document.getElementById("paymentStatus");
-        const citySelect = document.getElementById("cityFilter");
-        const districtSelect = document.getElementById("districtFilter");
-        const checkInInput = document.getElementById("filterCheckIn");
-        const checkOutInput = document.getElementById("filterCheckOut");
-        const clearButton = document.getElementById("clearReservationFilters");
-        const tableBody = document.getElementById("reservationTableBody");
-        const modal = document.getElementById("reservationDetailModal");
-        const paginationInfo = document.getElementById("paginationInfo");
-        const paginationButtons = document.getElementById("paginationButtons");
-        const countLabel = document.getElementById("reservationCount");
-
-        const pageSize = 8;
-        let currentPage = 1;
-
-        const rows = Array.from(tableBody.querySelectorAll("tr[data-checkin]"));
-
-        function normalize(value) {
-            return String(value || "")
-                .toLocaleLowerCase("tr-TR")
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .replace(/ı/g, "i");
-        }
-
-        function getFilteredRows() {
-            const searchValue = normalize(searchInput.value.trim());
-            const statusValue = statusSelect.value;
-            const paymentValue = paymentSelect.value;
-            const cityValue = citySelect.value;
-            const districtValue = districtSelect.value;
-
-            let fromDate = checkInInput.value;
-            let toDate = checkOutInput.value;
-
-            if (fromDate && toDate && fromDate > toDate) {
-                [fromDate, toDate] = [toDate, fromDate];
-            }
-
-            return rows.filter(row => {
-                const rowText = normalize(row.innerText);
-                const searchMatch = !searchValue || rowText.includes(searchValue);
-                const statusMatch = !statusValue || row.dataset.status === statusValue;
-                const paymentMatch = !paymentValue || row.dataset.payment === paymentValue;
-                const cityMatch = !cityValue || row.dataset.city === cityValue;
-                const districtMatch = !districtValue || row.dataset.district === districtValue;
-                const dateFromMatch = !fromDate || row.dataset.checkout > fromDate;
-                const dateToMatch = !toDate || row.dataset.checkin <= toDate;
-
-                return searchMatch && statusMatch && paymentMatch && cityMatch && districtMatch && dateFromMatch && dateToMatch;
-            });
-        }
-
-        function renderPagination(filteredRows) {
-            const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
-
-            if (currentPage > totalPages) {
-                currentPage = totalPages;
-            }
-
-            const startIndex = (currentPage - 1) * pageSize;
-            const endIndex = Math.min(startIndex + pageSize, filteredRows.length);
-
-            rows.forEach(row => {
-                row.style.display = "none";
-            });
-
-            filteredRows.slice(startIndex, endIndex).forEach(row => {
-                row.style.display = "";
-            });
-
-            paginationInfo.textContent = filteredRows.length
-                ? `${startIndex + 1}-${endIndex} / ${filteredRows.length} rezervasyon gösteriliyor`
-                : "Gösterilecek rezervasyon bulunamadı";
-
-            countLabel.textContent = filteredRows.length;
-
-            paginationButtons.innerHTML = "";
-
-            const previousButton = document.createElement("button");
-            previousButton.type = "button";
-            previousButton.textContent = "‹";
-            previousButton.disabled = currentPage === 1;
-            previousButton.addEventListener("click", () => { currentPage--; renderPagination(filteredRows);
-            });
-            paginationButtons.appendChild(previousButton);
-
-            for (let page = 1; page <= totalPages; page++) {
-                const button = document.createElement("button");
-                button.type = "button";
-                button.textContent = page;
-
-                if (page === currentPage) {
-                    button.classList.add("active");
-                }
-
-                button.addEventListener("click", () => {
-                    currentPage = page;
-                    renderPagination(filteredRows);
-                });
-
-                paginationButtons.appendChild(button);
-            }
-
-            const nextButton = document.createElement("button");
-            nextButton.type = "button";
-            nextButton.textContent = "›";
-            nextButton.disabled = currentPage === totalPages;
-            nextButton.addEventListener("click", () => {  currentPage++; renderPagination(filteredRows);
-            });
-            paginationButtons.appendChild(nextButton);
-        }
-
-        function applyFilters() {
-            currentPage = 1;
-            renderPagination(getFilteredRows());
-        }
-
-        searchInput.addEventListener("input", applyFilters);
-        statusSelect.addEventListener("change", applyFilters);
-        paymentSelect.addEventListener("change", applyFilters);
-        citySelect.addEventListener("change", function () {
-            const selectedCity = citySelect.value;
-            const options = Array.from(districtSelect.options);
-
-            options.forEach((option, index) => {
-                if (index === 0) return;
-                option.hidden = !!selectedCity && option.dataset.city !== selectedCity;
-            });
-
-            if (districtSelect.selectedOptions[0]?.hidden) {
-                districtSelect.value = "";
-            }
-
-            applyFilters();
-        });
-        districtSelect.addEventListener("change", applyFilters);
-        checkInInput.addEventListener("change", applyFilters);
-        checkOutInput.addEventListener("change", applyFilters);
-
-        clearButton.addEventListener("click", function () {
-            searchInput.value = "";
-            statusSelect.value = "";
-            paymentSelect.value = "";
-            citySelect.value = "";
-            districtSelect.value = "";
-            Array.from(districtSelect.options).forEach((option, index) => {
-                if (index > 0) option.hidden = false;
-            });
-            checkInInput.value = "";
-            checkOutInput.value = "";
-            applyFilters();
-        });
-
-        function setDetail(id, value) {
-            document.getElementById(id).textContent = value || "Belirtilmemiş";
-        }
-
-        function translateReservationStatus(status) {
-            const statuses = {
-                Pending: "Bekliyor",
-                Approved: "Onaylandı",
-                Completed: "Tamamlandı",
-                Cancelled: "İptal Edildi"
-            };
-
-            return statuses[status] || status;
-        }
-
-        function translatePaymentStatus(status) {
-            const statuses = {
-                Pending: "Bekliyor",
-                Paid: "Ödendi",
-                Failed: "Başarısız",
-                Refunded: "İade Edildi"
-            };
-
-            return statuses[status] || status;
-        }
-
-        function translatePaymentMethod(method) {
-            const methods = {
-                CreditCard: "Kredi Kartı",
-                Cash: "Nakit",
-                BankTransfer: "Banka Transferi"
-            };
-
-            return methods[method] || method;
-        }
-
-        function closeDetailModal() {
-            modal.classList.remove("is-open");
-            modal.setAttribute("aria-hidden", "true");
-        }
-
-        document.querySelectorAll(".reservation-detail-btn").forEach(button => {
-            button.addEventListener("click", function () {
-                const data = this.dataset;
-
-                setDetail("detailReservationId", "#" + data.id);
-                setDetail("detailGuest", data.guest);
-                setDetail("detailEmail", data.email);
-                setDetail("detailHouse", data.houseTitle);
-                setDetail("detailDistrict", data.district);
-                setDetail("detailDates", data.checkin + " - " + data.checkout);
-                setDetail("detailNights", data.nights + " gece");
-                setDetail("detailGuests", data.guests + " kişi");
-                setDetail("detailNightlyPrice", data.price + " ₺");
-                setDetail("detailReservationStatus", translateReservationStatus(data.status));
-                setDetail("detailPaymentStatus", translatePaymentStatus(data.payment));
-                setDetail("detailPaymentMethod", translatePaymentMethod(data.method));
-                setDetail("detailCreatedDate", data.created);
-                setDetail("detailTotalPrice", data.total + " ₺");
-
-                modal.classList.add("is-open");
-                modal.setAttribute("aria-hidden", "false");
-            });
-        });
-
-        document.getElementById("closeReservationDetail").addEventListener("click", closeDetailModal);
-        document.getElementById("closeReservationDetailFooter").addEventListener("click", closeDetailModal);
-
-        modal.addEventListener("click", function (event) {
-            if (event.target === modal) {
-                closeDetailModal();
-            }
-        });
-
-        document.addEventListener("keydown", function (event) {
-            if (event.key === "Escape") {
-                closeDetailModal();
-            }
-        });
-
-        applyFilters();
-    });
-</script>
+@section Scripts {
+    <script src="~/js/reservation-list.js"
+            asp-append-version="true"></script>
+}
