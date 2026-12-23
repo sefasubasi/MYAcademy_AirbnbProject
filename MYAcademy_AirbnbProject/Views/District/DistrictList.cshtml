@@ -1,0 +1,696 @@
+﻿@model MYAcademy_AirbnbProject.Dtos.DistrictDtos.DistrictDashboardDto
+@using MYAcademy_AirbnbProject.Dtos.CityDtos
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Bölge Yönetimi";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+}
+
+
+
+<link rel="stylesheet" href="~/css/district.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+<div class="district-page">
+
+    <!-- PAGE HEADER -->
+    <section class="district-page-header">
+        <div>
+            <h1>Bölge Yönetimi</h1>
+            <p>
+                Bölgeleri düzenleyebilir, vitrinde öne çıkarabilir
+                ve bölge performansını takip edebilirsiniz.
+            </p>
+        </div>
+
+        <button type="button" class="district-btn district-btn-primary"
+                data-action="open-create">
+            <span>＋</span> Yeni Bölge
+        </button>
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="district-stats">
+
+        <div class="district-stat-card">
+            <div class="district-stat-icon">⌖</div>
+            <span>Toplam Bölge</span>
+            <strong>@Model.TotalDistricts</strong>
+            <small>Kayıtlı bölgeler</small>
+        </div>
+
+        <div class="district-stat-card">
+            <div class="district-stat-icon">⌂</div>
+            <span>Yayındaki Konaklama</span>
+            <strong>@Model.TotalHouses</strong>
+            <small>Yayında olan konaklamalar</small>
+        </div>
+
+        <div class="district-stat-card">
+            <div class="district-stat-icon">↗</div>
+            <span>En Çok Kazandıran</span>
+            <strong class="district-stat-text">
+                @Model.TopRevenueDistrict
+            </strong>
+            <small>Gelir bakımından ilk bölge</small>
+        </div>
+
+        <div class="district-stat-card">
+            <div class="district-stat-icon">₺</div>
+            <span>Ort. Gecelik Fiyat</span>
+            <strong>
+                @Model.AverageNightlyPrice.ToString("N0") ₺
+            </strong>
+            <small>Konaklama başına ortalama</small>
+        </div>
+
+        <div class="district-stat-card">
+            <div class="district-stat-icon">★</div>
+            <span>Vitrindeki Bölge</span>
+            <strong>@Model.FeaturedDistricts</strong>
+            <small>Öne çıkarılan bölgeler</small>
+        </div>
+
+    </section>
+
+    <!-- INSIGHTS -->
+    <div class="district-insights">
+
+        <!-- HARİTA PANELİ -->
+        <div class="district-panel district-map-panel">
+
+            <div class="district-panel-header">
+                <h3>Bölge Haritası</h3>
+                <p>Bölgelere göre konaklama dağılımı</p>
+            </div>
+
+            <div id="districtLeafletMap" class="district-leaflet-map"></div>
+
+            <div class="district-map-legend">
+                <span><i class="map-legend-dot active"></i> Aktif bölge</span>
+                <span><i class="map-legend-dot passive"></i> Pasif bölge</span>
+            </div>
+
+            <div class="district-map-summary">
+                @foreach (var district in Model.Districts)
+                {
+                    <div class="district-map-summary-item">
+                        <span class="map-summary-dot @(district.IsActive ? "active" : "passive")"></span>
+                        <span>
+                            <strong>@district.DistrictName</strong>
+                            <small>@district.CityName</small>
+                        </span>
+                        <b>@district.HouseCount</b>
+                    </div>
+                }
+            </div>
+
+        </div>
+
+        <!-- GELİR PANELİ -->
+        <div class="district-panel district-revenue-panel">
+
+            <div class="district-panel-header">
+                <h3>Gelir Payı</h3>
+                <p>Ödenmiş rezervasyonlardan elde edilen gelir</p>
+            </div>
+
+            <div class="district-revenue-total">
+                @Model.TotalRevenue.ToString("N2") ₺
+            </div>
+
+            <div class="district-revenue-list">
+                @foreach (var district in Model.Districts.OrderByDescending(x => x.Revenue).Take(5))
+                {
+                    var percentage = Model.TotalRevenue > 0
+                        ? (double)(district.Revenue / Model.TotalRevenue) * 100
+                        : 0;
+
+                    <div class="district-revenue-item">
+                        <div class="district-revenue-info">
+                            <div>
+                                <span class="district-revenue-dot"></span>
+                                <strong>@district.DistrictName</strong>
+                            </div>
+                            <strong>
+                                @district.Revenue.ToString("N0") ₺
+                                <small>%@percentage.ToString("N0")</small>
+                            </strong>
+                        </div>
+                        <div class="district-revenue-progress">
+                            <span style="width:@percentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></span>
+                        </div>
+                    </div>
+                }
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DISTRICT LIST -->
+    <section class="district-panel district-list-panel">
+
+        <div class="district-list-header">
+            <div>
+                <h3>Bölgeler</h3>
+                <p>Eklenen bütün bölgeleri buradan yönetebilirsiniz.</p>
+            </div>
+
+            <div class="district-view-actions">
+                <button type="button" class="active" data-view="card">
+                    Kart
+                </button>
+                <button type="button" data-view="table">
+                    Tablo
+                </button>
+            </div>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="district-filters">
+
+            <input type="search" id="districtSearch"
+                   placeholder="Bölge veya şehir ara..." />
+
+            <select id="districtStatus">
+                <option value="">Tüm durumlar</option>
+                <option value="true">Aktif</option>
+                <option value="false">Pasif</option>
+            </select>
+
+            <select id="districtFeatured">
+                <option value="">Tüm bölgeler</option>
+                <option value="true">Vitrinde</option>
+                <option value="false">Vitrinde değil</option>
+            </select>
+
+            <select id="districtSort">
+                 <option value="featured">Vitrin sırası</option>
+    <option value="revenue-desc">Gelir (yüksekten düşüğe)</option>
+    <option value="revenue-asc">Gelir (düşükten yükseğe)</option> <option value="houses-desc">Konaklama sayısı</option>
+                <option value="rating-desc">En yüksek puan</option>
+                <option value="name-asc">İsim (A-Z)</option>
+            </select>
+
+        </div>
+
+        <!-- CARD VIEW -->
+        <div class="district-card-grid" id="districtCardGrid">
+
+            @foreach (var district in Model.Districts)
+            {
+                <article class="district-card"
+                         data-revenue="@district.Revenue.ToString(CultureInfo.InvariantCulture)"
+                         data-houses="@district.HouseCount"
+                         data-rating="@district.AverageRating"
+                         data-name="@district.DistrictName"
+                         data-featured="@district.IsFeatured.ToString().ToLower()"
+                         data-order="@district.FeaturedOrder">
+
+                    <div class="district-card-image">
+                        @if (!string.IsNullOrWhiteSpace(district.ImageUrl))
+                        {
+                            <img src="@Url.Content(district.ImageUrl)"
+                                 alt="@district.DistrictName"
+                                 loading="lazy"
+                                 class="district-card-photo" />
+                        }
+                        else
+                        {
+                            <div class="district-image-placeholder">
+                                <i class="fas fa-map-marked-alt"></i>
+                                <span>Görsel bulunamadı</span>
+                            </div>
+                        }
+
+                        <div class="district-card-badges">
+                            <span class="district-status @(district.IsActive ? "status-active" : "status-passive")">
+                                <i class="fas @(district.IsActive ? "fa-check-circle" : "fa-pause-circle")"></i>
+                                @(district.IsActive ? "Yayında" : "Pasif")
+                            </span>
+
+                            @if (district.IsFeatured)
+                            {
+                                <span class="district-featured-badge">
+                                    <i class="fas fa-star"></i>
+                                    Vitrinde
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="district-card-content">
+                        <small>@district.CityName</small>
+                        <h4>@district.DistrictName</h4>
+                        <p>@district.ShortDescription</p>
+
+                        <div class="district-card-metrics">
+                            <div>
+                                <strong>@district.HouseCount</strong>
+                                <small>Konaklama</small>
+                            </div>
+                            <div>
+                                <strong>@district.AverageNightlyPrice.ToString("N0") ₺</strong>
+                                <small>Gecelik</small>
+                            </div>
+                            <div>
+                                <strong>★ @district.AverageRating.ToString("N1")</strong>
+                                <small>@district.ReviewCount yorum</small>
+                            </div>
+                        </div>
+
+                        <div class="district-card-revenue">
+                            <span>Toplam gelir</span>
+                            <strong>@district.Revenue.ToString("N0") ₺</strong>
+                        </div>
+
+                        <div class="district-card-actions">
+                            <div class="district-primary-actions">
+                                <button type="button"
+                                        class="district-action-btn btn-detail"
+                                        data-action="show-detail"
+                                        data-id="@district.DistrictId">
+                                    <i class="fas fa-eye"></i>
+                                    <span>Detay</span>
+                                </button>
+
+                                <button type="button"
+                                        class="district-action-btn btn-edit"
+                                        data-action="edit"
+                                        data-id="@district.DistrictId">
+                                    <i class="fas fa-pen"></i>
+                                    <span>Düzenle</span>
+                                </button>
+
+                                <button type="button"
+                                        class="district-action-btn @(district.IsFeatured ? "btn-featured" : "btn-showcase")"
+                                        data-action="toggle-featured"
+                                        data-id="@district.DistrictId">
+                                    <i class="fas fa-star"></i>
+                                    <span>@(district.IsFeatured ? "Vitrinden çıkar" : "Vitrine ekle")</span>
+                                </button>
+                            </div>
+
+                            <div class="district-secondary-actions">
+                                <form asp-action="ToggleStatus" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@district.DistrictId" />
+                                    <button type="submit"
+                                            class="district-action-btn @(district.IsActive ? "btn-deactivate" : "btn-activate")">
+                                        <i class="fas @(district.IsActive ? "fa-eye-slash" : "fa-eye")"></i>
+                                        <span>@(district.IsActive ? "Pasife al" : "Yayına al")</span>
+                                    </button>
+                                </form>
+
+                                <button type="button"
+                                        class="district-action-btn btn-delete"
+                                        data-action="delete"
+                                        data-id="@district.DistrictId"
+                                        data-name="@district.DistrictName">
+                                    <i class="fas fa-trash-alt"></i>
+                                    <span>Sil</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            }
+
+        </div>
+
+        <!-- TABLE VIEW -->
+        <div class="district-table-wrapper" id="districtTableWrapper"
+             style="display:none">
+
+            <table class="district-table">
+                <thead>
+                    <tr>
+                        <th>Bölge</th>
+                        <th>Durum</th>
+                        <th>Konaklama</th>
+                        <th>Ort. Gecelik</th>
+                        <th>Rezervasyon</th>
+                        <th>Gelir</th>
+                        <th>Puan</th>
+                        <th>Vitrin</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var district in Model.Districts)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@district.DistrictName</strong>
+                                <small>@district.CityName</small>
+                            </td>
+
+                            <td>
+                                @(district.IsActive ? "Aktif" : "Pasif")
+                            </td>
+
+                            <td>@district.HouseCount</td>
+
+                            <td>@district.AverageNightlyPrice.ToString("N0") ₺</td>
+
+                            <td>@district.ReservationCount</td>
+
+                            <td>@district.Revenue.ToString("N0") ₺</td>
+
+                            <td>★ @district.AverageRating.ToString("N1")</td>
+
+                            <td>@(district.IsFeatured ? "Evet" : "Hayır")</td>
+
+                            <td>
+                                <button type="button"
+                                        data-action="edit" data-id="@district.DistrictId">
+                                    Düzenle
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div id="districtNoResults" class="district-empty" style="display:none">
+            Arama kriterlerine uygun bölge bulunamadı.
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- DISTRICT DETAIL MODAL -->
+<div class="district-modal" id="districtDetailModal" aria-hidden="true">
+    <div class="district-modal-content district-detail-content" role="dialog" aria-modal="true" aria-labelledby="detailDistrictName">
+        <div class="district-modal-header">
+            <div>
+                <h3>Bölge detayı</h3>
+                <p id="detailDistrictSubtitle">Bölge bilgileri</p>
+            </div>
+            <button type="button" class="district-modal-close" data-action="close-detail" aria-label="Kapat">×</button>
+        </div>
+
+        <div class="district-detail-hero" id="detailDistrictHero">
+            <div>
+                <span class="district-detail-status" id="detailDistrictStatus">Aktif</span>
+                <h2 id="detailDistrictName">Bölge adı</h2>
+                <p id="detailDistrictShortDescription"></p>
+            </div>
+        </div>
+
+        <div class="district-detail-body">
+            <div class="district-detail-stats">
+                <div><small>Konaklama</small><strong id="detailHouseCount">0</strong></div>
+                <div><small>Rezervasyon</small><strong id="detailReservationCount">0</strong></div>
+                <div><small>Gelir</small><strong id="detailRevenue">0 ₺</strong></div>
+                <div><small>Puan</small><strong id="detailRating">0,0</strong></div>
+            </div>
+
+            <p class="district-detail-description" id="detailDistrictDescription"></p>
+
+            <div class="district-detail-info-grid">
+                <div><small>Ulaşım</small><strong id="detailTransportInfo">-</strong></div>
+                <div><small>Merkeze uzaklık</small><strong id="detailDistance">-</strong></div>
+                <div><small>Ort. gecelik fiyat</small><strong id="detailAveragePrice">-</strong></div>
+                <div><small>Yorum sayısı</small><strong id="detailReviewCount">0</strong></div>
+            </div>
+
+            <div class="district-detail-highlights-block">
+                <strong>Öne çıkan özellikler</strong>
+                <div id="detailHighlights" class="district-detail-highlights"></div>
+            </div>
+        </div>
+
+        <div class="district-modal-actions">
+            <button type="button" data-action="close-detail">Kapat</button>
+            <button type="button" class="district-btn district-btn-primary" data-action="edit-from-detail">
+                Düzenle
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- CREATE / UPDATE MODAL -->
+<div class="district-modal" id="districtFormModal">
+    <div class="district-modal-content">
+
+        <div class="district-modal-header">
+            <div>
+                <h3 id="districtModalTitle">Yeni Bölge</h3>
+                <p>Bölge bilgilerini doldurun.</p>
+            </div>
+
+            <button type="button" data-action="close-district">×</button>
+        </div>
+
+        <form id="districtForm" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="DistrictId" id="DistrictId" />
+
+            <div class="district-form-grid">
+
+                <div class="district-form-group">
+                    <label>Bölge adı</label>
+                    <input type="text" name="DistrictName"
+                           id="DistrictName" required />
+                </div>
+
+                <div class="district-form-group">
+                    <label>Şehir</label>
+
+                    <select name="CityId" id="CityId" required>
+                        <option value="">Şehir seçin</option>
+
+                        @foreach (ResultCityDto city in ViewBag.Cities)
+                        {
+                            <option value="@city.CityId">
+                                @city.CityName
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="district-form-group">
+                    <label>Kısa tanım</label>
+                    <input type="text" name="ShortDescription"
+                           id="ShortDescription" />
+                </div>
+
+                <div class="district-form-group">
+                    <label>Görsel URL</label>
+                    <input type="text" name="ImageUrl" id="ImageUrl" />
+                </div>
+
+                <div class="district-form-group full">
+                    <label>Açıklama</label>
+                    <textarea name="Description" id="Description"></textarea>
+                </div>
+
+                <div class="district-form-group">
+                    <label>Ulaşım bilgisi</label>
+                    <input type="text" name="TransportInfo"
+                           id="TransportInfo" />
+                </div>
+
+                <div class="district-form-group">
+                    <label>Merkeze uzaklık (km)</label>
+                    <input type="number" step="0.1"
+                           name="DistanceToCenter" id="DistanceToCenter" />
+                </div>
+
+                <div class="district-form-group">
+                    <label>Enlem</label>
+                    <input type="number" step="any"
+                           name="Latitude" id="Latitude" />
+                </div>
+
+                <div class="district-form-group">
+                    <label>Boylam</label>
+                    <input type="number" step="any"
+                           name="Longitude" id="Longitude" />
+                </div>
+
+                <div class="district-form-group">
+                    <label>Kart rengi</label>
+                    <input type="color" name="CardColor"
+                           id="CardColor" value="#C68A2D" />
+                </div>
+
+                <div class="district-form-group">
+                    <label>Vitrin sırası</label>
+                    <input type="number" name="FeaturedOrder"
+                           id="FeaturedOrder" value="0" />
+                </div>
+
+                <div class="district-form-group full">
+                    <label>Öne çıkan özellikler (virgülle ayırın)</label>
+                    <input type="text" id="DistrictHighlights"
+                           placeholder="Deniz manzarası, Merkezi konum..." />
+                </div>
+
+                <div class="district-form-group">
+                    <label>
+                        <input type="checkbox" name="IsActive"
+                               id="IsActive" value="true" checked />
+                        <input type="hidden" name="IsActive" value="false" />
+                        Aktif
+                    </label>
+                </div>
+
+                <div class="district-form-group">
+                    <label>
+                        <input type="checkbox" name="IsFeatured"
+                               id="IsFeatured" value="true" />
+                        <input type="hidden" name="IsFeatured" value="false" />
+                        Vitrinde göster
+                    </label>
+                </div>
+
+            </div>
+
+            <div class="district-modal-actions">
+                <button type="button" data-action="close-district">
+                    Vazgeç
+                </button>
+
+                <button type="submit" class="district-btn district-btn-primary"
+                        id="districtSubmitButton">
+                    Bölgeyi Oluştur
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="district-modal" id="districtDeleteModal">
+    <div class="district-modal-content district-delete-content">
+        <h3>Bölgeyi sil</h3>
+        <p>
+            <strong id="deleteDistrictName"></strong> bölgesini silmek istediğinize emin misiniz?
+            Bu işlem geri alınamaz.
+        </p>
+
+        <form asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="deleteDistrictId" />
+
+            <div class="district-modal-actions">
+                <button type="button"
+                        data-action="close-delete">
+                    Vazgeç
+                </button>
+
+                <button type="submit" class="district-delete-confirm">
+                    Bölgeyi Sil
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script type="application/json" id="districtMapData">
+@Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+    Model.Districts.Select(d => new {
+        id = d.DistrictId,
+        name = d.DistrictName,
+        city = d.CityName,
+        active = d.IsActive,
+        houses = d.HouseCount,
+        reservations = d.ReservationCount,
+        revenue = d.Revenue,
+        averagePrice = d.AverageNightlyPrice,
+        rating = d.AverageRating,
+        reviewCount = d.ReviewCount,
+        shortDescription = d.ShortDescription,
+        description = d.Description,
+        transportInfo = d.TransportInfo,
+        distanceToCenter = d.DistanceToCenter,
+        highlights = d.Highlights,
+        imageUrl = d.ImageUrl,
+        latitude = d.Latitude,
+        longitude = d.Longitude,
+        cardColor = d.CardColor
+    })
+))
+    </script>
+
+
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div id="districtSuccessMessage"
+             data-message="@TempData["SuccessMessage"]"
+             hidden>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div id="districtErrorMessage"
+             data-message="@TempData["ErrorMessage"]"
+             hidden>
+        </div>
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const successElement = document.getElementById("districtSuccessMessage");
+            const errorElement = document.getElementById("districtErrorMessage");
+
+            const swal = Reflect.get(window, "Swal");
+
+            if (successElement) {
+                const message = successElement.dataset.message;
+
+                if (swal) {
+                    swal.fire({
+                        icon: "success",
+                        title: "Başarılı!",
+                        text: message,
+                        confirmButtonText: "Tamam",
+                        confirmButtonColor: "#C68A2D",
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+                } else {
+                    alert(message);
+                }
+            }
+
+            if (errorElement) {
+                const message = errorElement.dataset.message;
+
+                if (swal) {
+                    swal.fire({
+                        icon: "error",
+                        title: "İşlem Başarısız!",
+                        text: message,
+                        confirmButtonText: "Tamam"
+                    });
+                } else {
+                    alert(message);
+                }
+            }
+        });
+    </script>
+
+    <script src="~/js/district.js" asp-append-version="true"></script>
+}
+

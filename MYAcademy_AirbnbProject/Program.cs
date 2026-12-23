@@ -19,6 +19,7 @@ builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IHouseService, HouseService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<ICalendarService, CalendarService>();
+builder.Services.AddScoped<IDistrictService, DistrictService>();
 
 
 //Select CategoryName,CategoryId,ProductName From TblCategory Inner Join TblProduct On TblCAtegory.Productd=TblProduct.ProductId

@@ -1,0 +1,21 @@
+﻿
+namespace MYAcademy_AirbnbProject.Dtos.DistrictDtos
+{
+    public class CreateDistrictDto
+    {
+        public string DistrictName { get; set; }
+        public string CityId { get; set; }
+        public string Description { get; set; }
+        public string ShortDescription { get; set; }
+        public string ImageUrl { get; set; }
+        public string TransportInfo { get; set; }
+        public double DistanceToCenter { get; set; }
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
+        public List<string> Highlights { get; set; } = new();
+        public string CardColor { get; set; } = "#C68A2D";
+        public bool IsActive { get; set; } = true;
+        public bool IsFeatured { get; set; }
+        public int FeaturedOrder { get; set; }
+    }
+}

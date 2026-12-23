@@ -1,0 +1,2588 @@
+﻿
+
+:root {
+    --district-bg: #F4F6F8;
+    --district-card: #FFFFFF;
+    --district-text: #1F2933;
+    --district-muted: #6B7280;
+    --district-line: #E5E7EB;
+    --district-accent: #C68A2D;
+    --district-accent-light: #FBF3E6;
+    --district-navy: #2F4254;
+    --district-green: #1F9D67;
+    --district-red: #D9534F;
+    --district-radius: 12px;
+    --district-shadow: 0 3px 12px rgba(17, 24, 39, .05);
+}
+
+/* Genel alan */
+.district-page {
+    width: 100%;
+    color: var(--district-text);
+    font-family: 'Inter', sans-serif;
+    padding-bottom: 30px;
+}
+
+    .district-page * {
+        box-sizing: border-box;
+    }
+
+    .district-page h1,
+    .district-page h2,
+    .district-page h3,
+    .district-page h4 {
+        font-family: 'Manrope', sans-serif;
+        color: var(--district-text);
+        font-weight: 700;
+    }
+
+/* Sayfa başlığı */
+.district-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+    .district-header h2 {
+        font-size: 25px;
+        margin: 0 0 7px;
+    }
+
+    .district-header p {
+        color: var(--district-muted);
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+.district-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Butonlar */
+.district-page .btn-primary,
+.district-btn-primary {
+    background: var(--district-accent);
+    color: #fff;
+    border: 1px solid var(--district-accent);
+    border-radius: 8px;
+    padding: 10px 17px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s ease;
+    cursor: pointer;
+}
+
+    .district-page .btn-primary:hover,
+    .district-btn-primary:hover {
+        background: #A87322;
+        border-color: #A87322;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+.district-btn-secondary {
+    background: #fff;
+    color: var(--district-text);
+    border: 1px solid var(--district-line);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .district-btn-secondary:hover {
+        background: #F8F9FA;
+    }
+
+/* İstatistik kartları */
+.district-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.district-stat-card {
+    background: var(--district-card);
+    border: 1px solid var(--district-line);
+    border-radius: var(--district-radius);
+    padding: 18px;
+    box-shadow: var(--district-shadow);
+    min-width: 0;
+}
+
+.district-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.district-stat-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: var(--district-accent-light);
+    color: var(--district-accent);
+    font-size: 17px;
+}
+
+.district-stat-label {
+    color: var(--district-muted);
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 7px;
+}
+
+.district-stat-value {
+    color: var(--district-text);
+    font-size: 23px;
+    font-weight: 800;
+    font-family: 'Manrope', sans-serif;
+    line-height: 1.2;
+}
+
+.district-stat-description {
+    color: var(--district-muted);
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+/* İçerik panelleri */
+.district-panel {
+    background: #fff;
+    border: 1px solid var(--district-line);
+    border-radius: var(--district-radius);
+    box-shadow: var(--district-shadow);
+    padding: 20px;
+    margin-bottom: 20px;
+    min-width: 0;
+}
+
+.district-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+    .district-panel-header h3 {
+        font-size: 15px;
+        margin: 0;
+    }
+
+    .district-panel-header p {
+        font-size: 12px;
+        color: var(--district-muted);
+        margin: 5px 0 0;
+    }
+
+/* Harita ve gelir alanı */
+.district-insights {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.district-map-panel,
+.district-revenue-panel {
+    background: #fff;
+    border: 1px solid var(--district-line);
+    border-radius: var(--district-radius);
+    padding: 20px;
+    box-shadow: var(--district-shadow);
+    min-width: 0;
+}
+
+.district-map {
+    position: relative;
+    min-height: 260px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: radial-gradient(ellipse at 25% 30%, #E8F0EA 0 12%, transparent 13%), radial-gradient(ellipse at 70% 60%, #E8F0EA 0 18%, transparent 19%), #F2F5F2;
+}
+
+    .district-map::before,
+    .district-map::after {
+        content: "";
+        position: absolute;
+        background: rgba(198, 138, 45, .12);
+        border-radius: 50%;
+    }
+
+    .district-map::before {
+        width: 240px;
+        height: 90px;
+        top: 25%;
+        left: 20%;
+        transform: rotate(-25deg);
+    }
+
+    .district-map::after {
+        width: 180px;
+        height: 65px;
+        right: 8%;
+        bottom: 15%;
+        transform: rotate(30deg);
+    }
+
+.district-map-marker {
+    position: absolute;
+    z-index: 2;
+    width: 35px;
+    height: 35px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--district-accent);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .18);
+    cursor: pointer;
+}
+
+    .district-map-marker:hover {
+        transform: scale(1.15);
+    }
+
+    .district-map-marker.active {
+        background: var(--district-green);
+    }
+
+    .district-map-marker.passive {
+        background: #9CA3AF;
+    }
+
+/* Harita açıklaması */
+.district-map-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.district-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--district-muted);
+}
+
+.district-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--district-green);
+}
+
+    .district-legend-dot.draft {
+        background: #E2A93B;
+    }
+
+    .district-legend-dot.passive {
+        background: #9CA3AF;
+    }
+
+/* Gelir listesi */
+.district-revenue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.district-revenue-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.district-revenue-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+}
+
+    .district-revenue-info strong {
+        font-weight: 600;
+    }
+
+    .district-revenue-info span {
+        color: var(--district-muted);
+    }
+
+.district-progress {
+    height: 7px;
+    width: 100%;
+    background: #EEF0F3;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.district-progress-bar {
+    height: 100%;
+    background: var(--district-accent);
+    border-radius: 20px;
+    transition: width .3s ease;
+}
+
+/* Liste başlığı ve görünüm seçimi */
+.district-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+    .district-list-header h3 {
+        font-size: 16px;
+        margin: 0;
+    }
+
+.district-view-switch {
+    display: flex;
+    padding: 4px;
+    gap: 4px;
+    background: #F1F3F5;
+    border-radius: 8px;
+}
+
+    .district-view-switch button {
+        border: 0;
+        background: transparent;
+        color: var(--district-muted);
+        border-radius: 6px;
+        padding: 7px 12px;
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+        .district-view-switch button.active {
+            background: #fff;
+            color: var(--district-text);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+        }
+
+/* Filtreler */
+.district-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.2fr auto;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.district-page input:not([type="checkbox"]):not([type="radio"]),
+.district-page select,
+.district-page textarea {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--district-line);
+    border-radius: 8px;
+    background: #fff;
+    padding: 10px 12px;
+    color: var(--district-text);
+    font-size: 12px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+    .district-page input:focus,
+    .district-page select:focus,
+    .district-page textarea:focus {
+        border-color: var(--district-accent);
+        box-shadow: 0 0 0 3px rgba(198, 138, 45, .12);
+    }
+
+.district-page textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.district-page label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #46515D;
+    margin-bottom: 7px;
+}
+
+/* Kart görünümü */
+.district-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.district-card {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--district-line);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: .2s ease;
+}
+
+    .district-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--district-shadow);
+    }
+
+.district-card-cover {
+    height: 115px;
+    position: relative;
+    background: linear-gradient(135deg, #E9D8B7, #F7F1E6);
+}
+
+    .district-card-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.district-card-body {
+    padding: 16px;
+}
+
+.district-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.district-card-description {
+    font-size: 12px;
+    color: var(--district-muted);
+    line-height: 1.5;
+    min-height: 36px;
+}
+
+.district-card-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 13px 0;
+    margin-top: 12px;
+    border-top: 1px solid var(--district-line);
+    border-bottom: 1px solid var(--district-line);
+}
+
+.district-card-stat span {
+    display: block;
+    font-size: 10px;
+    color: var(--district-muted);
+    margin-bottom: 5px;
+}
+
+.district-card-stat strong {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.district-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 13px;
+}
+
+/* Durum etiketleri */
+.district-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+    .district-badge.active {
+        color: #16774D;
+        background: #E8F6EF;
+    }
+
+    .district-badge.draft {
+        color: #94661A;
+        background: #FDF4E2;
+    }
+
+    .district-badge.passive {
+        color: #6B7280;
+        background: #EBEFF3;
+    }
+
+    .district-badge.featured {
+        color: #94661A;
+        background: #FBF3E6;
+    }
+
+/* Tablo */
+.district-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--district-line);
+    border-radius: 10px;
+}
+
+.district-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+    .district-table thead {
+        background: #F8F9FA;
+    }
+
+    .district-table th {
+        color: var(--district-muted);
+        font-size: 10px;
+        font-weight: 700;
+        text-align: left;
+        padding: 13px 12px;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--district-line);
+    }
+
+    .district-table td {
+        color: var(--district-text);
+        font-size: 12px;
+        padding: 14px 12px;
+        border-bottom: 1px solid #F0F1F3;
+        vertical-align: middle;
+    }
+
+    .district-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .district-table tbody tr:hover {
+        background: #FCFCFD;
+    }
+
+    .district-table .district-name {
+        font-weight: 700;
+    }
+
+    .district-table .district-city {
+        display: block;
+        color: var(--district-muted);
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+/* İşlem butonları */
+.district-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.district-action-btn {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--district-line);
+    border-radius: 7px;
+    background: #fff;
+    color: #52606D;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+    .district-action-btn:hover {
+        background: var(--district-accent-light);
+        color: var(--district-accent);
+        border-color: #E8D2AE;
+    }
+
+    .district-action-btn.danger:hover {
+        background: #FCECEB;
+        color: var(--district-red);
+        border-color: #F4C8C6;
+    }
+
+/* Boş durum */
+.district-empty {
+    text-align: center;
+    padding: 55px 20px;
+    color: var(--district-muted);
+}
+
+    .district-empty i {
+        font-size: 35px;
+        color: #C7CDD3;
+        margin-bottom: 13px;
+    }
+
+    .district-empty h4 {
+        font-size: 15px;
+        margin-bottom: 7px;
+    }
+
+    .district-empty p {
+        font-size: 12px;
+        margin: 0;
+    }
+
+/* Modal */
+.district-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(22, 30, 39, .55);
+    backdrop-filter: blur(3px);
+}
+
+    .district-modal.show {
+        display: flex;
+    }
+
+.district-modal-content {
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+    animation: districtModalIn .2s ease;
+}
+
+    .district-modal-content.small {
+        max-width: 430px;
+    }
+
+@keyframes districtModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.district-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--district-line);
+}
+
+    .district-modal-header h3 {
+        font-size: 17px;
+        margin: 0;
+    }
+
+.district-modal-close {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 7px;
+    background: #F2F3F5;
+    color: #64707D;
+    cursor: pointer;
+    font-size: 17px;
+}
+
+.district-modal-body {
+    padding: 22px;
+}
+
+.district-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 22px;
+    border-top: 1px solid var(--district-line);
+}
+
+/* Form alanları */
+.district-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.district-form-group {
+    min-width: 0;
+}
+
+    .district-form-group.full {
+        grid-column: 1 / -1;
+    }
+
+.district-form-hint {
+    color: var(--district-muted);
+    font-size: 10px;
+    margin-top: 6px;
+}
+
+.district-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 10px;
+}
+
+    .district-checkbox input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--district-accent);
+    }
+
+    .district-checkbox label {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .district-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .district-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 992px) {
+    .district-insights {
+        grid-template-columns: 1fr;
+    }
+
+    .district-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+        .district-filters > :first-child {
+            grid-column: 1 / -1;
+        }
+}
+
+@media (max-width: 768px) {
+    .district-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .district-header-actions {
+        width: 100%;
+    }
+
+        .district-header-actions button {
+            width: 100%;
+        }
+
+    .district-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .district-stat-card {
+        padding: 14px;
+    }
+
+    .district-stat-value {
+        font-size: 19px;
+    }
+
+    .district-list-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .district-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .district-panel {
+        padding: 15px;
+    }
+
+    .district-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .district-form-group.full {
+        grid-column: auto;
+    }
+
+    .district-modal {
+        padding: 10px;
+    }
+
+    .district-modal-content {
+        max-height: 95vh;
+    }
+}
+
+@media (max-width: 420px) {
+    .district-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .district-filters {
+        grid-template-columns: 1fr;
+    }
+
+        .district-filters > :first-child {
+            grid-column: auto;
+        }
+
+    .district-modal-header,
+    .district-modal-body,
+    .district-modal-footer {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+}
+
+
+
+
+/* =========================================================
+   DISTRICT LIST - FINAL LAYOUT OVERRIDES
+   ========================================================= */
+.district-page {
+    width: 100%;
+    max-width: 100%;
+    color: #243447;
+    padding: 4px 2px 32px;
+    overflow-x: hidden;
+}
+
+    .district-page, .district-page * {
+        box-sizing: border-box;
+    }
+
+.district-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 0 0 24px;
+}
+
+    .district-page-header h1 {
+        margin: 0 0 6px;
+        font-size: 26px;
+        font-weight: 750;
+        color: #243447;
+    }
+
+    .district-page-header p {
+        margin: 0;
+        color: #748094;
+        font-size: 13px;
+    }
+
+.district-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 17px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.district-btn-primary {
+    background: #C68A2D;
+    color: #fff;
+}
+
+    .district-btn-primary:hover {
+        background: #A87322;
+        color: #fff;
+    }
+
+.district-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.district-stat-card {
+    min-width: 0;
+    min-height: 126px;
+    padding: 17px;
+    background: #fff;
+    border: 1px solid #E7EAF0;
+    border-radius: 13px;
+    box-shadow: 0 4px 14px rgba(30, 45, 62, .045);
+}
+
+    .district-stat-card > span,
+    .district-stat-card > strong,
+    .district-stat-card > small {
+        display: block;
+    }
+
+    .district-stat-card > span {
+        color: #6D7888;
+        font-size: 11px;
+        margin: 10px 0 4px;
+    }
+
+    .district-stat-card > strong {
+        color: #243447;
+        font-size: 22px;
+        line-height: 1.25;
+    }
+
+        .district-stat-card > strong.district-stat-text {
+            font-size: 16px;
+        }
+
+    .district-stat-card > small {
+        color: #929BA8;
+        font-size: 10px;
+        margin-top: 5px;
+    }
+
+.district-stat-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #FBF3E6;
+    color: #C68A2D;
+}
+
+.district-insights {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, .95fr);
+    gap: 18px;
+    margin-bottom: 22px;
+    align-items: stretch;
+}
+
+.district-panel {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid #E7EAF0;
+    border-radius: 13px;
+    padding: 19px;
+    box-shadow: 0 4px 14px rgba(30, 45, 62, .045);
+}
+
+.district-panel-header {
+    margin-bottom: 14px;
+}
+
+    .district-panel-header h3,
+    .district-list-header h3 {
+        margin: 0;
+        color: #26384B;
+        font-size: 15px;
+        font-weight: 750;
+    }
+
+    .district-panel-header p,
+    .district-list-header p {
+        margin: 5px 0 0;
+        color: #8792A1;
+        font-size: 11px;
+    }
+
+.district-leaflet-map {
+    width: 100%;
+    height: 315px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #EAF0E9;
+    border: 1px solid #E3E9E2;
+    z-index: 1;
+}
+
+    .district-leaflet-map .leaflet-container {
+        font: inherit;
+    }
+
+.district-map-legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+    color: #778394;
+    font-size: 11px;
+}
+
+    .district-map-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+.map-legend-dot, .map-summary-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #18A36B;
+}
+
+    .map-legend-dot.passive, .map-summary-dot.passive {
+        background: #9AA4B2;
+    }
+
+.district-map-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    max-height: 155px;
+    overflow-y: auto;
+}
+
+.district-map-summary-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #F7F8FA;
+}
+
+    .district-map-summary-item span:nth-child(2) {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .district-map-summary-item strong,
+    .district-map-summary-item small {
+        display: block;
+    }
+
+    .district-map-summary-item strong {
+        font-size: 11px;
+        color: #344256;
+    }
+
+    .district-map-summary-item small {
+        font-size: 10px;
+        color: #8993A1;
+        margin-top: 2px;
+    }
+
+    .district-map-summary-item b {
+        font-size: 12px;
+        color: #344256;
+    }
+
+.district-revenue-total {
+    font-size: 27px;
+    font-weight: 800;
+    color: #243447;
+    margin: 12px 0 18px;
+}
+
+.district-revenue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.district-revenue-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #EDF0F3;
+}
+
+    .district-revenue-item strong {
+        font-size: 12px;
+        color: #344256;
+    }
+
+    .district-revenue-item small {
+        display: block;
+        margin-top: 4px;
+        color: #8993A1;
+        font-size: 10px;
+    }
+
+.district-list-panel {
+    margin-top: 22px;
+}
+
+.district-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.district-view-actions {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: #F1F3F5;
+    border-radius: 8px;
+}
+
+    .district-view-actions button {
+        border: 0;
+        border-radius: 6px;
+        padding: 7px 13px;
+        color: #758092;
+        background: transparent;
+        font-size: 11px;
+        cursor: pointer;
+    }
+
+        .district-view-actions button.active {
+            color: #27384A;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08);
+        }
+
+.district-filters {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+    .district-filters input, .district-filters select {
+        width: 100%;
+        min-width: 0;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid #E2E7ED;
+        border-radius: 8px;
+        background: #fff;
+        color: #344256;
+        font-size: 11px;
+    }
+
+.district-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.district-card {
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #E6EAF0;
+    border-radius: 12px;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+    .district-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(30,45,62,.09);
+    }
+
+.district-card-image {
+    position: relative;
+    height: 165px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #DCE8E4, #F3E6D2);
+}
+
+    .district-card-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.district-image-placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: #B78336;
+    font-size: 40px;
+    background: linear-gradient(135deg, #E8EEE9, #F5EBDD);
+}
+
+.district-status, .district-featured {
+    position: absolute;
+    top: 11px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.district-status {
+    left: 11px;
+    color: #16774D;
+    background: #E8F6EF;
+}
+
+    .district-status.status-passive {
+        color: #697586;
+        background: #EDF0F3;
+    }
+
+.district-featured {
+    right: 11px;
+    color: #94661A;
+    background: #FBF3E6;
+}
+
+.district-card-content {
+    padding: 15px;
+}
+
+    .district-card-content > small {
+        color: #8993A1;
+        font-size: 10px;
+    }
+
+    .district-card-content h4 {
+        margin: 5px 0;
+        color: #27384A;
+        font-size: 16px;
+        font-weight: 750;
+    }
+
+    .district-card-content p {
+        margin: 0;
+        min-height: 34px;
+        color: #7D8898;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+.district-card-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 13px 0;
+    margin-top: 12px;
+    border-top: 1px solid #EDF0F3;
+    border-bottom: 1px solid #EDF0F3;
+}
+
+    .district-card-metrics > div {
+        min-width: 0;
+    }
+
+    .district-card-metrics strong {
+        display: block;
+        color: #344256;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .district-card-metrics small {
+        display: block;
+        margin-top: 4px;
+        color: #8993A1;
+        font-size: 9px;
+    }
+
+.district-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+    .district-card-footer > strong {
+        color: #26384B;
+        font-size: 13px;
+    }
+
+.district-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+    .district-card-actions button, .district-text-button, .district-delete-button {
+        padding: 7px 9px;
+        border: 1px solid #E3E7ED;
+        border-radius: 7px;
+        background: #fff;
+        color: #596678;
+        font-size: 10px;
+        cursor: pointer;
+    }
+
+.district-delete-button {
+    color: #C64B4B;
+}
+
+.district-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #E7EAF0;
+    border-radius: 9px;
+}
+
+.district-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+}
+
+    .district-table th {
+        padding: 12px;
+        text-align: left;
+        background: #F7F8FA;
+        color: #778394;
+        font-size: 10px;
+    }
+
+    .district-table td {
+        padding: 13px 12px;
+        border-top: 1px solid #EDF0F3;
+        color: #344256;
+        font-size: 11px;
+    }
+
+        .district-table td small {
+            display: block;
+            margin-top: 3px;
+            color: #8993A1;
+        }
+
+.district-modal {
+    z-index: 1100;
+}
+
+.district-modal-content {
+    background: #fff;
+    border-radius: 14px;
+}
+
+.district-modal-header {
+    padding: 19px 22px;
+}
+
+.district-form-grid {
+    padding: 20px 22px;
+}
+
+.district-form-group input:not([type=checkbox]),
+.district-form-group select, .district-form-group textarea {
+    width: 100%;
+    border: 1px solid #E1E6EC;
+    border-radius: 8px;
+    padding: 10px 11px;
+    font-size: 12px;
+}
+
+.district-modal-actions {
+    padding: 15px 22px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+@media (max-width: 1250px) {
+    .district-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .district-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .district-insights {
+        grid-template-columns: 1fr;
+    }
+
+    .district-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+        .district-filters > :first-child {
+            grid-column: 1 / -1;
+        }
+}
+
+@media (max-width: 650px) {
+    .district-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .district-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .district-card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .district-map-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .district-filters {
+        grid-template-columns: 1fr;
+    }
+
+        .district-filters > :first-child {
+            grid-column: auto;
+        }
+
+    .district-leaflet-map {
+        height: 260px;
+    }
+}
+
+/* =========================================
+   DISTRICT DASHBOARD - RESPONSIVE LAYOUT
+========================================= */
+
+/* Ana içerik */
+.district-page {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 8px 4px 35px;
+}
+
+/* Üst başlık */
+.district-page-header {
+    margin-bottom: 22px;
+    align-items: center;
+}
+
+    .district-page-header h1 {
+        font-size: 25px;
+        letter-spacing: -.5px;
+    }
+
+/* İstatistik kartları */
+.district-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.district-stat-card {
+    min-height: 125px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 17px;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+    .district-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(30, 45, 62, .08);
+    }
+
+/* Harita ve gelir yan yana */
+.district-insights {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, .9fr);
+    gap: 18px;
+    align-items: stretch;
+    margin-bottom: 22px;
+}
+
+    .district-insights > .district-panel {
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        margin: 0;
+    }
+
+/* Harita */
+.district-leaflet-map {
+    height: 340px;
+    width: 100%;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.district-map-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 160px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+/* Gelir paneli */
+.district-revenue-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.district-revenue-total {
+    font-size: 29px;
+    margin: 15px 0 20px;
+}
+
+.district-revenue-list {
+    flex: 1;
+}
+
+.district-revenue-item {
+    padding: 15px 0;
+}
+
+/* Bölge kartları */
+.district-list-panel {
+    margin-top: 0;
+}
+
+.district-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.district-card {
+    border-radius: 13px;
+}
+
+.district-card-image {
+    height: 175px;
+}
+
+.district-card-content {
+    padding: 17px;
+}
+
+/* Büyük tablet / küçük laptop */
+@media (max-width: 1250px) {
+    .district-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .district-insights {
+        grid-template-columns: minmax(0, 1.3fr) minmax(280px, .9fr);
+    }
+
+    .district-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .district-insights {
+        grid-template-columns: 1fr;
+    }
+
+        .district-insights > .district-panel {
+            height: auto;
+        }
+
+    .district-revenue-panel {
+        min-height: auto;
+    }
+
+    .district-revenue-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 20px;
+    }
+
+    .district-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Telefon */
+@media (max-width: 600px) {
+    .district-page {
+        padding: 5px 0 25px;
+    }
+
+    .district-page-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+        .district-page-header h1 {
+            font-size: 21px;
+        }
+
+        .district-page-header .district-btn {
+            width: 100%;
+        }
+
+    .district-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .district-stat-card {
+        min-height: 115px;
+        padding: 12px;
+    }
+
+        .district-stat-card > strong {
+            font-size: 19px;
+        }
+
+    .district-insights {
+        gap: 13px;
+    }
+
+    .district-panel {
+        padding: 14px;
+    }
+
+    .district-leaflet-map {
+        height: 260px;
+    }
+
+    .district-map-summary {
+        grid-template-columns: 1fr;
+        max-height: 180px;
+    }
+
+    .district-revenue-list {
+        grid-template-columns: 1fr;
+    }
+
+    .district-card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .district-card-image {
+        height: 190px;
+    }
+
+    .district-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .district-list-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* Çok küçük ekran */
+@media (max-width: 380px) {
+    .district-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .district-card-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.district-insights {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, .9fr) !important;
+    gap: 18px;
+    align-items: stretch;
+    width: 100%;
+    margin-bottom: 22px;
+}
+
+    .district-insights > .district-panel {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+
+.district-revenue-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+.district-revenue-list {
+    flex: 1;
+}
+
+@media (max-width: 900px) {
+    .district-insights {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+
+
+/* =========================================================
+   DISTRICT FINAL POLISH - COLOR, REVENUE BARS, RESPONSIVE
+========================================================= */
+.district-page .district-stat-card:nth-child(1) .district-stat-icon {
+    background: #EAF1FA;
+    color: #477DAA;
+}
+
+.district-page .district-stat-card:nth-child(2) .district-stat-icon {
+    background: #E5F5ED;
+    color: #209B70;
+}
+
+.district-page .district-stat-card:nth-child(3) .district-stat-icon {
+    background: #F0EAF8;
+    color: #8B6BB1;
+}
+
+.district-page .district-stat-card:nth-child(4) .district-stat-icon {
+    background: #FBF1E2;
+    color: #D18A2E;
+}
+
+.district-page .district-stat-card:nth-child(5) .district-stat-icon {
+    background: #F9EAF0;
+    color: #C16C86;
+}
+
+.district-page .district-insights {
+    display: grid !important;
+    grid-template-columns: minmax(0,1.6fr) minmax(300px,.95fr) !important;
+    align-items: stretch;
+    gap: 18px;
+}
+
+    .district-page .district-insights > .district-panel {
+        min-width: 0;
+        width: 100%;
+        margin: 0;
+    }
+
+.district-page .district-map-panel {
+    background: linear-gradient(145deg,#fff 0%,#fbfcfe 100%);
+}
+
+.district-page .district-revenue-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.district-page .district-leaflet-map {
+    height: 340px;
+    border: 1px solid #e2e9e6;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.district-page .district-map-summary-item {
+    border: 1px solid #edf0f4;
+    transition: .2s ease;
+}
+
+    .district-page .district-map-summary-item:hover {
+        background: #eef5fb;
+        transform: translateY(-1px);
+    }
+
+.district-page .district-revenue-total {
+    color: #263d52;
+    font-size: 29px;
+    font-weight: 800;
+}
+
+.district-page .district-revenue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.district-page .district-revenue-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 0 13px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.district-page .district-revenue-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+    .district-page .district-revenue-info > div {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .district-page .district-revenue-info strong {
+        color: #34465a;
+        font-size: 12px;
+    }
+
+    .district-page .district-revenue-info small {
+        display: inline;
+        margin-left: 5px;
+        color: #8993a1;
+        font-size: 10px;
+    }
+
+.district-page .district-revenue-dot {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    border-radius: 3px;
+    background: #344b60;
+}
+
+.district-page .district-revenue-item:nth-child(5n+2) .district-revenue-dot,
+.district-page .district-revenue-item:nth-child(5n+2) .district-revenue-progress span {
+    background: #b36d54;
+}
+
+.district-page .district-revenue-item:nth-child(5n+3) .district-revenue-dot,
+.district-page .district-revenue-item:nth-child(5n+3) .district-revenue-progress span {
+    background: #d19432;
+}
+
+.district-page .district-revenue-item:nth-child(5n+4) .district-revenue-dot,
+.district-page .district-revenue-item:nth-child(5n+4) .district-revenue-progress span {
+    background: #477daa;
+}
+
+.district-page .district-revenue-item:nth-child(5n) .district-revenue-dot,
+.district-page .district-revenue-item:nth-child(5n) .district-revenue-progress span {
+    background: #648b83;
+}
+
+.district-page .district-revenue-progress {
+    width: 100%;
+    height: 7px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #edf0f3;
+}
+
+    .district-page .district-revenue-progress span {
+        display: block;
+        height: 100%;
+        min-width: 3px;
+        border-radius: 20px;
+        background: #344b60;
+        transition: width .35s ease;
+    }
+
+.district-page .district-card {
+    box-shadow: 0 3px 12px rgba(30,45,62,.045);
+}
+
+    .district-page .district-card:hover {
+        box-shadow: 0 10px 24px rgba(30,45,62,.11);
+    }
+
+.district-page .district-card-image {
+    background: linear-gradient(135deg,#dce8e4,#f3e6d2);
+}
+
+.district-page .district-card-actions button:hover,
+.district-page .district-text-button:hover {
+    background: #fbf3e6;
+    color: #a87322;
+    border-color: #e8d2ae;
+}
+
+@media (max-width:1200px) {
+    .district-page .district-insights {
+        grid-template-columns: minmax(0,1.3fr) minmax(280px,.9fr) !important;
+    }
+}
+
+@media (max-width:900px) {
+    .district-page .district-insights {
+        grid-template-columns: 1fr !important;
+    }
+
+    .district-page .district-revenue-list {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        column-gap: 20px;
+    }
+}
+
+@media (max-width:600px) {
+    .district-page .district-insights {
+        gap: 13px;
+    }
+
+    .district-page .district-leaflet-map {
+        height: 260px;
+    }
+
+    .district-page .district-map-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .district-page .district-revenue-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+/* MAP CLICK DETAIL MODAL */
+.district-detail-content {
+    width: min(650px, calc(100vw - 30px));
+    max-height: min(88vh, 900px);
+    overflow-y: auto;
+    padding: 0;
+}
+
+    .district-detail-content .district-modal-header {
+        padding: 20px 22px 14px;
+    }
+
+        .district-detail-content .district-modal-header p {
+            color: #8490a0;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+.district-detail-hero {
+    min-height: 110px;
+    display: flex;
+    align-items: end;
+    padding: 18px 22px;
+    color: #fff;
+    background: linear-gradient(115deg,#527965,#344b60);
+}
+
+.district-detail-status {
+    display: inline-block;
+    padding: 4px 9px;
+    margin-bottom: 8px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.9);
+    color: #17845e;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.district-detail-hero h2 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.district-detail-hero p {
+    margin: 4px 0 0;
+    color: rgba(255,255,255,.88);
+    font-size: 12px;
+}
+
+.district-detail-body {
+    padding: 16px 20px 8px;
+}
+
+.district-detail-stats {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 9px;
+    margin-bottom: 14px;
+}
+
+    .district-detail-stats > div {
+        border: 1px solid #e8edf2;
+        border-radius: 9px;
+        padding: 10px;
+        min-width: 0;
+    }
+
+    .district-detail-stats small,
+    .district-detail-info-grid small {
+        display: block;
+        color: #8490a0;
+        font-size: 10px;
+        margin-bottom: 5px;
+    }
+
+    .district-detail-stats strong {
+        color: #26384b;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+.district-detail-description {
+    color: #526174;
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 12px 0 17px;
+}
+
+.district-detail-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 0 18px;
+}
+
+    .district-detail-info-grid > div {
+        padding: 11px 0;
+        border-bottom: 1px solid #edf0f3;
+    }
+
+    .district-detail-info-grid strong {
+        color: #34465a;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+.district-detail-highlights-block {
+    padding: 15px 0 12px;
+}
+
+    .district-detail-highlights-block > strong {
+        display: block;
+        color: #34465a;
+        font-size: 12px;
+        margin-bottom: 9px;
+    }
+
+.district-detail-highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.district-detail-tag {
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #f0f3f6;
+    color: #566477;
+    font-size: 11px;
+}
+
+.district-detail-content > .district-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    padding: 14px 20px;
+    border-top: 1px solid #edf0f3;
+}
+
+.district-card-image.image-unavailable {
+    background: linear-gradient(135deg,#e5eee9,#f5e9d7);
+}
+
+.district-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media(max-width:560px) {
+    .district-detail-stats {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .district-detail-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .district-detail-content {
+        width: calc(100vw - 20px);
+    }
+}
+
+/* Harita üzerindeki konaklama sayıları */
+.district-marker-count {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    text-align: center;
+    padding: 0 !important;
+    pointer-events: none;
+}
+
+    .district-marker-count::before {
+        display: none !important;
+    }
+
+/* Sayının yuvarlağın tam ortasında kalması */
+.leaflet-tooltip.district-marker-count {
+    transform: translate(-50%, -50%);
+    margin: 0 !important;
+}
+
+.district-card-image {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #e4eee8, #f5e9d7);
+    border-radius: 12px 12px 0 0;
+}
+
+    .district-card-image img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        object-position: center;
+    }
+
+.district-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #8b98a7;
+}
+
+    .district-image-placeholder i {
+        font-size: 32px;
+    }
+
+.district-status-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+}
+/* Bölge kartları: düzenli, responsive aksiyon alanı */
+.district-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.district-card-image {
+    position: relative;
+    height: 190px;
+    flex: 0 0 190px;
+    overflow: hidden;
+}
+
+    .district-card-image > img,
+    .district-card-photo {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.district-card-badges {
+    position: absolute;
+    inset: 12px 12px auto;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.district-status,
+.district-featured-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(20, 35, 50, .12);
+}
+
+.status-active {
+    color: #087a50;
+    background: #e5f7ed;
+}
+
+.status-passive {
+    color: #64748b;
+    background: #edf0f4;
+}
+
+.district-featured-badge {
+    color: #98600b;
+    background: #fff3d8;
+}
+
+.district-card-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    padding: 16px;
+}
+
+.district-card-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+    padding: 14px 0;
+    border-top: 1px solid #e9edf2;
+    border-bottom: 1px solid #e9edf2;
+}
+
+    .district-card-metrics > div {
+        min-width: 0;
+    }
+
+    .district-card-metrics strong,
+    .district-card-metrics small {
+        display: block;
+    }
+
+.district-card-revenue {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 13px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+    .district-card-revenue strong {
+        color: #203247;
+        font-size: 14px;
+    }
+
+.district-card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 16px;
+}
+
+.district-primary-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
+}
+
+.district-secondary-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+}
+
+    .district-secondary-actions form {
+        margin: 0;
+    }
+
+.district-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 7px 6px;
+    border: 1px solid #e1e7ef;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+    .district-action-btn span {
+        min-width: 0;
+    }
+
+    .district-action-btn i {
+        flex: 0 0 auto;
+    }
+
+    .district-action-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(30, 45, 60, .09);
+    }
+
+.btn-detail {
+    color: #3975a8;
+    background: #eff6fc;
+    border-color: #dceaf6;
+}
+
+.btn-edit {
+    color: #7059a5;
+    background: #f4f0fc;
+    border-color: #e6def6;
+}
+
+.btn-showcase, .btn-featured {
+    color: #98600b;
+    background: #fff7e8;
+    border-color: #f2e3c4;
+}
+
+.btn-activate {
+    color: #168253;
+    background: #eaf8f0;
+    border-color: #d1eddd;
+}
+
+.btn-deactivate {
+    color: #64748b;
+    background: #f1f4f7;
+    border-color: #e0e6ed;
+}
+
+.btn-delete {
+    width: auto;
+    min-width: 72px;
+    padding-inline: 12px;
+    color: #c34b4b;
+    background: #fff1f1;
+    border-color: #f4dddd;
+}
+
+@media (max-width: 576px) {
+    .district-card-image {
+        height: 165px;
+        flex-basis: 165px;
+    }
+
+    .district-primary-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+        .district-primary-actions .btn-showcase,
+        .district-primary-actions .btn-featured {
+            grid-column: 1 / -1;
+        }
+
+    .district-action-btn {
+        min-height: 38px;
+        font-size: 12px;
+    }
+}
+
+.district-card-badges {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.district-featured-badge {
+    margin-left: auto;
+    order: 2;
+}
+
+.district-status {
+    order: 1;
+}
+
+/* Aktif / Pasif ve Vitrinde rozet hizalaması */
+.district-card-badges {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.district-status,
+.district-featured-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-width: 72px;
+    height: 28px;
+    padding: 0 12px;
+    line-height: 1;
+    box-sizing: border-box;
+    border-radius: 20px;
+}
+
+.district-status {
+    margin: 0;
+}
+
+.district-featured-badge {
+    margin-left: auto;
+}
+
+.district-card-badges .district-status,
+.district-card-badges .district-featured-badge {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    height: 30px !important;
+    min-width: 76px !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+}
+
+.district-card-badges {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+
+
+
+/* =========================================================
+   DISTRICT CARD BADGES - FINAL FIX
+   Durum rozeti solda, vitrin rozeti sağda; yazılar tam ortalı.
+   Bu blok dosyanın en sonunda kalmalıdır.
+   ========================================================= */
+
+.district-page .district-card-image {
+    position: relative;
+    isolation: isolate;
+}
+
+.district-page .district-card-badges {
+    position: absolute !important;
+    top: 12px !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: auto !important;
+    width: auto !important;
+    height: 32px !important;
+    display: block !important;
+    z-index: 5 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+}
+
+    /* Aktif / Pasif rozeti */
+    .district-page .district-card-badges > .district-status {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: auto !important;
+        bottom: auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 76px !important;
+        min-width: 76px !important;
+        height: 30px !important;
+        margin: 0 !important;
+        padding: 0 10px !important;
+        border: 1px solid rgba(8, 122, 80, .10) !important;
+        border-radius: 999px !important;
+        box-sizing: border-box !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+        gap: 5px !important;
+        box-shadow: 0 2px 8px rgba(20, 35, 50, .12) !important;
+    }
+
+        .district-page .district-card-badges > .district-status.status-active {
+            color: #087a50 !important;
+            background: #e5f7ed !important;
+        }
+
+        .district-page .district-card-badges > .district-status.status-passive {
+            color: #64748b !important;
+            background: #edf0f4 !important;
+        }
+
+    /* Vitrin rozeti */
+    .district-page .district-card-badges > .district-featured-badge {
+        position: absolute !important;
+        top: 0 !important;
+        left: auto !important;
+        right: 0 !important;
+        bottom: auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 84px !important;
+        min-width: 84px !important;
+        height: 30px !important;
+        margin: 0 !important;
+        padding: 0 10px !important;
+        border: 1px solid rgba(152, 96, 11, .12) !important;
+        border-radius: 999px !important;
+        box-sizing: border-box !important;
+        color: #98600b !important;
+        background: #fff3d8 !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+        gap: 5px !important;
+        box-shadow: 0 2px 8px rgba(20, 35, 50, .12) !important;
+    }
+
+        .district-page .district-card-badges > .district-status i,
+        .district-page .district-card-badges > .district-featured-badge i {
+            display: inline-block !important;
+            flex: 0 0 auto !important;
+            margin: 0 !important;
+            line-height: 1 !important;
+        }
+
+@media (max-width: 576px) {
+    .district-page .district-card-badges {
+        top: 10px !important;
+        left: 10px !important;
+        right: 10px !important;
+    }
+}
