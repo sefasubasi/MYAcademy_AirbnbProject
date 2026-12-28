@@ -1,4 +1,5 @@
-﻿namespace MYAcademy_AirbnbProject.Dtos.ReviewDtos
+﻿
+namespace MYAcademy_AirbnbProject.Dtos.ReviewDtos
 {
     public class ResultReviewWithAppUsersDto
     {
@@ -10,7 +11,9 @@
         public DateTime CreatedDate { get; set; }
         public bool IsActive { get; set; }
         public string Status { get; set; }
+
         public string FirstName { get; set; }
         public string LastName { get; set; }
+        public string HouseName { get; set; }
     }
 }

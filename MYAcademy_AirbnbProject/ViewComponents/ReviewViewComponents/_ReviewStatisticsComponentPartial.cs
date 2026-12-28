@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using MYAcademy_AirbnbProject.Services.Abstract;
 
 namespace MYAcademy_AirbnbProject.ViewComponents.ReviewViewComponents
 {
-    public class _ReviewStatisticsComponentPartial:ViewComponent
+    public class _ReviewStatisticsComponentPartial : ViewComponent
     {
         private readonly IReviewService _reviewService;
 
@@ -11,11 +12,30 @@ namespace MYAcademy_AirbnbProject.ViewComponents.ReviewViewComponents
         {
             _reviewService = reviewService;
         }
+
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            ViewBag.TotalReviewCount = await _reviewService.GetTotalReviewCountAsync();
-            ViewBag.AverageRating = await _reviewService.GetAverageRatingAsync();
-            ViewBag.Last30DaysReview = await _reviewService.GetLast30DaysReviewCountAsync();
+            ViewBag.TotalReviewCount =
+                await _reviewService.GetTotalReviewCountAsync();
+
+            ViewBag.AverageRating =
+                await _reviewService.GetAverageRatingAsync();
+
+            ViewBag.Last30DaysReview =
+                await _reviewService.GetLast30DaysReviewCountAsync();
+
+            ViewBag.PublishedReviewCount =
+                await _reviewService.GetPublishedReviewCountAsync();
+
+            ViewBag.PendingReviewCount =
+                await _reviewService.GetPendingReviewCountAsync();
+
+            ViewBag.HiddenReviewCount =
+                await _reviewService.GetHiddenReviewCountAsync();
+
+            ViewBag.PositiveReviewRate =
+                await _reviewService.GetPositiveReviewRateAsync();
+
             return View();
         }
     }

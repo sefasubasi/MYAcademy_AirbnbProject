@@ -13,7 +13,16 @@ namespace MYAcademy_AirbnbProject.Services.Abstract
         Task<long> GetPublishedReviewCountAsync();
         Task<long> GetTotalReviewCountAsync();
         Task<long> GetLast30DaysReviewCountAsync();
+        Task<long> GetPendingReviewCountAsync();
+        Task<long> GetHiddenReviewCountAsync();
 
         Task<List<ResultReviewWithAppUsersDto>> GetAllReviewsWithAppUsersAsync();
+        Task<Dictionary<int, long>> GetRatingDistributionAsync();
+        Task<double> GetPositiveReviewRateAsync();
+        Task UpdateReviewStatusAsync(string id, string status, bool isActive);
+        Task<Dictionary<string, double>> GetCategoryRatingsAsync();
+
+        Task<List<(string HouseName, double AverageRating, long ReviewCount)>> GetTopRatedHousesAsync();
+
     }
 }
