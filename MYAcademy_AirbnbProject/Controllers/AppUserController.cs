@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using MYAcademy_AirbnbProject.Dtos.AppUserDtos;
 using MYAcademy_AirbnbProject.Services.Abstract;
 
@@ -13,16 +14,29 @@ namespace MYAcademy_AirbnbProject.Controllers
             _appUserService = appUserService;
         }
 
+        public async Task<IActionResult> AppUserList()
+        {
+            var values = await _appUserService.GetAllCustomersAsync();
+            return View(values);
+        }
+
+        [HttpGet]
         public IActionResult CreateAppUser()
         {
             return View();
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateAppUser(CreateAppUserDto createAppUserDto)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateAppUser(
+            CreateAppUserDto createAppUserDto)
         {
+            if (!ModelState.IsValid)
+                return View(createAppUserDto);
+
             await _appUserService.CreateAppUserAsync(createAppUserDto);
-            return View("AppUserList");
+
+            return RedirectToAction(nameof(AppUserList));
         }
     }
 }

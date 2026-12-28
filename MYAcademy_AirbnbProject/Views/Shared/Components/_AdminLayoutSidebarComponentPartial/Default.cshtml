@@ -11,6 +11,8 @@
     var isReservationCalendar = currentController == "Calendar" && currentAction == "ReservationCalendar";
     var isDistrictList = currentController == "District" && currentAction == "DistrictList";
     var isCancelledReservations = ViewContext.RouteData.Values["controller"]?.ToString() == "Reservation" && ViewContext.RouteData.Values["action"]?.ToString() == "CancellationRequests";
+    var isAppUserList = currentController == "AppUser" && currentAction == "AppUserList";
+    var isAmenityList = currentController == "Amenity" && currentAction == "AmenityList";
 }
 
 <aside class="sidebar" id="sidebar" aria-label="Yönetim menüsü">
@@ -146,6 +148,26 @@
                 </li>
 
                 <li>
+                    <a asp-controller="Amenity"
+                       asp-action="AmenityList"
+                       class="sb-link"
+                       aria-current="@(isAmenityList ? "page" : null)"
+                       title="Olanaklar">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M12 3.5l2.2 4.6 5.1.7-3.7 3.6.9 5.1-4.5-2.4-4.5 2.4.9-5.1-3.7-3.6 5.1-.7L12 3.5z" />
+                        </svg>
+
+                        <span>Olanaklar</span>
+                    </a>
+                </li>
+
+                <li>
                     <a asp-controller="City"
                        asp-action="CityList"
                        class="sb-link"
@@ -182,7 +204,11 @@
 
             <ul class="sb-list">
                 <li>
-                    <a href="#" class="sb-link" data-soon title="Müşteriler">
+                    <a asp-controller="AppUser"
+                       asp-action="AppUserList"
+                       class="sb-link"
+                       aria-current="@(isAppUserList ? "page" : null)"
+                       title="Müşteriler">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="9" cy="8" r="3.3" />
                             <path d="M3 19.5c.9-3.1 3.2-4.8 6-4.8s5.1 1.7 6 4.8M16 4.9a3.2 3.2 0 010 6.2M18.3 14.8c1.5.7 2.4 2.2 2.8 4.7" />
@@ -235,10 +261,10 @@
     </nav>
 
     <div class="sb-foot">
-        <div class="sb-profile" title="Selin Kaya — Sistem Yöneticisi">
+        <div class="sb-profile" title="Sefa Subaşı — Sistem Yöneticisi">
             <span class="avatar" aria-hidden="true">SK</span>
             <div class="sb-profile-text">
-                <b>Selin Kaya</b>
+                <b>Sefa Subaşı</b>
                 <span>Sistem Yöneticisi</span>
             </div>
         </div>

@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using AutoMapper;
+using MYAcademy_AirbnbProject.Dtos.AmenityDtos;
 using MYAcademy_AirbnbProject.Dtos.AppUserDtos;
 using MYAcademy_AirbnbProject.Dtos.CategoryDtos;
 using MYAcademy_AirbnbProject.Dtos.CityDtos;
@@ -18,6 +19,11 @@ namespace MYAcademy_AirbnbProject.Mapping
             CreateMap<Category, UpdateCategoryDto>().ReverseMap();
             CreateMap<Category, ResultCategoryDto>().ReverseMap();
             CreateMap<Category, GetByIdCategoryDto>().ReverseMap();
+
+            CreateMap<Amenity, CreateAmenityDto>().ReverseMap();
+            CreateMap<Amenity, UpdateAmenityDto>().ReverseMap();
+            CreateMap<Amenity, ResultAmenityDto>().ReverseMap();
+            CreateMap<Amenity, GetByIdAmenityDto>().ReverseMap();
 
             CreateMap<House, CreateHouseDto>().ReverseMap();
             CreateMap<House, UpdateHouseDto>().ReverseMap();

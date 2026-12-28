@@ -1,0 +1,466 @@
+﻿@using System.Globalization
+@using MYAcademy_AirbnbProject.Dtos.AppUserDtos
+@model List<CustomerListDto>
+
+@{
+    ViewData["Title"] = "Müşteriler";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var customers = (Model ?? new List<CustomerListDto>())
+        .OrderByDescending(x => x.CreatedDate)
+        .ToList();
+
+    var tr = new CultureInfo("tr-TR");
+    var totalCustomers = customers.Count;
+    var activeCustomers = customers.Count(x => x.IsActive);
+    var vipCustomers = customers.Count(x => x.CustomerSegment == "VIP");
+    var totalSpending = customers.Sum(x => x.TotalSpending);
+}
+
+@await Component.InvokeAsync("_ReviewStyleComponentPartial")
+
+<style>
+    .customer-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin: 22px 0;
+    }
+
+    .customer-stat {
+        background: var(--surface, #fff);
+        border: 1px solid var(--line, #e8ebef);
+        border-radius: 14px;
+        padding: 18px;
+        min-width: 0;
+    }
+
+        .customer-stat span {
+            display: block;
+            color: var(--muted, #77808d);
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .customer-stat strong {
+            display: block;
+            color: var(--text, #202938);
+            font-size: 25px;
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+    .customer-toolbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--line, #e8ebef);
+    }
+
+    .customer-search {
+        position: relative;
+        flex: 1 1 260px;
+        min-width: 190px;
+    }
+
+        .customer-search input,
+        .customer-select {
+            width: 100%;
+            min-height: 42px;
+            border: 1px solid var(--line, #e1e5ea);
+            border-radius: 9px;
+            background: var(--surface, #fff);
+            color: var(--text, #202938);
+            padding: 9px 12px;
+            outline: none;
+        }
+
+            .customer-search input:focus,
+            .customer-select:focus {
+                border-color: var(--accent, #c49a45);
+                box-shadow: 0 0 0 3px rgba(196,154,69,.12);
+            }
+
+    .customer-select {
+        width: auto;
+        min-width: 150px;
+    }
+
+    .customer-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .customer-table {
+        width: 100%;
+        min-width: 1000px;
+        border-collapse: collapse;
+    }
+
+        .customer-table th,
+        .customer-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--line-soft, #edf0f3);
+            text-align: left;
+            vertical-align: middle;
+            font-size: 13px;
+        }
+
+        .customer-table th {
+            color: var(--muted, #77808d);
+            font-weight: 650;
+            white-space: nowrap;
+            background: var(--surface-soft, #fafbfc);
+        }
+
+        .customer-table tbody tr:hover {
+            background: rgba(196,154,69,.045);
+        }
+
+    .customer-person {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 190px;
+    }
+
+    .customer-avatar {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: #fff;
+        background: #26364d;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .customer-person b,
+    .customer-person small {
+        display: block;
+    }
+
+    .customer-person b {
+        color: var(--text, #202938);
+        font-size: 13px;
+    }
+
+    .customer-person small {
+        color: var(--muted, #77808d);
+        margin-top: 3px;
+    }
+
+    .customer-status,
+    .customer-segment {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+        padding: 5px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+        .customer-status.is-active {
+            color: #16734b;
+            background: #e7f5ed;
+        }
+
+        .customer-status.is-passive {
+            color: #727985;
+            background: #eef0f3;
+        }
+
+        .customer-segment.is-vip {
+            color: #805b13;
+            background: #fbf1d9;
+        }
+
+        .customer-segment.is-standard {
+            color: #536174;
+            background: #edf1f5;
+        }
+
+    .customer-money {
+        font-weight: 700;
+        white-space: nowrap;
+        color: var(--text, #202938);
+    }
+
+    .customer-muted {
+        color: var(--muted, #77808d);
+    }
+
+    .customer-empty {
+        padding: 42px 20px;
+        text-align: center;
+        color: var(--muted, #77808d);
+    }
+
+        .customer-empty b {
+            display: block;
+            color: var(--text, #202938);
+            margin-bottom: 6px;
+        }
+
+    .customer-foot {
+        padding: 14px 20px;
+        color: var(--muted, #77808d);
+        font-size: 12px;
+    }
+
+    @@media (max-width: 900px) {
+        .customer-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .customer-stats {
+            gap: 10px;
+        }
+
+        .customer-stat {
+            padding: 14px;
+        }
+
+            .customer-stat strong {
+                font-size: 21px;
+            }
+
+        .customer-toolbar {
+            padding: 12px;
+        }
+
+        .customer-select {
+            flex: 1 1 130px;
+        }
+    }
+</style>
+
+<section class="page-head">
+    <div>
+        <h1>Müşteriler</h1>
+        <p>Müşteri bilgilerini, rezervasyon geçmişini ve müşteri segmentlerini görüntüleyin.</p>
+    </div>
+</section>
+
+<section class="customer-stats" aria-label="Müşteri istatistikleri">
+    <article class="customer-stat">
+        <span>Toplam Müşteri</span>
+        <strong>@totalCustomers</strong>
+    </article>
+    <article class="customer-stat">
+        <span>Aktif Müşteri</span>
+        <strong>@activeCustomers</strong>
+    </article>
+    <article class="customer-stat">
+        <span>VIP Müşteri</span>
+        <strong>@vipCustomers</strong>
+    </article>
+    <article class="customer-stat">
+        <span>Toplam Harcama</span>
+        <strong>@totalSpending.ToString("N0", tr) ₺</strong>
+    </article>
+</section>
+
+<section class="card" aria-labelledby="customerListTitle">
+    <div class="card-head">
+        <h2 id="customerListTitle">
+            Müşteri Listesi
+            <span class="count-chip" id="customerResultCount">@totalCustomers</span>
+        </h2>
+        <span class="meta">En yeni kayıtlar üstte</span>
+    </div>
+
+    <div class="customer-toolbar">
+        <label class="customer-search">
+            <input type="search"
+                   id="customerSearch"
+                   placeholder="Ad, e-posta, telefon veya ülke ara…"
+                   aria-label="Müşterilerde ara"
+                   autocomplete="off" />
+        </label>
+
+        <select class="customer-select" id="customerStatusFilter" aria-label="Müşteri durumuna göre filtrele">
+            <option value="">Tüm durumlar</option>
+            <option value="active">Aktif</option>
+            <option value="passive">Pasif</option>
+        </select>
+
+        <select class="customer-select" id="customerSegmentFilter" aria-label="Müşteri segmentine göre filtrele">
+            <option value="">Tüm segmentler</option>
+            <option value="vip">VIP</option>
+            <option value="standard">Standart</option>
+        </select>
+
+        <select class="customer-select" id="customerSort" aria-label="Müşterileri sırala">
+            <option value="newest">En yeni kayıt</option>
+            <option value="oldest">En eski kayıt</option>
+            <option value="spending">En yüksek harcama</option>
+            <option value="reservations">En çok rezervasyon</option>
+        </select>
+    </div>
+
+    @if (!customers.Any())
+    {
+        <div class="customer-empty">
+            <b>Henüz müşteri bulunmuyor</b>
+            Müşteri kayıtları eklendiğinde burada listelenecektir.
+        </div>
+    }
+    else
+    {
+        <div class="customer-table-wrap">
+            <table class="customer-table">
+                <thead>
+                    <tr>
+                        <th>Müşteri</th>
+                        <th>Ülke</th>
+                        <th>Kayıt Tarihi</th>
+                        <th>Durum</th>
+                        <th>Rezervasyon</th>
+                        <th>Toplam Harcama</th>
+                        <th>Son Konaklama</th>
+                        <th>Segment</th>
+                    </tr>
+                </thead>
+                <tbody id="customerTableBody">
+                    @foreach (var item in customers)
+                    {
+                        var fullName = string.IsNullOrWhiteSpace(item.FullName) ? "İsimsiz Müşteri" : item.FullName;
+                        var initials = string.Join("", fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .Take(2).Select(x => x.Substring(0, 1))).ToUpper(tr);
+                        var isVip = item.CustomerSegment == "VIP";
+
+                        <tr data-search="@($"{fullName} {item.Email} {item.PhoneNumber} {item.Country}")"
+                            data-status="@(item.IsActive ? "active" : "passive")"
+                            data-segment="@(isVip ? "vip" : "standard")"
+                            data-created="@item.CreatedDate.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture)"
+                            data-spending="@item.TotalSpending.ToString(CultureInfo.InvariantCulture)"
+                            data-reservations="@item.ReservationCount">
+                            <td>
+                                <div class="customer-person">
+                                    <span class="customer-avatar">@initials</span>
+                                    <span>
+                                        <b>@fullName</b>
+                                        <small>@item.Email</small>
+                                        <small>@item.PhoneNumber</small>
+                                    </span>
+                                </div>
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Country) ? "—" : item.Country)</td>
+                            <td>@item.CreatedDate.ToLocalTime().ToString("dd.MM.yyyy", tr)</td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="customer-status is-active">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="customer-status is-passive">Pasif</span>
+                                }
+                            </td>
+                            <td>@item.ReservationCount</td>
+                            <td class="customer-money">@item.TotalSpending.ToString("N2", tr) ₺</td>
+                            <td>
+                                <span>@(string.IsNullOrWhiteSpace(item.LastAccommodation) ? "—" : item.LastAccommodation)</span>
+                                @if (item.LastReservationDate.HasValue)
+                                {
+                                    <small class="customer-muted" style="display:block;margin-top:4px">
+                                        @item.LastReservationDate.Value.ToLocalTime().ToString("dd.MM.yyyy", tr)
+                                    </small>
+                                }
+                            </td>
+                            <td>
+                                @if (isVip)
+                                {
+                                    <span class="customer-segment is-vip">VIP</span>
+                                }
+                                else
+                                {
+                                    <span class="customer-segment is-standard">Standart</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="customer-empty" id="customerNoMatch" hidden>
+            <b>Eşleşen müşteri bulunamadı</b>
+            Arama veya filtre seçimlerini değiştirerek tekrar deneyin.
+        </div>
+    }
+
+    <div class="customer-foot">
+        Toplam <b id="customerVisibleCount">@totalCustomers</b> müşteri gösteriliyor.
+    </div>
+</section>
+
+<script>
+    (() => {
+        const searchInput = document.getElementById("customerSearch");
+        const statusFilter = document.getElementById("customerStatusFilter");
+        const segmentFilter = document.getElementById("customerSegmentFilter");
+        const sortSelect = document.getElementById("customerSort");
+        const tableBody = document.getElementById("customerTableBody");
+        const noMatch = document.getElementById("customerNoMatch");
+        const resultCount = document.getElementById("customerResultCount");
+        const visibleCount = document.getElementById("customerVisibleCount");
+
+        if (!tableBody) return;
+
+        const rows = Array.from(tableBody.querySelectorAll("tr"));
+
+        function applyFilters() {
+            const query = (searchInput.value || "").toLocaleLowerCase("tr-TR").trim();
+            const status = statusFilter.value;
+            const segment = segmentFilter.value;
+
+            let visible = rows.filter(row => {
+                const searchMatch = (row.dataset.search || "")
+                    .toLocaleLowerCase("tr-TR").includes(query);
+                const statusMatch = !status || row.dataset.status === status;
+                const segmentMatch = !segment || row.dataset.segment === segment;
+
+                return searchMatch && statusMatch && segmentMatch;
+            });
+
+            const sort = sortSelect.value;
+            visible.sort((a, b) => {
+                if (sort === "oldest")
+                    return a.dataset.created.localeCompare(b.dataset.created);
+                if (sort === "spending")
+                    return Number(b.dataset.spending) - Number(a.dataset.spending);
+                if (sort === "reservations")
+                    return Number(b.dataset.reservations) - Number(a.dataset.reservations);
+
+                return b.dataset.created.localeCompare(a.dataset.created);
+            });
+
+            rows.forEach(row => row.hidden = true);
+            visible.forEach(row => {
+                row.hidden = false;
+                tableBody.appendChild(row);
+            });
+
+            resultCount.textContent = visible.length;
+            visibleCount.textContent = visible.length;
+            noMatch.hidden = visible.length !== 0;
+        }
+
+        searchInput.addEventListener("input", applyFilters);
+        statusFilter.addEventListener("change", applyFilters);
+        segmentFilter.addEventListener("change", applyFilters);
+        sortSelect.addEventListener("change", applyFilters);
+
+        applyFilters();
+    })();
+</script>

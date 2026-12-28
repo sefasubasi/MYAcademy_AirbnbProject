@@ -1,5 +1,4 @@
-﻿
-@model List<MYAcademy_AirbnbProject.Dtos.ReservationDtos.ResultReservationDto>
+﻿@model List<MYAcademy_AirbnbProject.Dtos.ReservationDtos.ResultReservationDto>
 
 @{
     ViewData["Title"] = "Rezervasyon Yönetimi";
@@ -21,9 +20,9 @@
         font-family: Inter, sans-serif;
     }
 
-    .reservation-page * {
-        box-sizing: border-box;
-    }
+        .reservation-page * {
+            box-sizing: border-box;
+        }
 
     .reservation-header {
         display: flex;
@@ -33,18 +32,18 @@
         margin-bottom: 25px;
     }
 
-    .reservation-header h1 {
-        margin: 0;
-        font-size: 27px;
-        font-weight: 800;
-        color: #263445;
-    }
+        .reservation-header h1 {
+            margin: 0;
+            font-size: 27px;
+            font-weight: 800;
+            color: #263445;
+        }
 
-    .reservation-header p {
-        margin: 7px 0 0;
-        color: #788391;
-        font-size: 14px;
-    }
+        .reservation-header p {
+            margin: 7px 0 0;
+            color: #788391;
+            font-size: 14px;
+        }
 
     .reservation-stats {
         display: grid;
@@ -74,7 +73,20 @@
         font-weight: 600;
     }
 
-    .ui-icon { width: 17px; height: 17px; display: inline-block; flex: 0 0 auto; vertical-align: middle; }\n\n    .stat-icon .ui-icon { width: 19px; height: 19px; }\n\n    .stat-icon {
+    .ui-icon {
+        width: 17px;
+        height: 17px;
+        display: inline-block;
+        flex: 0 0 auto;
+        vertical-align: middle;
+    }
+
+    \n\n .stat-icon .ui-icon {
+        width: 19px;
+        height: 19px;
+    }
+
+    \n\n .stat-icon {
         width: 35px;
         height: 35px;
         display: flex;
@@ -114,12 +126,12 @@
         padding: 22px;
     }
 
-    .reservation-card-head h2 {
-        margin: 0;
-        font-size: 18px;
-        font-weight: 800;
-        color: #29394b;
-    }
+        .reservation-card-head h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            color: #29394b;
+        }
 
     .reservation-count {
         display: inline-flex;
@@ -158,30 +170,30 @@
         min-width: 0;
     }
 
-    .filter-field label {
-        color: #657181;
-        font-size: 11px;
-        font-weight: 700;
-    }
+        .filter-field label {
+            color: #657181;
+            font-size: 11px;
+            font-weight: 700;
+        }
 
-    .filter-field input,
-    .filter-field select {
-        width: 100%;
-        height: 39px;
-        padding: 0 10px;
-        border: 1px solid #e1e6eb;
-        border-radius: 7px;
-        outline: none;
-        background: #fff;
-        color: #354456;
-        font-size: 12px;
-    }
+        .filter-field input,
+        .filter-field select {
+            width: 100%;
+            height: 39px;
+            padding: 0 10px;
+            border: 1px solid #e1e6eb;
+            border-radius: 7px;
+            outline: none;
+            background: #fff;
+            color: #354456;
+            font-size: 12px;
+        }
 
-    .filter-field input:focus,
-    .filter-field select:focus {
-        border-color: #c28b3c;
-        box-shadow: 0 0 0 3px rgba(194, 139, 60, .10);
-    }
+            .filter-field input:focus,
+            .filter-field select:focus {
+                border-color: #c28b3c;
+                box-shadow: 0 0 0 3px rgba(194, 139, 60, .10);
+            }
 
     .filter-clear {
         height: 39px;
@@ -196,9 +208,9 @@
         white-space: nowrap;
     }
 
-    .filter-clear:hover {
-        background: #f4f6f8;
-    }
+        .filter-clear:hover {
+            background: #f4f6f8;
+        }
 
     .reservation-table-wrap {
         width: 100%;
@@ -212,27 +224,27 @@
         font-size: 12px;
     }
 
-    .reservation-table thead th {
-        padding: 14px 13px;
-        background: #f8f9fa;
-        border-bottom: 1px solid #e8edf1;
-        color: #788391;
-        font-size: 10px;
-        font-weight: 800;
-        text-align: left;
-        white-space: nowrap;
-    }
+        .reservation-table thead th {
+            padding: 14px 13px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e8edf1;
+            color: #788391;
+            font-size: 10px;
+            font-weight: 800;
+            text-align: left;
+            white-space: nowrap;
+        }
 
-    .reservation-table tbody td {
-        padding: 15px 13px;
-        border-bottom: 1px solid #edf0f2;
-        vertical-align: middle;
-        color: #465466;
-    }
+        .reservation-table tbody td {
+            padding: 15px 13px;
+            border-bottom: 1px solid #edf0f2;
+            vertical-align: middle;
+            color: #465466;
+        }
 
-    .reservation-table tbody tr:hover {
-        background: #fcfcfd;
-    }
+        .reservation-table tbody tr:hover {
+            background: #fcfcfd;
+        }
 
     .reservation-id {
         color: #bd8738 !important;
@@ -344,10 +356,10 @@
         cursor: pointer;
     }
 
-    .reservation-detail-btn:hover {
-        border-color: #c28b3c;
-        color: #bd8738;
-    }
+        .reservation-detail-btn:hover {
+            border-color: #c28b3c;
+            color: #bd8738;
+        }
 
     .reservation-status-form {
         display: flex;
@@ -374,7 +386,77 @@
         background: #fff;
         color: #526276;
         font-size: 10px;
+        cursor: pointer;
     }
+
+    .reservation-inline-select {
+        width: 118px;
+        min-width: 118px;
+        font-weight: 700;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+        .reservation-inline-select.status-pending {
+            background-color: #fff4df;
+            border-color: #f5e8c9;
+            color: #a87520;
+        }
+
+        .reservation-inline-select.status-approved {
+            background-color: #e8f6ef;
+            border-color: #d8eee2;
+            color: #23835a;
+        }
+
+        .reservation-inline-select.status-completed {
+            background-color: #edf0f4;
+            border-color: #dfe4e9;
+            color: #586779;
+        }
+
+        .reservation-inline-select.status-cancelled {
+            background-color: #fcebea;
+            border-color: #f4dddd;
+            color: #bd4843;
+        }
+
+        .reservation-inline-select.payment-paid {
+            background-color: #e8f6ef;
+            border-color: #d8eee2;
+            color: #23835a;
+        }
+
+        .reservation-inline-select.payment-pending {
+            background-color: #fff4df;
+            border-color: #f5e8c9;
+            color: #a87520;
+        }
+
+        .reservation-inline-select.payment-failed {
+            background-color: #fcebea;
+            border-color: #f4dddd;
+            color: #bd4843;
+        }
+
+        .reservation-inline-select.payment-refunded {
+            background-color: #edf0f4;
+            border-color: #dfe4e9;
+            color: #586779;
+        }
+
+        .reservation-inline-select option {
+            background: #fff;
+            color: #354456;
+        }
+
+    .reservation-status-form {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        flex: 0 0 auto;
+    }
+
     .reservation-status-update {
         display: inline-flex;
         align-items: center;
@@ -395,20 +477,21 @@
         cursor: pointer;
     }
 
-    .reservation-status-update .ui-icon {
-        width: 14px;
-        height: 14px;
-    }
-
-    .reservation-status-update:hover {
-        background: #405d75;
-    }
-
-    .reservation-status-update:disabled {
-    background: #8996a2;
-    opacity: 1;
-    cursor: not-allowed;
+        .reservation-status-update .ui-icon {
+            width: 14px;
+            height: 14px;
         }
+
+        .reservation-status-update:hover {
+            background: #405d75;
+        }
+
+        .reservation-status-update:disabled {
+            background: #8996a2;
+            opacity: 1;
+            cursor: not-allowed;
+        }
+
     .reservation-status-select:disabled {
         opacity: .55;
         cursor: not-allowed;
@@ -420,22 +503,22 @@
         color: #929ba6;
     }
 
-    .reservation-empty i {
-        margin-bottom: 12px;
-        font-size: 30px;
-        color: #bdc6cf;
-    }
+        .reservation-empty i {
+            margin-bottom: 12px;
+            font-size: 30px;
+            color: #bdc6cf;
+        }
 
-    .reservation-empty h3 {
-        margin: 0 0 7px;
-        color: #354456;
-        font-size: 16px;
-    }
+        .reservation-empty h3 {
+            margin: 0 0 7px;
+            color: #354456;
+            font-size: 16px;
+        }
 
-    .reservation-empty p {
-        margin: 0;
-        font-size: 12px;
-    }
+        .reservation-empty p {
+            margin: 0;
+            font-size: 12px;
+        }
 
     .reservation-pagination {
         display: flex;
@@ -457,28 +540,28 @@
         gap: 5px;
     }
 
-    .pagination-buttons button {
-        min-width: 31px;
-        height: 31px;
-        padding: 0 8px;
-        border: 1px solid #e2e7ec;
-        border-radius: 6px;
-        background: #fff;
-        color: #596879;
-        font-size: 11px;
-        cursor: pointer;
-    }
+        .pagination-buttons button {
+            min-width: 31px;
+            height: 31px;
+            padding: 0 8px;
+            border: 1px solid #e2e7ec;
+            border-radius: 6px;
+            background: #fff;
+            color: #596879;
+            font-size: 11px;
+            cursor: pointer;
+        }
 
-    .pagination-buttons button.active {
-        border-color: #30465a;
-        background: #30465a;
-        color: #fff;
-    }
+            .pagination-buttons button.active {
+                border-color: #30465a;
+                background: #30465a;
+                color: #fff;
+            }
 
-    .pagination-buttons button:disabled {
-        opacity: .4;
-        cursor: not-allowed;
-    }
+            .pagination-buttons button:disabled {
+                opacity: .4;
+                cursor: not-allowed;
+            }
 
     .reservation-modal-backdrop {
         position: fixed;
@@ -491,9 +574,9 @@
         background: rgba(17, 28, 40, .58);
     }
 
-    .reservation-modal-backdrop.is-open {
-        display: flex;
-    }
+        .reservation-modal-backdrop.is-open {
+            display: flex;
+        }
 
     .reservation-modal {
         width: 100%;
@@ -513,12 +596,12 @@
         border-bottom: 1px solid #edf0f2;
     }
 
-    .reservation-modal-head h2 {
-        margin: 0;
-        color: #29394b;
-        font-size: 18px;
-        font-weight: 800;
-    }
+        .reservation-modal-head h2 {
+            margin: 0;
+            color: #29394b;
+            font-size: 18px;
+            font-weight: 800;
+        }
 
     .reservation-modal-close {
         border: 0;
@@ -545,19 +628,19 @@
         border-radius: 8px;
     }
 
-    .reservation-detail-item small {
-        display: block;
-        margin-bottom: 7px;
-        color: #8994a0;
-        font-size: 10px;
-    }
+        .reservation-detail-item small {
+            display: block;
+            margin-bottom: 7px;
+            color: #8994a0;
+            font-size: 10px;
+        }
 
-    .reservation-detail-item strong {
-        display: block;
-        overflow-wrap: anywhere;
-        color: #354456;
-        font-size: 12px;
-    }
+        .reservation-detail-item strong {
+            display: block;
+            overflow-wrap: anywhere;
+            color: #354456;
+            font-size: 12px;
+        }
 
     .reservation-detail-total {
         display: flex;
@@ -579,17 +662,17 @@
         border-top: 1px solid #edf0f2;
     }
 
-    .reservation-modal-foot button {
-        height: 37px;
-        padding: 0 18px;
-        border: 0;
-        border-radius: 7px;
-        background: #30465a;
-        color: #fff;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-    }
+        .reservation-modal-foot button {
+            height: 37px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 7px;
+            background: #30465a;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
 
     .alert-success,
     .alert-danger {
@@ -670,135 +753,135 @@
     }
 
     .create-reservation-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    height: 42px;
-    padding: 0 17px;
-    border: 0;
-    border-radius: 8px;
-    background: #30465a;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: .2s;
-}
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        height: 42px;
+        padding: 0 17px;
+        border: 0;
+        border-radius: 8px;
+        background: #30465a;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s;
+    }
 
-.create-reservation-btn:hover {
-    background: #405d75;
-    transform: translateY(-1px);
-}
+        .create-reservation-btn:hover {
+            background: #405d75;
+            transform: translateY(-1px);
+        }
 
-.create-modal-subtitle {
-    margin: 6px 0 0;
-    color: #8994a0;
-    font-size: 12px;
-}
+    .create-modal-subtitle {
+        margin: 6px 0 0;
+        color: #8994a0;
+        font-size: 12px;
+    }
 
-.create-form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 17px;
-}
-
-.create-form-field {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    min-width: 0;
-}
-
-.create-form-field.full {
-    grid-column: 1 / -1;
-}
-
-.create-form-field label {
-    color: #526276;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.create-form-field input,
-.create-form-field select {
-    width: 100%;
-    height: 42px;
-    padding: 0 12px;
-    border: 1px solid #e1e6eb;
-    border-radius: 7px;
-    background: #fff;
-    color: #354456;
-    font-size: 12px;
-    outline: none;
-}
-
-.create-form-field input:focus,
-.create-form-field select:focus {
-    border-color: #c28b3c;
-    box-shadow: 0 0 0 3px rgba(194, 139, 60, .10);
-}
-
-.create-form-info {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    margin-top: 20px;
-    padding: 13px;
-    border-radius: 8px;
-    background: #f7f8fa;
-    color: #718092;
-    font-size: 11px;
-    line-height: 1.6;
-}
-
-.create-form-info .ui-icon {
-    color: #bd8738;
-    flex-shrink: 0;
-}
-
-.create-modal-footer {
-    gap: 9px;
-}
-
-.create-cancel-btn,
-.create-submit-btn {
-    height: 38px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.create-cancel-btn {
-    background: #edf0f3;
-    color: #526276;
-}
-
-.create-submit-btn {
-    background: #30465a;
-    color: #fff;
-}
-
-.create-submit-btn:hover {
-    background: #405d75;
-}
-
-@@media (max-width: 480px) {
     .create-form-grid {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px;
     }
 
-    .create-form-field.full {
-        grid-column: auto;
+    .create-form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
     }
 
-    .create-reservation-btn {
-        width: 100%;
+        .create-form-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .create-form-field label {
+            color: #526276;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .create-form-field input,
+        .create-form-field select {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #e1e6eb;
+            border-radius: 7px;
+            background: #fff;
+            color: #354456;
+            font-size: 12px;
+            outline: none;
+        }
+
+            .create-form-field input:focus,
+            .create-form-field select:focus {
+                border-color: #c28b3c;
+                box-shadow: 0 0 0 3px rgba(194, 139, 60, .10);
+            }
+
+    .create-form-info {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        margin-top: 20px;
+        padding: 13px;
+        border-radius: 8px;
+        background: #f7f8fa;
+        color: #718092;
+        font-size: 11px;
+        line-height: 1.6;
     }
-}
+
+        .create-form-info .ui-icon {
+            color: #bd8738;
+            flex-shrink: 0;
+        }
+
+    .create-modal-footer {
+        gap: 9px;
+    }
+
+    .create-cancel-btn,
+    .create-submit-btn {
+        height: 38px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .create-cancel-btn {
+        background: #edf0f3;
+        color: #526276;
+    }
+
+    .create-submit-btn {
+        background: #30465a;
+        color: #fff;
+    }
+
+        .create-submit-btn:hover {
+            background: #405d75;
+        }
+
+    @@media (max-width: 480px) {
+        .create-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .create-form-field.full {
+            grid-column: auto;
+        }
+
+        .create-reservation-btn {
+            width: 100%;
+        }
+    }
 
     .total-price-display {
         display: flex;
@@ -827,7 +910,7 @@
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert-success">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 12 2.5 2.5L16.5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="m8 12 2.5 2.5L16.5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
             <span>@TempData["SuccessMessage"]</span>
         </div>
     }
@@ -835,7 +918,7 @@
     @if (TempData["ErrorMessage"] != null)
     {
         <div class="alert-danger">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6m0 4h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7v6m0 4h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
             <span>@TempData["ErrorMessage"]</span>
         </div>
     }
@@ -859,7 +942,7 @@
         <div class="reservation-stat">
             <div class="stat-top">
                 <span class="stat-label">Toplam Rezervasyon</span>
-                <span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2" /><path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
             </div>
             <div class="stat-value">@totalCount</div>
             <div class="stat-note">Sistemdeki toplam kayıt</div>
@@ -868,7 +951,7 @@
         <div class="reservation-stat">
             <div class="stat-top">
                 <span class="stat-label">Onaylanan</span>
-                <span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 12 2.5 2.5L16.5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="m8 12 2.5 2.5L16.5 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
             </div>
             <div class="stat-value">@approvedCount</div>
             <div class="stat-note">Onaylanmış rezervasyonlar</div>
@@ -877,7 +960,7 @@
         <div class="reservation-stat">
             <div class="stat-top">
                 <span class="stat-label">Bekleyen</span>
-                <span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+                <span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></span>
             </div>
             <div class="stat-value">@pendingCount</div>
             <div class="stat-note">İşlem bekleyen rezervasyonlar</div>
@@ -886,7 +969,7 @@
         <div class="reservation-stat">
             <div class="stat-top">
                 <span class="stat-label">İptal Edilen</span>
-                <span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 3v4m10-4v4M3 10h18m5 4-4 4m0-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+                <span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2" /><path d="M7 3v4m10-4v4M3 10h18m5 4-4 4m0-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></span>
             </div>
             <div class="stat-value">@cancelledCount</div>
             <div class="stat-note">İptal edilmiş rezervasyonlar</div>
@@ -895,7 +978,7 @@
         <div class="reservation-stat">
             <div class="stat-top">
                 <span class="stat-label">Toplam Gelir</span>
-                <span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18m-5 5h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+                <span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2" /><path d="M3 9h18m-5 5h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></span>
             </div>
             <div class="stat-value">@totalRevenue.ToString("N0") ₺</div>
             <div class="stat-note">Ödemesi tamamlanan rezervasyonlar</div>
@@ -973,7 +1056,7 @@
             </div>
 
             <button type="button" id="clearReservationFilters" class="filter-clear">
-                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m16 15 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><path d="m16 15 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
                 Temizle
             </button>
         </div>
@@ -1033,7 +1116,6 @@
                                 _ => "Bekliyor"
                             };
 
-                            var locked = item.ReservationStatus == "Completed" || item.ReservationStatus == "Cancelled";
 
                             <tr data-checkin="@item.CheckInDate.ToString("yyyy-MM-dd")"
                                 data-checkout="@item.CheckOutDate.ToString("yyyy-MM-dd")"
@@ -1070,11 +1152,27 @@
                                 </td>
 
                                 <td>
-                                    <span class="reservation-badge @statusClass">@statusText</span>
+                                    <select name="status"
+                                            form="reservation-update-@item.ReservationId"
+                                            class="reservation-status-select reservation-inline-select @statusClass"
+                                            aria-label="Rezervasyon durumu">
+                                        <option value="Pending" selected="@(item.ReservationStatus == "Pending")">Bekliyor</option>
+                                        <option value="Approved" selected="@(item.ReservationStatus == "Approved")">Onaylandı</option>
+                                        <option value="Completed" selected="@(item.ReservationStatus == "Completed")">Tamamlandı</option>
+                                        <option value="Cancelled" selected="@(item.ReservationStatus == "Cancelled")">İptal Edildi</option>
+                                    </select>
                                 </td>
 
                                 <td>
-                                    <span class="payment-badge @paymentClass">@paymentText</span>
+                                    <select name="paymentStatus"
+                                            form="reservation-update-@item.ReservationId"
+                                            class="reservation-status-select reservation-inline-select @paymentClass"
+                                            aria-label="Ödeme durumu">
+                                        <option value="Pending" selected="@(item.PaymentStatus == "Pending")">Bekliyor</option>
+                                        <option value="Paid" selected="@(item.PaymentStatus == "Paid")">Ödendi</option>
+                                        <option value="Failed" selected="@(item.PaymentStatus == "Failed")">Başarısız</option>
+                                        <option value="Refunded" selected="@(item.PaymentStatus == "Refunded")">İade Edildi</option>
+                                    </select>
                                 </td>
 
                                 <td>@item.CreatedDate.ToLocalTime().ToString("dd.MM.yyyy")</td>
@@ -1099,29 +1197,23 @@
                                                 data-payment="@item.PaymentStatus"
                                                 data-method="@item.PaymentMethod"
                                                 data-created="@item.CreatedDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")">
-                                            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                                            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" stroke-width="2" /><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
                                             Detay
                                         </button>
 
-                                        <form asp-controller="Reservation"
-                                              asp-action="UpdateReservationStatus"
+                                        <form id="reservation-update-@item.ReservationId"
+                                              asp-controller="Reservation"
+                                              asp-action="UpdateReservationDetails"
                                               method="post"
                                               class="reservation-status-form"
-                                              onsubmit="return confirm('Rezervasyon durumunu değiştirmek istediğinize emin misiniz?');">
+                                              onsubmit="return confirm('Rezervasyon ve ödeme durumlarını güncellemek istediğinize emin misiniz?');">
 
                                             @Html.AntiForgeryToken()
-
                                             <input type="hidden" name="id" value="@item.ReservationId">
 
-                                            <select name="status" class="reservation-status-select" disabled="@locked">
-                                                <option value="Pending" selected="@(item.ReservationStatus == "Pending")">Bekliyor</option>
-                                                <option value="Approved" selected="@(item.ReservationStatus == "Approved")">Onaylandı</option>
-                                                <option value="Completed" selected="@(item.ReservationStatus == "Completed")">Tamamlandı</option>
-                                                <option value="Cancelled" selected="@(item.ReservationStatus == "Cancelled")">İptal Edildi</option>
-                                            </select>
-
-                                            <button type="submit" class="reservation-status-update" disabled="@locked">
-                                                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Kaydet
+                                            <button type="submit" class="reservation-status-update">
+                                                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                                Güncelle
                                             </button>
                                         </form>
                                     </div>
@@ -1134,7 +1226,7 @@
                         <tr>
                             <td colspan="11">
                                 <div class="reservation-empty">
-                                    <svg class="ui-icon ui-icon-empty" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 3v4m10-4v4M3 10h18m5 4-4 4m0-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                                    <svg class="ui-icon ui-icon-empty" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2" /><path d="M7 3v4m10-4v4M3 10h18m5 4-4 4m0-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
                                     <h3>Henüz rezervasyon bulunmuyor</h3>
                                     <p>Sisteme yeni bir rezervasyon eklendiğinde burada görüntülenecektir.</p>
                                 </div>
@@ -1276,4 +1368,38 @@
 @section Scripts {
     <script src="~/js/reservation-list.js"
             asp-append-version="true"></script>
+
+    <script>
+        (() => {
+            const statusClasses = {
+                Pending: "status-pending",
+                Approved: "status-approved",
+                Completed: "status-completed",
+                Cancelled: "status-cancelled"
+            };
+
+            const paymentClasses = {
+                Pending: "payment-pending",
+                Paid: "payment-paid",
+                Failed: "payment-failed",
+                Refunded: "payment-refunded"
+            };
+
+            function updateSelectColor(select, classMap, prefix) {
+                Object.values(classMap).forEach(className => select.classList.remove(className));
+                const className = classMap[select.value];
+                if (className) select.classList.add(className);
+            }
+
+            document.querySelectorAll('select[name="status"].reservation-inline-select')
+                .forEach(select => {
+                    select.addEventListener("change", () => updateSelectColor(select, statusClasses, "status"));
+                });
+
+            document.querySelectorAll('select[name="paymentStatus"].reservation-inline-select')
+                .forEach(select => {
+                    select.addEventListener("change", () => updateSelectColor(select, paymentClasses, "payment"));
+                });
+        })();
+    </script>
 }

@@ -1,4 +1,4 @@
-﻿@model MYAcademy_AirbnbProject.Dtos.HouseDtos.GetByIdHouseDto
+@model MYAcademy_AirbnbProject.Dtos.HouseDtos.GetByIdHouseDto
 
 @{
     ViewData["Title"] = "Konaklama Güncelle";
@@ -237,6 +237,137 @@
             width: 100%;
         }
     }
+
+    .hu-gallery-editor {
+        padding: 16px;
+        border: 1px solid var(--line, #e5e7eb);
+        border-radius: 10px;
+        background: var(--surface, #fff);
+    }
+
+    .hu-gallery-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+        .hu-gallery-head strong {
+            color: var(--text, #253044);
+            font-size: 13px;
+        }
+
+        .hu-gallery-head span {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted, #7b8494);
+            font-size: 11px;
+        }
+
+    .hu-gallery-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 12px;
+        border: 1px solid var(--line, #e5e7eb);
+        border-radius: 8px;
+        background: var(--surface, #fff);
+        color: var(--text, #253044);
+        font-size: 11px;
+        font-weight: 650;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+        .hu-gallery-add:hover {
+            border-color: var(--accent-dark, #c18a28);
+            color: var(--accent-dark, #c18a28);
+        }
+
+    .hu-gallery-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .hu-gallery-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+        padding: 9px;
+        border: 1px solid var(--line, #e5e7eb);
+        border-radius: 9px;
+        background: #fbfcfd;
+    }
+
+    .hu-gallery-thumb {
+        width: 66px;
+        height: 56px;
+        flex: 0 0 66px;
+        border-radius: 6px;
+        object-fit: cover;
+        background: #e9edf2;
+    }
+
+    .hu-gallery-input {
+        min-width: 0;
+        flex: 1;
+        width: 100%;
+        height: 36px;
+        padding: 7px 9px;
+        border: 1px solid var(--line, #dfe3e8);
+        border-radius: 7px;
+        background: #fff;
+        color: var(--text, #253044);
+        font-size: 11px;
+        outline: none;
+    }
+
+        .hu-gallery-input:focus {
+            border-color: var(--accent-dark, #c18a28);
+            box-shadow: 0 0 0 3px rgba(193,138,40,.10);
+        }
+
+    .hu-gallery-remove {
+        display: grid;
+        place-items: center;
+        width: 31px;
+        height: 31px;
+        flex: 0 0 31px;
+        border: 1px solid #f0d8d5;
+        border-radius: 7px;
+        background: #fff;
+        color: #b94b43;
+        cursor: pointer;
+    }
+
+        .hu-gallery-remove:hover {
+            background: #fff4f2;
+            border-color: #e7b8b2;
+        }
+
+    .hu-gallery-empty {
+        grid-column: 1 / -1;
+        padding: 18px;
+        border: 1px dashed var(--line, #dfe3e8);
+        border-radius: 8px;
+        color: var(--muted, #7b8494);
+        font-size: 11px;
+        text-align: center;
+    }
+
+    @@media (max-width: 650px) {
+        .hu-gallery-list {
+            grid-template-columns: 1fr;
+        }
+
+        .hu-gallery-head {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
 </style>
 
 <div class="hu-page">
@@ -270,15 +401,7 @@
                 <input type="hidden" asp-for="HouseId" />
                 <input type="hidden" asp-for="CreatedDate" />
 
-                @for (int i = 0; i < (Model.Images?.Count ?? 0); i++)
-                {
-                    <input type="hidden" name="Images[@i]" value="@Model.Images[i]" />
-                }
 
-                @for (int i = 0; i < (Model.AmenityIds?.Count ?? 0); i++)
-                {
-                    <input type="hidden" name="AmenityIds[@i]" value="@Model.AmenityIds[i]" />
-                }
 
                 <div class="hu-section">
 
@@ -341,7 +464,6 @@
                         <div class="hu-field full">
                             <label asp-for="DistrictId" class="hu-label">Bölge ID</label>
                             <input asp-for="DistrictId" class="hu-control" />
-                            <span class="hu-help">Şimdilik bölge kimliği üzerinden düzenlenmektedir.</span>
                         </div>
 
                     </div>
@@ -434,6 +556,88 @@
 
                 </div>
 
+
+
+                <div class="hu-section">
+                    <div class="hu-section-title">Diğer Görseller</div>
+
+                    <div class="hu-gallery-editor">
+                        <div class="hu-gallery-head">
+                            <div>
+                                <strong>Konaklama Galerisi</strong>
+                                <span>Mevcut görselleri düzenleyin veya yeni görsel URL'leri ekleyin.</span>
+                            </div>
+
+                            <button type="button" class="hu-gallery-add" id="addHouseImage">
+                                <i class="fas fa-plus"></i> Görsel URL Ekle
+                            </button>
+                        </div>
+
+                        <div class="hu-gallery-list" id="houseGalleryList">
+                            @if (Model.Images != null && Model.Images.Any())
+                            {
+                                foreach (var image in Model.Images)
+                                {
+                                    <div class="hu-gallery-item">
+                                        <img class="hu-gallery-thumb"
+                                             src="@image"
+                                             alt="Konaklama görseli"
+                                             onerror="this.style.visibility='hidden'" />
+
+                                        <input type="url"
+                                               name="Images"
+                                               value="@image"
+                                               class="hu-gallery-input"
+                                               placeholder="https://ornek.com/gorsel.jpg" />
+
+                                        <button type="button"
+                                                class="hu-gallery-remove"
+                                                title="Bu görseli kaldır">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="hu-gallery-empty">Henüz galeri görseli eklenmedi.</div>
+                            }
+                        </div>
+                    </div>
+
+                    <span class="hu-help">Kapak görseli yukarıdaki ImageUrl alanında tutulur. Buradaki bağlantılar Images listesine kaydedilir.</span>
+                </div>
+
+                <div class="hu-section">
+                    <div class="hu-section-title">Olanaklar</div>
+                    <div class="hu-status-grid">
+                        @if (ViewBag.Amenities != null)
+                        {
+                            foreach (var amenity in ViewBag.Amenities)
+                            {
+                                <label class="hu-status-item">
+                                    <input type="checkbox"
+                                           name="AmenityIds"
+                                           value="@amenity.AmenityId"
+                                    @(Model.AmenityIds != null && Model.AmenityIds.Contains((string)amenity.AmenityId) ? "checked" : "") />
+                                    <span>
+                                        @if (!string.IsNullOrWhiteSpace((string)amenity.Icon))
+                                        {
+                                            <i class="@amenity.Icon"></i>
+                                        }
+                                        @amenity.AmenityName
+                                    </span>
+                                </label>
+                            }
+                        }
+                        else
+                        {
+                            <span class="hu-help">Henüz aktif olanak kaydı bulunmuyor.</span>
+                        }
+                    </div>
+                    <span class="hu-help">Bu konaklamada sunulan olanakları seçin.</span>
+                </div>
+
                 <div class="hu-section">
 
                     <div class="hu-section-title">Yayın ve Durum Ayarları</div>
@@ -479,15 +683,105 @@
 </div>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const imageUrl = document.getElementById("houseImageUrl");
-        const preview = document.getElementById("houseImagePreview");
+    document.addEventListener("DOMContentLoaded", function () {
+        const imageUrlElement = document.getElementById("houseImageUrl");
+        const coverPreviewElement = document.getElementById("houseImagePreview");
+        const galleryListElement = document.getElementById("houseGalleryList");
+        const addGalleryButtonElement = document.getElementById("addHouseImage");
 
-        if (imageUrl && preview) {
-            imageUrl.addEventListener("input", function() {
-                preview.style.display = "block";
-                preview.src = this.value;
+        if (imageUrlElement instanceof HTMLInputElement &&
+            coverPreviewElement instanceof HTMLImageElement) {
+            imageUrlElement.addEventListener("input", function (event) {
+                const target = event.currentTarget;
+                if (!(target instanceof HTMLInputElement)) return;
+
+                coverPreviewElement.style.display = target.value ? "block" : "none";
+                coverPreviewElement.src = target.value;
             });
         }
+
+        if (!(galleryListElement instanceof HTMLDivElement) ||
+            !(addGalleryButtonElement instanceof HTMLButtonElement)) {
+            return;
+        }
+
+        const galleryList = galleryListElement;
+        const addGalleryButton = addGalleryButtonElement;
+
+        function refreshEmptyState() {
+            const hasItems = galleryList.querySelector(".hu-gallery-item");
+            const empty = galleryList.querySelector(".hu-gallery-empty");
+
+            if (!hasItems && !empty) {
+                const message = document.createElement("div");
+                message.className = "hu-gallery-empty";
+                message.textContent = "Henüz galeri görseli eklenmedi.";
+                galleryList.appendChild(message);
+            } else if (hasItems && empty) {
+                empty.remove();
+            }
+        }
+
+        function bindGalleryItem(item) {
+            const inputElement = item.querySelector(".hu-gallery-input");
+            const thumbElement = item.querySelector(".hu-gallery-thumb");
+            const removeElement = item.querySelector(".hu-gallery-remove");
+
+            if (inputElement instanceof HTMLInputElement &&
+                thumbElement instanceof HTMLImageElement) {
+                inputElement.addEventListener("input", function () {
+                    thumbElement.src = inputElement.value;
+                    thumbElement.style.visibility = inputElement.value ? "visible" : "hidden";
+                });
+            }
+
+            if (removeElement instanceof HTMLButtonElement) {
+                removeElement.addEventListener("click", function () {
+                    item.remove();
+                    refreshEmptyState();
+                });
+            }
+        }
+
+        function addGalleryUrl(value) {
+            const item = document.createElement("div");
+            item.className = "hu-gallery-item";
+
+            const thumb = document.createElement("img");
+            thumb.className = "hu-gallery-thumb";
+            thumb.alt = "Görsel önizlemesi";
+            thumb.src = value || "";
+            if (!value) thumb.style.visibility = "hidden";
+
+            const input = document.createElement("input");
+            input.type = "url";
+            input.name = "Images";
+            input.className = "hu-gallery-input";
+            input.placeholder = "https://ornek.com/gorsel.jpg";
+            input.value = value || "";
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "hu-gallery-remove";
+            remove.title = "Bu görseli kaldır";
+            remove.innerHTML = '<i class="fas fa-trash"></i>';
+
+            item.append(thumb, input, remove);
+            galleryList.appendChild(item);
+            bindGalleryItem(item);
+            refreshEmptyState();
+        }
+
+        galleryList.querySelectorAll(".hu-gallery-item").forEach(function (item) {
+            if (item instanceof HTMLDivElement) {
+                bindGalleryItem(item);
+            }
+        });
+
+        addGalleryButton.addEventListener("click", function () {
+            addGalleryUrl("");
+        });
+
+        refreshEmptyState();
     });
 </script>

@@ -27,8 +27,21 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             _appUserCollection = mongoDatabase.GetCollection<AppUser>(mongoDbSettings.Value.AppUserCollectionName);
             _districtCollection = mongoDatabase.GetCollection<District>(mongoDbSettings.Value.DistrictCollectionName);
             _cityCollection = mongoDatabase.GetCollection<City>(mongoDbSettings.Value.CityCollectionName);
-           
+
             _mapper = mapper;
+        }
+
+
+        private static string GetCancellationPaymentStatus(string currentPaymentStatus)
+        {
+            return currentPaymentStatus switch
+            {
+                "Paid" => "Refunded",
+                "Pending" => "Failed",
+                "Failed" => "Failed",
+                "Refunded" => "Refunded",
+                _ => "Failed"
+            };
         }
 
         public async Task CreateReservationAsync(CreateReservationDto createReservationDto)
@@ -61,8 +74,9 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
 
             reservation.ReservationStatus = "Cancelled";
             reservation.CancelledDate = DateTime.UtcNow;
+            reservation.PaymentStatus = GetCancellationPaymentStatus(reservation.PaymentStatus);
 
-            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id,reservation);
+            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id, reservation);
         }
 
 
@@ -79,7 +93,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
 
             foreach (var reservation in result)
             {
-                var user = users.FirstOrDefault(x =>string.Equals( x.AppUserId?.Trim(), reservation.AppUserId?.Trim(), StringComparison.OrdinalIgnoreCase));
+                var user = users.FirstOrDefault(x => string.Equals(x.AppUserId?.Trim(), reservation.AppUserId?.Trim(), StringComparison.OrdinalIgnoreCase));
 
                 if (user != null)
                 {
@@ -93,7 +107,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
                 }
 
                 var house = houses.FirstOrDefault(x =>
-                    string.Equals( x.HouseId?.Trim(), reservation.HouseId?.Trim(), StringComparison.OrdinalIgnoreCase));
+                    string.Equals(x.HouseId?.Trim(), reservation.HouseId?.Trim(), StringComparison.OrdinalIgnoreCase));
 
                 if (house != null)
                 {
@@ -133,7 +147,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
                 throw new Exception("Güncellenecek rezervasyon bulunamadı.");
 
             var createDto = _mapper.Map<CreateReservationDto>(updateReservationDto);
-            var house = await ValidateReservationAsync(createDto,updateReservationDto.ReservationId);
+            var house = await ValidateReservationAsync(createDto, updateReservationDto.ReservationId);
             var nightCount = (createDto.CheckOutDate.Date - createDto.CheckInDate.Date).Days;
 
             existingReservation.HouseId = createDto.HouseId;
@@ -145,7 +159,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             existingReservation.TotalPrice = house.PricePerNight * nightCount;
             existingReservation.PaymentMethod = createDto.PaymentMethod;
 
-            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == updateReservationDto.ReservationId,existingReservation);
+            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == updateReservationDto.ReservationId, existingReservation);
         }
 
         public async Task UpdateReservationStatusAsync(string id, string status)
@@ -155,25 +169,54 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             if (reservation == null)
                 throw new Exception("Rezervasyon bulunamadı.");
 
-            var validStatuses = new[]{"Pending","Approved","Completed","Cancelled"};
+            var validStatuses = new[] { "Pending", "Approved", "Completed", "Cancelled" };
 
             if (!validStatuses.Contains(status))
                 throw new Exception("Geçersiz rezervasyon durumu.");
-
-            if (reservation.ReservationStatus == "Cancelled" || reservation.ReservationStatus == "Completed")
-                throw new Exception("Bu rezervasyonun durumu artık değiştirilemez.");
 
             reservation.ReservationStatus = status;
 
             if (status == "Cancelled")
             {
                 reservation.CancelledDate = DateTime.UtcNow;
+                reservation.PaymentStatus = GetCancellationPaymentStatus(reservation.PaymentStatus);
             }
 
-            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id, reservation);
+            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id,reservation);
         }
 
-        private async Task<House> ValidateReservationAsync(CreateReservationDto dto,string reservationId = null)
+        public async Task UpdateReservationDetailsAsync(string id, string status, string paymentStatus)
+        {
+            var reservation = await _reservationCollection.Find(x => x.ReservationId == id).FirstOrDefaultAsync();
+
+            if (reservation == null)
+                throw new Exception("Rezervasyon bulunamadı.");
+
+            var validStatuses = new[] { "Pending", "Approved", "Completed", "Cancelled" };
+            var validPaymentStatuses = new[] { "Pending", "Paid", "Failed", "Refunded" };
+
+            if (!validStatuses.Contains(status))
+                throw new Exception("Geçersiz rezervasyon durumu.");
+
+            if (!validPaymentStatuses.Contains(paymentStatus))
+                throw new Exception("Geçersiz ödeme durumu.");
+
+            reservation.ReservationStatus = status;
+
+            if (status == "Cancelled")
+            {
+                reservation.CancelledDate = DateTime.UtcNow;
+                reservation.PaymentStatus = GetCancellationPaymentStatus(reservation.PaymentStatus);
+            }
+            else
+            {
+                reservation.PaymentStatus = paymentStatus;
+            }
+
+            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id,reservation);
+        }
+
+        private async Task<House> ValidateReservationAsync(CreateReservationDto dto, string reservationId = null)
         {
             if (dto.CheckInDate.Date < DateTime.Today)
                 throw new Exception("Geçmiş tarih için rezervasyon yapılamaz.");
@@ -192,7 +235,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             if (dto.GuestCount > house.GuestCapacity)
                 throw new Exception("Misafir sayısı evin kapasitesini aşamaz.");
 
-            var overlappingReservation = await _reservationCollection.Find(x =>x.HouseId == dto.HouseId && x.ReservationStatus != "Cancelled" && x.CheckInDate < dto.CheckOutDate && x.CheckOutDate > dto.CheckInDate && x.ReservationId != reservationId).FirstOrDefaultAsync();
+            var overlappingReservation = await _reservationCollection.Find(x => x.HouseId == dto.HouseId && x.ReservationStatus != "Cancelled" && x.CheckInDate < dto.CheckOutDate && x.CheckOutDate > dto.CheckInDate && x.ReservationId != reservationId).FirstOrDefaultAsync();
 
             if (overlappingReservation != null)
                 throw new Exception("Seçilen tarihlerde ev başka bir rezervasyona sahip.");
@@ -230,7 +273,56 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             await _reservationCollection.UpdateOneAsync(filter, update);
         }
 
-     
+        public async Task<List<ResultReservationDto>> GetCancellationRequestsAsync()
+        {
+            var reservations = await GetAllReservationsAsync();
+            return reservations.Where(x => x.CancellationStatus == "Pending").OrderByDescending(x => x.CancellationRequestedDate).ToList();
+        }
+
+        public async Task ApproveCancellationRequestAsync(string id)
+        {
+            var filter = Builders<Reservation>.Filter.And(
+                Builders<Reservation>.Filter.Eq(x => x.ReservationId, id),
+                Builders<Reservation>.Filter.Eq(x => x.CancellationStatus, "Pending"),
+                Builders<Reservation>.Filter.Ne(x => x.ReservationStatus, "Completed"),
+                Builders<Reservation>.Filter.Ne(x => x.ReservationStatus, "Cancelled")
+            );
+
+            var reservation = await _reservationCollection.Find(filter).FirstOrDefaultAsync();
+
+            if (reservation == null)
+                throw new Exception("İptal talebi bulunamadı veya işlem yapılamıyor.");
+
+            var update = Builders<Reservation>.Update
+                .Set(x => x.CancellationStatus, "Approved")
+                .Set(x => x.ReservationStatus, "Cancelled")
+                .Set(x => x.PaymentStatus, GetCancellationPaymentStatus(reservation.PaymentStatus))
+                .Set(x => x.CancellationReviewedDate, DateTime.UtcNow)
+                .Set(x => x.CancelledDate, DateTime.UtcNow);
+
+            var result = await _reservationCollection.UpdateOneAsync(filter, update);
+
+            if (result.MatchedCount == 0)
+                throw new Exception("İptal talebi bulunamadı veya işlem yapılamıyor.");
+        }
+
+        public async Task RejectCancellationRequestAsync(string id)
+        {
+            var filter = Builders<Reservation>.Filter.And(
+                Builders<Reservation>.Filter.Eq(x => x.ReservationId, id),
+                Builders<Reservation>.Filter.Eq(x => x.CancellationStatus, "Pending"),
+                Builders<Reservation>.Filter.Ne(x => x.ReservationStatus, "Completed"),
+                Builders<Reservation>.Filter.Ne(x => x.ReservationStatus, "Cancelled")
+            );
+
+            var update = Builders<Reservation>.Update.Set(x => x.CancellationStatus, "Rejected").Set(x => x.CancellationReviewedDate, DateTime.UtcNow);
+
+            var result = await _reservationCollection.UpdateOneAsync(filter, update);
+
+            if (result.MatchedCount == 0)
+                throw new Exception("İptal talebi bulunamadı veya işlem yapılamıyor.");
+        }
+
         public async Task<List<ResultReservationDto>> GetCancelledReservationsAsync()
         {
             var reservations = await GetAllReservationsAsync();
@@ -238,9 +330,24 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             return reservations.Where(x => x.ReservationStatus == "Cancelled").OrderByDescending(x => x.CancelledDate).ToList();
         }
 
+        public async Task PermanentlyDeleteCancelledReservationAsync(string id)
+        {
+            var filter = Builders<Reservation>.Filter.And(
+                Builders<Reservation>.Filter.Eq(x => x.ReservationId, id),
+                Builders<Reservation>.Filter.Eq(x => x.ReservationStatus, "Cancelled")
+            );
+
+            var result = await _reservationCollection.DeleteOneAsync(filter);
+
+            if (result.DeletedCount == 0)
+                throw new Exception("İptal edilmiş rezervasyon bulunamadı.");
+        }
+
         public async Task RestoreCancelledReservationAsync(string id)
         {
-            var reservation = await _reservationCollection.Find(x => x.ReservationId == id).FirstOrDefaultAsync();
+            var reservation = await _reservationCollection
+                .Find(x => x.ReservationId == id)
+                .FirstOrDefaultAsync();
 
             if (reservation == null)
                 throw new Exception("Rezervasyon bulunamadı.");
@@ -254,7 +361,9 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             if (reservation.CheckOutDate.Date <= DateTime.Today)
                 throw new Exception("Konaklama tarihi sona ermiş rezervasyon aktifleştirilemez.");
 
-            var house = await _houseCollection.Find(x => x.HouseId == reservation.HouseId).FirstOrDefaultAsync();
+            var house = await _houseCollection
+                .Find(x => x.HouseId == reservation.HouseId)
+                .FirstOrDefaultAsync();
 
             if (house == null || !house.IsActive || !house.IsPublished)
                 throw new Exception("Konaklama artık aktif veya yayında değil.");
@@ -276,16 +385,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             reservation.ReservationStatus = "Pending";
             reservation.CancelledDate = null;
 
-            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id,reservation);
-        }
-
-        public async Task PermanentlyDeleteCancelledReservationAsync(string id)
-        {
-            var filter = Builders<Reservation>.Filter.And(Builders<Reservation>.Filter.Eq(x => x.ReservationId, id),Builders<Reservation>.Filter.Eq(x => x.ReservationStatus, "Cancelled"));
-            var result = await _reservationCollection.DeleteOneAsync(filter);
-
-            if (result.DeletedCount == 0)
-                throw new Exception("İptal edilmiş rezervasyon bulunamadı.");
+            await _reservationCollection.ReplaceOneAsync( x => x.ReservationId == id,reservation);
         }
     }
 }

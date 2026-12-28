@@ -29,5 +29,39 @@ namespace MYAcademy_AirbnbProject.Controllers
             var values = await _categoryService.GetAllCategoriesAsync();
             return View(values);
         }
+        [HttpGet]
+        public async Task<IActionResult> UpdateCategory(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return BadRequest();
+
+            var value = await _categoryService.GetByIdCategoryAsync(id);
+
+            if (value == null)
+                return NotFound();
+
+            var updateCategoryDto = new UpdateCategoryDto
+            {
+                CategoryId = value.CategoryId,
+                CategoryName = value.CategoryName,
+                Description = value.Description,
+                Icon = value.Icon,
+                IsActive = value.IsActive
+            };
+
+            return View(updateCategoryDto);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateCategory(UpdateCategoryDto updateCategoryDto)
+        {
+            if (!ModelState.IsValid)
+                return View(updateCategoryDto);
+
+            await _categoryService.UpdateCategoryAsync(updateCategoryDto);
+
+            return RedirectToAction(nameof(CategoryList));
+        }
     }
 }

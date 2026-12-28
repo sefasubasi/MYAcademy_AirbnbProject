@@ -45,7 +45,7 @@ namespace MYAcademy_AirbnbProject.Controllers
             {
                 await _reservationService.CreateReservationAsync(createReservationDto);
 
-                TempData["SuccessMessage"] ="Rezervasyon başarıyla oluşturuldu.";
+                TempData["SuccessMessage"] = "Rezervasyon başarıyla oluşturuldu.";
             }
             catch (Exception ex)
             {
@@ -62,7 +62,7 @@ namespace MYAcademy_AirbnbProject.Controllers
             try
             {
                 await _reservationService.UpdateReservationStatusAsync(id, status);
-                TempData["SuccessMessage"] ="Rezervasyon durumu başarıyla güncellendi.";
+                TempData["SuccessMessage"] = "Rezervasyon durumu başarıyla güncellendi.";
             }
             catch (Exception ex)
             {
@@ -81,7 +81,40 @@ namespace MYAcademy_AirbnbProject.Controllers
             {
                 await _reservationService.UpdatePaymentStatusAsync(id, paymentStatus);
 
-                TempData["SuccessMessage"] ="Ödeme durumu başarıyla güncellendi.";
+                TempData["SuccessMessage"] = "Ödeme durumu başarıyla güncellendi.";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(ReservationList));
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateReservationDetails(
+            string id, string status, string paymentStatus)
+        {
+            var validReservationStatuses = new[] { "Pending", "Approved", "Completed", "Cancelled" };
+            var validPaymentStatuses = new[] { "Pending", "Paid", "Failed", "Refunded" };
+
+            if (string.IsNullOrWhiteSpace(id) ||
+                !validReservationStatuses.Contains(status) ||
+                !validPaymentStatuses.Contains(paymentStatus))
+            {
+                TempData["ErrorMessage"] = "Geçersiz rezervasyon veya ödeme durumu.";
+                return RedirectToAction(nameof(ReservationList));
+            }
+
+            try
+            {
+                await _reservationService.UpdateReservationDetailsAsync(id, status, paymentStatus);
+
+                TempData["SuccessMessage"] = status == "Cancelled"
+                    ? "Rezervasyon iptal edildi ve ödeme durumu otomatik güncellendi."
+                    : "Rezervasyon ve ödeme durumları başarıyla güncellendi.";
             }
             catch (Exception ex)
             {
@@ -106,7 +139,7 @@ namespace MYAcademy_AirbnbProject.Controllers
             try
             {
                 await _reservationService.RestoreCancelledReservationAsync(id);
-                TempData["SuccessMessage"] ="Rezervasyon yeniden beklemeye alındı.";
+                TempData["SuccessMessage"] = "Rezervasyon yeniden beklemeye alındı.";
             }
             catch (Exception ex)
             {
@@ -124,7 +157,7 @@ namespace MYAcademy_AirbnbProject.Controllers
             {
                 await _reservationService.PermanentlyDeleteCancelledReservationAsync(id);
 
-                TempData["SuccessMessage"] ="İptal edilmiş rezervasyon kalıcı olarak silindi.";
+                TempData["SuccessMessage"] = "İptal edilmiş rezervasyon kalıcı olarak silindi.";
             }
             catch (Exception ex)
             {

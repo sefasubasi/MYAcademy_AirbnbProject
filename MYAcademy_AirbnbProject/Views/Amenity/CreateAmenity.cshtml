@@ -1,0 +1,137 @@
+@model MYAcademy_AirbnbProject.Dtos.AmenityDtos.CreateAmenityDto
+@{
+    ViewData["Title"] = "Yeni Olanak";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+}
+
+<style>
+    .amenity-editor { max-width: 900px; margin: 0 auto; color: #26364a; }
+    .amenity-editor .ae-head { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:20px; }
+    .amenity-editor .ae-heading { margin:0 0 5px; color:#243447; font-size:25px; font-weight:750; letter-spacing:-.4px; }
+    .amenity-editor .ae-subtitle { margin:0; color:#7b8797; font-size:13px; }
+    .amenity-editor .ae-back { display:inline-flex; align-items:center; gap:8px; color:#64748b; text-decoration:none; font-size:12px; font-weight:650; }
+    .amenity-editor .ae-back:hover { color:#243447; }
+    .amenity-editor .ae-card { overflow:hidden; border:1px solid #e7ecf2; border-radius:14px; background:#fff; box-shadow:0 4px 15px rgba(31,45,61,.04); }
+    .amenity-editor .ae-card-top { display:flex; align-items:center; gap:14px; padding:21px 25px; border-bottom:1px solid #edf0f4; background:linear-gradient(120deg,#fff 0%,#fbfcfe 100%); }
+    .amenity-editor .ae-symbol { display:grid; place-items:center; width:46px; height:46px; border:1px solid #f0e2ca; border-radius:12px; background:#fff8ec; color:#bd8127; font-size:18px; }
+    .amenity-editor .ae-card-title { margin:0 0 4px; color:#243447; font-size:15px; font-weight:750; }
+    .amenity-editor .ae-card-note { margin:0; color:#8792a1; font-size:11px; }
+    .amenity-editor .ae-body { padding:25px; }
+    .amenity-editor .ae-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .amenity-editor .ae-field { display:flex; flex-direction:column; gap:8px; margin-bottom:19px; }
+    .amenity-editor .ae-field.full { grid-column:1/-1; }
+    .amenity-editor .ae-field label { color:#344256; font-size:12px; font-weight:700; }
+    .amenity-editor .ae-field label span { color:#9aa4b2; font-weight:500; }
+    .amenity-editor .ae-control { width:100%; min-height:43px; padding:10px 12px; border:1px solid #e1e7ee; border-radius:8px; outline:none; background:#fbfcfd; color:#26364a; font-size:12px; transition:.18s ease; }
+    .amenity-editor textarea.ae-control { min-height:108px; resize:vertical; }
+    .amenity-editor .ae-control:focus { border-color:#d3a04c; background:#fff; box-shadow:0 0 0 3px rgba(214,154,50,.12); }
+    .amenity-editor .ae-hint { color:#8a95a4; font-size:10px; line-height:1.5; }
+    .amenity-editor .ae-preview { display:flex; align-items:center; gap:12px; min-height:66px; padding:12px 14px; border:1px dashed #e2e8ef; border-radius:10px; background:#fafbfd; }
+    .amenity-editor .ae-preview-icon { display:grid; place-items:center; width:40px; height:40px; border:1px solid #f0e2ca; border-radius:10px; background:#fff8ec; color:#bd8127; font-size:17px; }
+    .amenity-editor .ae-preview small { display:block; margin-bottom:3px; color:#929cab; font-size:10px; }
+    .amenity-editor .ae-preview strong { color:#344256; font-size:12px; font-weight:700; }
+    .amenity-editor .ae-status { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:15px 16px; border:1px solid #e8edf2; border-radius:10px; background:#fafbfd; }
+    .amenity-editor .ae-status-copy strong { display:block; margin-bottom:3px; color:#344256; font-size:12px; }
+    .amenity-editor .ae-status-copy span { color:#8792a1; font-size:10px; }
+    .amenity-editor .ae-switch { position:relative; display:inline-flex; align-items:center; }
+    .amenity-editor .ae-switch input { position:absolute; opacity:0; width:1px; height:1px; }
+    .amenity-editor .ae-switch-ui { width:42px; height:24px; border-radius:20px; background:#cbd3dd; cursor:pointer; transition:.2s; }
+    .amenity-editor .ae-switch-ui:after { content:""; display:block; width:18px; height:18px; margin:3px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #0002; transition:.2s; }
+    .amenity-editor .ae-switch input:checked + .ae-switch-ui { background:#238253; }
+    .amenity-editor .ae-switch input:checked + .ae-switch-ui:after { transform:translateX(18px); }
+    .amenity-editor .ae-switch input:focus-visible + .ae-switch-ui { outline:3px solid rgba(214,154,50,.25); }
+    .amenity-editor .ae-footer { display:flex; justify-content:flex-end; gap:9px; padding:17px 25px; border-top:1px solid #edf0f4; background:#fcfdfe; }
+    .amenity-editor .ae-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:39px; padding:0 16px; border:1px solid #e1e7ee; border-radius:8px; background:#fff; color:#59677a; font-size:11px; font-weight:700; text-decoration:none; cursor:pointer; transition:.18s ease; }
+    .amenity-editor .ae-btn:hover { background:#f5f7fa; color:#243447; }
+    .amenity-editor .ae-btn.primary { border-color:#243447; background:#243447; color:#fff; box-shadow:0 3px 8px rgba(36,52,71,.12); }
+    .amenity-editor .ae-btn.primary:hover { background:#30465f; }
+    .amenity-editor .ae-validation { color:#c0392b; font-size:11px; }
+    @@media(max-width:650px) {
+        .amenity-editor .ae-head { align-items:flex-start; flex-direction:column; }
+        .amenity-editor .ae-grid { grid-template-columns:1fr; gap:0; }
+        .amenity-editor .ae-body { padding:18px; }
+        .amenity-editor .ae-card-top { padding:17px 18px; }
+        .amenity-editor .ae-footer { flex-direction:column-reverse; padding:15px 18px; }
+        .amenity-editor .ae-btn { width:100%; }
+    }
+</style>
+
+<div class="amenity-editor">
+    <div class="ae-head">
+        <div>
+            <h1 class="ae-heading">Yeni Olanak Ekle</h1>
+            <p class="ae-subtitle">Konaklamalarda sunulacak yeni bir olanak tanımlayın.</p>
+        </div>
+        <a asp-action="AmenityList" class="ae-back"><i class="fas fa-arrow-left"></i> Olanak listesine dön</a>
+    </div>
+
+    <form asp-action="CreateAmenity" method="post" class="ae-card">
+        @Html.AntiForgeryToken()
+        <div class="ae-card-top">
+            <div class="ae-symbol"><i class="fas fa-concierge-bell"></i></div>
+            <div>
+                <h2 class="ae-card-title">Olanak Bilgileri</h2>
+                <p class="ae-card-note">Olanak adını, açıklamasını ve listede kullanılacak ikonunu girin.</p>
+            </div>
+        </div>
+
+        <div class="ae-body">
+            <div class="ae-grid">
+                <div class="ae-field full">
+                    <label asp-for="AmenityName">Olanak Adı <span>• Zorunlu</span></label>
+                    <input asp-for="AmenityName" class="ae-control" placeholder="Örn. Ücretsiz Wi-Fi" required maxlength="100" />
+                    <span asp-validation-for="AmenityName" class="ae-validation"></span>
+                </div>
+
+                <div class="ae-field full">
+                    <label asp-for="Description">Açıklama <span>• İsteğe bağlı</span></label>
+                    <textarea asp-for="Description" class="ae-control" placeholder="Bu olanağın misafirlere sunduğu imkânı kısaca açıklayın..." maxlength="500"></textarea>
+                    <span class="ae-hint">Kısa ve anlaşılır bir açıklama kullanın.</span>
+                </div>
+
+                <div class="ae-field full">
+                    <label asp-for="Icon">İkon Sınıfı <span>• İsteğe bağlı</span></label>
+                    <input asp-for="Icon" id="amenityIcon" class="ae-control" placeholder="Örn. fas fa-wifi" />
+                    <span class="ae-hint">Font Awesome ikon sınıfını girin. Örnek: fas fa-wifi, fas fa-swimming-pool.</span>
+                    <div class="ae-preview">
+                        <span class="ae-preview-icon"><i id="amenityIconPreview" class="fas fa-star"></i></span>
+                        <span><small>İkon önizlemesi</small><strong id="amenityIconText">Varsayılan ikon</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ae-status">
+                <div class="ae-status-copy">
+                    <strong>Olanak aktif olsun</strong>
+                    <span>Aktif olanaklar yeni konaklama kayıtlarında seçilebilir.</span>
+                </div>
+                <label class="ae-switch" aria-label="Aktif">
+                    <input asp-for="IsActive" />
+                    <span class="ae-switch-ui"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="ae-footer">
+            <a asp-action="AmenityList" class="ae-btn">Vazgeç</a>
+            <button type="submit" class="ae-btn primary"><i class="fas fa-check"></i> Olanak Oluştur</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const input = document.getElementById("amenityIcon");
+        const preview = document.getElementById("amenityIconPreview");
+        const text = document.getElementById("amenityIconText");
+
+        function updatePreview() {
+            const value = (input.value || "").trim();
+            preview.className = value || "fas fa-star";
+            text.textContent = value || "Varsayılan ikon";
+        }
+
+        input?.addEventListener("input", updatePreview);
+        updatePreview();
+    });
+</script>

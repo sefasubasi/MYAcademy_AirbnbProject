@@ -1,0 +1,564 @@
+@model List<MYAcademy_AirbnbProject.Dtos.AmenityDtos.ResultAmenityDto>
+@{
+    ViewData["Title"] = "Olanak Yönetimi";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var amenities = Model ?? new List<MYAcademy_AirbnbProject.Dtos.AmenityDtos.ResultAmenityDto>();
+    var activeCount = amenities.Count(x => x.IsActive);
+    var passiveCount = amenities.Count - activeCount;
+}
+
+<style>
+    .amenity-page {
+        --am-navy: #243447;
+        --am-gold: #d69a32;
+        --am-text: #253246;
+        --am-muted: #788596;
+        --am-line: #e8edf2;
+        color: var(--am-text);
+    }
+
+    .amenity-page .am-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .amenity-page .am-title {
+        margin: 0 0 5px;
+        color: var(--am-navy);
+        font-size: 25px;
+        font-weight: 750;
+        letter-spacing: -.45px;
+    }
+
+    .amenity-page .am-subtitle {
+        margin: 0;
+        color: var(--am-muted);
+        font-size: 13px;
+    }
+
+    .amenity-page .am-add-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 42px;
+        padding: 0 17px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--am-navy);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        box-shadow: 0 4px 10px rgba(36,52,71,.12);
+        transition: .2s ease;
+        white-space: nowrap;
+    }
+
+    .amenity-page .am-add-btn:hover {
+        background: #30465f;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .amenity-page .am-add-btn i { color: #f0bd61; }
+
+    .amenity-page .am-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .amenity-page .am-stat {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-height: 82px;
+        padding: 15px 17px;
+        border: 1px solid var(--am-line);
+        border-radius: 11px;
+        background: #fff;
+    }
+
+    .amenity-page .am-stat-icon {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        border-radius: 10px;
+        background: #f5f7fa;
+        color: var(--am-navy);
+        font-size: 16px;
+    }
+
+    .amenity-page .am-stat-icon.gold {
+        background: #fff7e9;
+        color: #b77b1d;
+    }
+
+    .amenity-page .am-stat-icon.green {
+        background: #eaf7f0;
+        color: #238253;
+    }
+
+    .amenity-page .am-stat-icon.gray {
+        background: #f0f2f5;
+        color: #748092;
+    }
+
+    .amenity-page .am-stat-label {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--am-muted);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .amenity-page .am-stat-value {
+        display: block;
+        color: var(--am-navy);
+        font-size: 21px;
+        font-weight: 750;
+        line-height: 1.1;
+    }
+
+    .amenity-page .am-panel {
+        overflow: hidden;
+        border: 1px solid var(--am-line);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 3px 12px rgba(31,45,61,.035);
+    }
+
+    .amenity-page .am-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--am-line);
+    }
+
+    .amenity-page .am-panel-title {
+        margin: 0;
+        color: var(--am-navy);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .amenity-page .am-panel-caption {
+        margin: 4px 0 0;
+        color: var(--am-muted);
+        font-size: 11px;
+    }
+
+    .amenity-page .am-tools {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .amenity-page .am-search {
+        width: 225px;
+        height: 36px;
+        padding: 0 11px;
+        border: 1px solid #e3e8ee;
+        border-radius: 8px;
+        outline: none;
+        color: var(--am-text);
+        font-size: 12px;
+        background: #fbfcfd;
+    }
+
+    .amenity-page .am-search:focus {
+        border-color: #c99a4b;
+        box-shadow: 0 0 0 3px rgba(214,154,50,.12);
+    }
+
+    .amenity-page .am-filter {
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid #e3e8ee;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--am-text);
+        font-size: 12px;
+    }
+
+    .amenity-page .am-table-wrap { overflow-x: auto; }
+
+    .amenity-page .am-table {
+        width: 100%;
+        min-width: 760px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .amenity-page .am-table thead th {
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--am-line);
+        background: #f8fafc;
+        color: #778497;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .55px;
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .amenity-page .am-table tbody td {
+        padding: 15px 18px;
+        border-bottom: 1px solid #edf0f4;
+        color: #465366;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .amenity-page .am-table tbody tr:last-child td { border-bottom: 0; }
+    .amenity-page .am-table tbody tr { transition: background .15s ease; }
+    .amenity-page .am-table tbody tr:hover { background: #fbfcfe; }
+
+    .amenity-page .am-name {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        color: var(--am-navy);
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .amenity-page .am-item-icon {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        border: 1px solid #f0e5d2;
+        border-radius: 9px;
+        background: #fff9ef;
+        color: #b77b1d;
+        font-size: 14px;
+    }
+
+    .amenity-page .am-description {
+        max-width: 420px;
+        color: #69778a;
+        line-height: 1.5;
+    }
+
+    .amenity-page .am-icon-code {
+        display: inline-block;
+        padding: 5px 8px;
+        border: 1px solid #edf0f4;
+        border-radius: 6px;
+        background: #f8fafc;
+        color: #667386;
+        font-family: Consolas, monospace;
+        font-size: 10px;
+        white-space: nowrap;
+    }
+
+    .amenity-page .am-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .amenity-page .am-status.active {
+        background: #eaf7f0;
+        color: #238253;
+    }
+
+    .amenity-page .am-status.passive {
+        background: #f0f2f5;
+        color: #758195;
+    }
+
+    .amenity-page .am-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+        white-space: nowrap;
+    }
+
+    .amenity-page .am-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 31px;
+        padding: 0 10px;
+        border: 1px solid #e4e9ef;
+        border-radius: 7px;
+        background: #fff;
+        color: #526176;
+        font-size: 11px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .15s ease;
+        cursor: pointer;
+    }
+
+    .amenity-page .am-action.edit:hover {
+        border-color: #c9d5e3;
+        background: #f4f7fb;
+        color: var(--am-navy);
+    }
+
+    .amenity-page .am-action.disable {
+        border-color: #f0e3d4;
+        color: #a56c29;
+    }
+
+    .amenity-page .am-action.disable:hover {
+        background: #fff8ee;
+        border-color: #e8c99e;
+    }
+
+    .amenity-page .am-action.enable {
+        border-color: #cfe9da;
+        color: #238253;
+    }
+
+    .amenity-page .am-action.enable:hover {
+        background: #effaf4;
+        border-color: #a8d9bc;
+    }
+
+    .amenity-page .am-empty {
+        padding: 48px 20px !important;
+        color: var(--am-muted) !important;
+        text-align: center;
+    }
+
+    .amenity-page .am-empty i {
+        display: block;
+        margin-bottom: 12px;
+        color: #c2cbd5;
+        font-size: 27px;
+    }
+
+    .amenity-page .am-empty strong {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--am-navy);
+        font-size: 13px;
+    }
+
+    @@media (max-width: 900px) {
+        .amenity-page .am-panel-head { align-items: flex-start; flex-direction: column; }
+        .amenity-page .am-tools { width: 100%; }
+        .amenity-page .am-search { flex: 1; width: auto; }
+    }
+
+    @@media (max-width: 640px) {
+        .amenity-page .am-heading { align-items: flex-start; flex-direction: column; }
+        .amenity-page .am-add-btn { width: 100%; }
+        .amenity-page .am-stats { grid-template-columns: 1fr; gap: 9px; }
+        .amenity-page .am-stat { min-height: 68px; }
+        .amenity-page .am-tools { align-items: stretch; flex-direction: column; }
+        .amenity-page .am-search, .amenity-page .am-filter { width: 100%; }
+        .amenity-page .am-panel-head { padding: 15px; }
+    }
+</style>
+
+<div class="amenity-page">
+    <div class="am-heading">
+        <div>
+            <h1 class="am-title">Olanak Yönetimi</h1>
+            <p class="am-subtitle">Konaklamalarda sunulan olanakları tek bir yerden yönetin.</p>
+        </div>
+        <a asp-controller="Amenity" asp-action="CreateAmenity" class="am-add-btn">
+            <i class="fas fa-plus"></i>
+            Yeni Olanak Ekle
+        </a>
+    </div>
+
+    <div class="am-stats">
+        <div class="am-stat">
+            <div class="am-stat-icon gold"><i class="fas fa-list-ul"></i></div>
+            <div>
+                <span class="am-stat-label">Toplam Olanak</span>
+                <strong class="am-stat-value">@amenities.Count</strong>
+            </div>
+        </div>
+        <div class="am-stat">
+            <div class="am-stat-icon green"><i class="fas fa-check-circle"></i></div>
+            <div>
+                <span class="am-stat-label">Aktif Olanak</span>
+                <strong class="am-stat-value">@activeCount</strong>
+            </div>
+        </div>
+        <div class="am-stat">
+            <div class="am-stat-icon gray"><i class="fas fa-eye-slash"></i></div>
+            <div>
+                <span class="am-stat-label">Pasif Olanak</span>
+                <strong class="am-stat-value">@passiveCount</strong>
+            </div>
+        </div>
+    </div>
+
+    <section class="am-panel">
+        <div class="am-panel-head">
+            <div>
+                <h2 class="am-panel-title">Olanak Listesi</h2>
+                <p class="am-panel-caption">Kayıtlı olanakları görüntüleyin ve durumlarını yönetin.</p>
+            </div>
+            <div class="am-tools">
+                <input type="search" id="amenitySearch" class="am-search" placeholder="Olanak veya açıklama ara..." />
+                <select id="amenityStatus" class="am-filter" aria-label="Duruma göre filtrele">
+                    <option value="">Tüm Durumlar</option>
+                    <option value="active">Aktif</option>
+                    <option value="passive">Pasif</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="am-table-wrap">
+            <table class="am-table">
+                <thead>
+                    <tr>
+                        <th style="width:22%">Olanak</th>
+                        <th style="width:34%">Açıklama</th>
+                        <th style="width:20%">İkon Sınıfı</th>
+                        <th style="width:10%">Durum</th>
+                        <th style="width:14%; text-align:right">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody id="amenityTableBody">
+                @if (amenities.Any())
+                {
+                    foreach (var item in amenities)
+                    {
+                        <tr data-status="@(item.IsActive ? "active" : "passive")">
+                            <td>
+                                <div class="am-name">
+                                    <span class="am-item-icon">
+                                        @if (!string.IsNullOrWhiteSpace(item.Icon))
+                                        {
+                                            <i class="@item.Icon"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-star"></i>
+                                        }
+                                    </span>
+                                    <span>@item.AmenityName</span>
+                                </div>
+                            </td>
+                            <td><div class="am-description">@(string.IsNullOrWhiteSpace(item.Description) ? "Açıklama eklenmemiş." : item.Description)</div></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.Icon))
+                                {
+                                    <span class="am-icon-code">@item.Icon</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="am-status active"><i class="fas fa-circle"></i> Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="am-status passive"><i class="fas fa-circle"></i> Pasif</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="am-actions">
+                                    <a asp-action="UpdateAmenity" asp-route-id="@item.AmenityId" class="am-action edit">
+                                        <i class="fas fa-pen"></i> Düzenle
+                                    </a>
+                                    <form asp-action="DeleteAmenity" method="post"
+                                          onsubmit="return confirm('@(item.IsActive ? "Bu olanağı pasife almak" : "Bu olanağı yeniden aktifleştirmek") istediğinize emin misiniz?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.AmenityId" />
+                                        @if (item.IsActive)
+                                        {
+                                            <button type="submit" class="am-action disable">
+                                                <i class="fas fa-eye-slash"></i> Pasife Al
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="am-action enable">
+                                                <i class="fas fa-eye"></i> Aktif Et
+                                            </button>
+                                        }
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    <tr id="amenityNoResults" style="display:none">
+                        <td colspan="5" class="am-empty">
+                            <i class="fas fa-search"></i>
+                            <strong>Sonuç bulunamadı</strong>
+                            Arama veya filtre kriterlerinizi değiştirebilirsiniz.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="am-empty">
+                            <i class="fas fa-concierge-bell"></i>
+                            <strong>Henüz olanak kaydı yok</strong>
+                            İlk olanağı ekleyerek başlayabilirsiniz.
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById("amenitySearch");
+        const statusSelect = document.getElementById("amenityStatus");
+        const rows = Array.from(document.querySelectorAll("#amenityTableBody tr[data-status]"));
+        const noResults = document.getElementById("amenityNoResults");
+
+        function filterAmenities() {
+            const query = (searchInput.value || "").toLocaleLowerCase("tr-TR").trim();
+            const status = statusSelect.value;
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const matchesText = row.textContent.toLocaleLowerCase("tr-TR").includes(query);
+                const matchesStatus = !status || row.dataset.status === status;
+                const visible = matchesText && matchesStatus;
+
+                row.style.display = visible ? "" : "none";
+                if (visible) visibleCount++;
+            });
+
+            if (noResults) {
+                noResults.style.display = visibleCount === 0 ? "" : "none";
+            }
+        }
+
+        searchInput?.addEventListener("input", filterAmenities);
+        statusSelect?.addEventListener("change", filterAmenities);
+    });
+</script>
