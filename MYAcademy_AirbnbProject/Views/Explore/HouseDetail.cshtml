@@ -1,0 +1,987 @@
+﻿@model MYAcademy_AirbnbProject.Dtos.ExploreDtos.HouseDetailViewModel
+
+@{
+    ViewData["Title"] = Model.House.Title;
+
+    var house = Model.House;
+    var galleryImages = new List<string>();
+
+    if (!string.IsNullOrWhiteSpace(house.ImageUrl))
+        galleryImages.Add(house.ImageUrl);
+
+    if (house.Images != null)
+    {
+        galleryImages.AddRange(
+            house.Images.Where(x =>
+                !string.IsNullOrWhiteSpace(x) &&
+                !galleryImages.Contains(x)));
+    }
+
+    var rating = Model.AverageRating;
+    var fullStars = (int)Math.Floor(rating);
+    var hasHalfStar = rating - fullStars >= 0.5;
+}
+
+<style>
+    .house-page {
+        background: #F8F8F5;
+        color: #202A27;
+        padding: 32px 0 85px;
+        min-height: 100vh;
+    }
+
+    .house-container {
+        max-width: 1160px;
+        margin: auto;
+    }
+
+    /* Breadcrumb */
+
+    .house-breadcrumb {
+        font-size: .86rem;
+        color: #87928A;
+        margin-bottom: 22px;
+    }
+
+        .house-breadcrumb a {
+            color: #276B5B;
+            text-decoration: none;
+        }
+
+            .house-breadcrumb a:hover {
+                color: #1D5549;
+                text-decoration: underline;
+            }
+
+    /* Header */
+
+    .house-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .house-title {
+        color: #1D5549;
+        font-size: 2rem;
+        font-weight: 750;
+        letter-spacing: -.7px;
+        margin-bottom: 10px;
+    }
+
+    .house-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: center;
+        color: #738078;
+        font-size: .9rem;
+    }
+
+        .house-meta i {
+            color: #276B5B;
+            margin-right: 5px;
+        }
+
+    .rating-link {
+        color: #202A27;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+        transition: color .2s;
+    }
+
+        .rating-link i {
+            color: #D6A84F;
+        }
+
+        .rating-link:hover {
+            color: #276B5B;
+        }
+
+            .rating-link:hover span {
+                text-decoration: underline;
+            }
+
+    .house-category {
+        background: #E8F0EA;
+        color: #276B5B;
+        border-radius: 30px;
+        padding: 9px 16px;
+        font-size: .83rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* Gallery */
+
+    .house-gallery {
+        display: grid;
+        grid-template-columns: 1.8fr 1fr 1fr;
+        grid-template-rows: 205px 205px;
+        gap: 9px;
+        border-radius: 19px;
+        overflow: hidden;
+        margin-bottom: 38px;
+    }
+
+    .gallery-item {
+        position: relative;
+        overflow: hidden;
+        background: #E8EBE6;
+    }
+
+        .gallery-item:first-child {
+            grid-row: span 2;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .45s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.04);
+        }
+
+    .gallery-count {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        background: rgba(255,255,255,.95);
+        color: #202A27;
+        border-radius: 9px;
+        padding: 9px 13px;
+        font-size: .82rem;
+        font-weight: 700;
+    }
+
+    /* Main layout */
+
+    .house-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 350px;
+        gap: 28px;
+        align-items: start;
+    }
+
+    .house-main {
+        min-width: 0;
+    }
+
+    .detail-card {
+        background: #fff;
+        border: 1px solid #E8EBE6;
+        border-radius: 17px;
+        padding: 27px;
+        margin-bottom: 20px;
+        transition: border-color .25s, box-shadow .25s;
+    }
+
+    .detail-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        color: #1D5549;
+        font-size: 1.2rem;
+        font-weight: 750;
+        margin-bottom: 19px;
+    }
+
+        .detail-heading i {
+            color: #276B5B;
+            font-size: 1.05rem;
+        }
+
+    .detail-description {
+        color: #68756D;
+        font-size: .96rem;
+        line-height: 1.9;
+        margin: 0;
+    }
+
+    /* Features */
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .feature-box {
+        background: #F2F4EF;
+        border-radius: 13px;
+        text-align: center;
+        padding: 19px 8px;
+    }
+
+        .feature-box i {
+            color: #276B5B;
+            font-size: 1.3rem;
+            margin-bottom: 11px;
+        }
+
+        .feature-box strong {
+            display: block;
+            font-size: 1.1rem;
+            color: #202A27;
+        }
+
+        .feature-box span {
+            display: block;
+            color: #849087;
+            font-size: .78rem;
+            margin-top: 4px;
+        }
+
+    /* Amenities */
+
+    .amenity-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px 25px;
+    }
+
+    .amenity-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #536158;
+        font-size: .92rem;
+    }
+
+    .amenity-icon {
+        width: 39px;
+        height: 39px;
+        flex-shrink: 0;
+        border-radius: 11px;
+        background: #EAF2EC;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #276B5B;
+        font-size: 1rem;
+    }
+
+    /* Location */
+
+    .location-box {
+        background: #F2F4EF;
+        padding: 18px;
+        border-radius: 13px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+    }
+
+    .location-icon {
+        width: 44px;
+        height: 44px;
+        background: #E1ECE4;
+        color: #276B5B;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        flex-shrink: 0;
+        font-size: 1.1rem;
+    }
+
+    .location-box strong {
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .location-box span {
+        color: #7A857D;
+        font-size: .87rem;
+    }
+
+    /* Reviews */
+
+    .review-summary {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: #F3F5F0;
+        padding: 17px;
+        border-radius: 13px;
+        margin-bottom: 12px;
+    }
+
+    .review-summary-score {
+        color: #1D5549;
+        font-size: 2rem;
+        font-weight: 800;
+    }
+
+    .review-stars {
+        color: #D6A84F;
+        font-size: .9rem;
+        margin-bottom: 5px;
+    }
+
+    .review-summary small {
+        color: #849087;
+    }
+
+    .review-item {
+        padding: 20px 0;
+        border-bottom: 1px solid #EDF0EB;
+    }
+
+        .review-item:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+    .review-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #E8F0EA;
+        color: #276B5B;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 750;
+        flex-shrink: 0;
+    }
+
+    .review-name {
+        font-weight: 700;
+        color: #26352E;
+    }
+
+    .review-date {
+        color: #98A098;
+        font-size: .8rem;
+    }
+
+    .review-comment {
+        color: #69766E;
+        line-height: 1.7;
+        margin: 12px 0 0;
+    }
+
+    /* Review anchor */
+
+    #reviews {
+        scroll-margin-top: 105px;
+    }
+
+        #reviews:target {
+            border-color: #9DBEAA;
+            box-shadow: 0 0 0 4px rgba(39,107,91,.09);
+            animation: reviewHighlight 1.4s ease;
+        }
+
+    @@keyframes reviewHighlight {
+        0% {
+            background: #EAF2EC;
+        }
+
+        100% {
+            background: #fff;
+        }
+    }
+
+    /* Booking */
+
+    .booking-card {
+        background: #fff;
+        border: 1px solid #E5E9E3;
+        border-radius: 18px;
+        padding: 25px;
+        position: sticky;
+        top: 105px;
+        box-shadow: 0 12px 35px rgba(32,42,39,.07);
+    }
+
+    .booking-price {
+        font-size: 1.8rem;
+        color: #1D5549;
+        font-weight: 800;
+        letter-spacing: -.5px;
+    }
+
+        .booking-price small {
+            color: #89938B;
+            font-size: .85rem;
+            font-weight: 400;
+        }
+
+    .booking-rating {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #657269;
+        font-size: .85rem;
+        margin-top: 13px;
+    }
+
+        .booking-rating i {
+            color: #D6A84F;
+        }
+
+        .booking-rating a {
+            color: #657269;
+            text-decoration: none;
+        }
+
+            .booking-rating a:hover {
+                color: #276B5B;
+                text-decoration: underline;
+            }
+
+    .booking-divider {
+        border-color: #E8EBE6;
+        margin: 20px 0;
+    }
+
+    .booking-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 17px;
+        font-size: .9rem;
+    }
+
+        .booking-info span {
+            color: #849087;
+        }
+
+        .booking-info strong {
+            color: #26352E;
+            text-align: right;
+        }
+
+    .booking-button {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        border-radius: 11px;
+        background: #276B5B;
+        color: #fff;
+        text-align: center;
+        text-decoration: none;
+        font-weight: 700;
+        transition: background .2s, transform .2s;
+    }
+
+        .booking-button:hover {
+            color: #fff;
+            background: #1D5549;
+            transform: translateY(-2px);
+        }
+
+    .booking-note {
+        color: #929B94;
+        font-size: .78rem;
+        text-align: center;
+        margin: 13px 0 0;
+        line-height: 1.6;
+    }
+
+    /* Similar houses */
+
+    .similar-section {
+        margin-top: 55px;
+    }
+
+    .similar-heading {
+        color: #1D5549;
+        font-size: 1.55rem;
+        font-weight: 750;
+        margin-bottom: 23px;
+    }
+
+    .similar-card {
+        height: 100%;
+        background: white;
+        border: 1px solid #E6EAE4;
+        border-radius: 15px;
+        overflow: hidden;
+        transition: transform .25s, box-shadow .25s;
+    }
+
+        .similar-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(32,42,39,.09);
+        }
+
+    .similar-image {
+        width: 100%;
+        height: 185px;
+        object-fit: cover;
+        background: #E8EBE6;
+    }
+
+    .similar-body {
+        padding: 17px;
+    }
+
+    .similar-title {
+        color: #1D5549;
+        font-size: .98rem;
+        font-weight: 750;
+        margin-bottom: 10px;
+    }
+
+    .similar-price {
+        color: #276B5B;
+        font-weight: 750;
+        margin-bottom: 15px;
+    }
+
+    .similar-link {
+        display: block;
+        border: 1px solid #DCE7DF;
+        color: #276B5B;
+        text-decoration: none;
+        text-align: center;
+        padding: 10px;
+        border-radius: 9px;
+        font-size: .87rem;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+        .similar-link:hover {
+            background: #276B5B;
+            color: white;
+        }
+
+    @@media(max-width: 991px) {
+        .house-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-card {
+            position: static;
+        }
+
+        .house-gallery {
+            grid-template-rows: 180px 180px;
+        }
+    }
+
+    @@media(max-width: 600px) {
+        .house-page {
+            padding-top: 25px;
+        }
+
+        .house-title {
+            font-size: 1.55rem;
+        }
+
+        .house-header {
+            display: block;
+        }
+
+        .house-category {
+            display: inline-block;
+            margin-top: 15px;
+        }
+
+        .house-gallery {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 220px 130px;
+            gap: 6px;
+            border-radius: 13px;
+        }
+
+        .gallery-item:first-child {
+            grid-column: span 2;
+            grid-row: auto;
+        }
+
+        .feature-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .amenity-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-card {
+            padding: 20px;
+        }
+
+        .house-meta {
+            gap: 10px;
+        }
+    }
+</style>
+
+<section class="house-page">
+    <div class="container house-container">
+
+        <!-- Breadcrumb -->
+        <div class="house-breadcrumb">
+            <a href="/">Ana Sayfa</a>
+            <span class="mx-2">/</span>
+            <a asp-controller="Explore" asp-action="Stays">Konaklamalar</a>
+            <span class="mx-2">/</span>
+            <span>@house.Title</span>
+        </div>
+
+        <!-- Header -->
+        <div class="house-header">
+            <div>
+                <h1 class="house-title">@house.Title</h1>
+
+                <div class="house-meta">
+                    <span>
+                        <i class="fa-solid fa-location-dot"></i>
+                        @Model.District?.DistrictName, @Model.District?.CityName
+                    </span>
+
+                    @if (Model.ReviewCount > 0)
+                    {
+                        <a href="#reviews" class="rating-link">
+                            <i class="fa-solid fa-star"></i>
+                            @rating.ToString("0.0")
+                            <span class="text-secondary fw-normal">
+                                (@Model.ReviewCount değerlendirme)
+                            </span>
+                        </a>
+                    }
+                    else
+                    {
+                        <span>
+                            <i class="fa-regular fa-star"></i>
+                            Henüz değerlendirme yok
+                        </span>
+                    }
+                </div>
+            </div>
+
+            @if (Model.Category != null)
+            {
+                <span class="house-category">
+                    <i class="fa-solid fa-house me-1"></i>
+                    @Model.Category.CategoryName
+                </span>
+            }
+        </div>
+
+        <!-- Gallery -->
+        @if (galleryImages.Any())
+        {
+            <div class="house-gallery">
+                @foreach (var image in galleryImages.Take(5))
+                {
+                    <div class="gallery-item">
+                        <img src="@image"
+                             alt="@house.Title"
+                             loading="lazy"
+                             onerror="this.style.display='none'" />
+
+                        @if (image == galleryImages.Take(5).Last())
+                        {
+                            <span class="gallery-count">
+                                <i class="fa-regular fa-images me-1"></i>
+                                @galleryImages.Count fotoğraf
+                            </span>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="house-layout">
+
+            <!-- Main content -->
+            <div class="house-main">
+
+                <!-- Description -->
+                <div class="detail-card">
+                    <h2 class="detail-heading">
+                        <i class="fa-solid fa-house-chimney"></i>
+                        Konaklama hakkında
+                    </h2>
+
+                    <p class="detail-description">
+                        @house.Description
+                    </p>
+
+                    <div class="feature-grid">
+                        <div class="feature-box">
+                            <i class="fa-solid fa-user-group"></i>
+                            <strong>@house.GuestCapacity</strong>
+                            <span>Misafir</span>
+                        </div>
+
+                        <div class="feature-box">
+                            <i class="fa-solid fa-door-open"></i>
+                            <strong>@house.BedroomCount</strong>
+                            <span>Yatak odası</span>
+                        </div>
+
+                        <div class="feature-box">
+                            <i class="fa-solid fa-bed"></i>
+                            <strong>@house.BedCount</strong>
+                            <span>Yatak</span>
+                        </div>
+
+                        <div class="feature-box">
+                            <i class="fa-solid fa-bath"></i>
+                            <strong>@house.BathroomCount</strong>
+                            <span>Banyo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amenities -->
+                <div class="detail-card">
+                    <h2 class="detail-heading">
+                        <i class="fa-solid fa-list-check"></i>
+                        Bu konaklamanın sundukları
+                    </h2>
+
+                    @if (Model.Amenities.Any())
+                    {
+                        <div class="amenity-grid">
+                            @foreach (var amenity in Model.Amenities)
+                            {
+                                var iconClass = string.IsNullOrWhiteSpace(amenity.Icon)
+                                    ? "fa-solid fa-check"
+                                    : amenity.Icon.Contains("fa-")
+                                        ? (amenity.Icon.Contains("fa-solid") ||
+                                           amenity.Icon.Contains("fa-regular") ||
+                                           amenity.Icon.Contains("fa-brands")
+                                            ? amenity.Icon
+                                            : "fa-solid " + amenity.Icon)
+                                        : "fa-solid fa-check";
+
+                                <div class="amenity-item">
+                                    <div class="amenity-icon">
+                                        <i class="@iconClass"></i>
+                                    </div>
+                                    <span>@amenity.AmenityName</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-secondary mb-0">
+                            Bu konaklama için henüz olanak bilgisi bulunmuyor.
+                        </p>
+                    }
+                </div>
+
+                <!-- Location -->
+                <div class="detail-card">
+                    <h2 class="detail-heading">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                        Konum ve adres
+                    </h2>
+
+                    <div class="location-box">
+                        <div class="location-icon">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+
+                        <div>
+                            <strong>
+                                @Model.District?.DistrictName, @Model.District?.CityName
+                            </strong>
+                            <span>@house.Address</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews -->
+                <div class="detail-card" id="reviews">
+                    <h2 class="detail-heading">
+                        <i class="fa-solid fa-comments"></i>
+                        Misafir değerlendirmeleri
+                        <span class="text-secondary fs-6 fw-normal">
+                            (@Model.ReviewCount)
+                        </span>
+                    </h2>
+
+                    @if (Model.ReviewCount > 0)
+                    {
+                        <div class="review-summary">
+                            <div class="review-summary-score">
+                                @rating.ToString("0.0")
+                            </div>
+
+                            <div>
+                                <div class="review-stars">
+                                    @for (int i = 0; i < fullStars; i++)
+                                    {
+                                        <i class="fa-solid fa-star"></i>
+                                    }
+
+                                    @if (hasHalfStar)
+                                    {
+                                        <i class="fa-solid fa-star-half-stroke"></i>
+                                    }
+                                </div>
+
+                                <small>
+                                    @Model.ReviewCount onaylanmış değerlendirme
+                                </small>
+                            </div>
+                        </div>
+
+                        @foreach (var review in Model.Reviews)
+                        {
+                            var firstName = review.FirstName ?? "";
+                            var initial = firstName.Length > 0
+                                ? firstName.Substring(0, 1).ToUpper()
+                                : "?";
+
+                            <div class="review-item">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="review-avatar">
+                                        @initial
+                                    </div>
+
+                                    <div class="flex-grow-1">
+                                        <div class="review-name">
+                                            @review.FirstName @review.LastName
+                                        </div>
+
+                                        <div class="review-date">
+                                            <i class="fa-regular fa-calendar me-1"></i>
+                                            @review.CreatedDate.ToString("dd.MM.yyyy")
+                                        </div>
+                                    </div>
+
+                                    <div class="review-stars">
+                                        @for (int i = 0; i < review.Rating; i++)
+                                        {
+                                            <i class="fa-solid fa-star"></i>
+                                        }
+                                    </div>
+                                </div>
+
+                                <p class="review-comment">
+                                    @review.Comment
+                                </p>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fa-regular fa-comment-dots fa-2x mb-3"
+                               style="color:#A4B9AA"></i>
+
+                            <p class="text-secondary mb-0">
+                                Bu konaklama için henüz değerlendirme yapılmamış.
+                            </p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Booking sidebar -->
+            <aside>
+                <div class="booking-card">
+                    <div class="booking-price">
+                        @house.PricePerNight.ToString("N0") ₺
+                        <small>/ gece</small>
+                    </div>
+
+                    @if (Model.ReviewCount > 0)
+                    {
+                        <div class="booking-rating">
+                            <i class="fa-solid fa-star"></i>
+                            <strong>@rating.ToString("0.0")</strong>
+                            <span>·</span>
+                            <a href="#reviews">
+                                @Model.ReviewCount değerlendirme
+                            </a>
+                        </div>
+                    }
+
+                    <hr class="booking-divider" />
+
+                    <div class="booking-info">
+                        <span>Kategori</span>
+                        <strong>@Model.Category?.CategoryName</strong>
+                    </div>
+
+                    <div class="booking-info">
+                        <span>Konaklama alanı</span>
+                        <strong>@house.SquareMeters m²</strong>
+                    </div>
+
+                    <div class="booking-info">
+                        <span>Misafir kapasitesi</span>
+                        <strong>@house.GuestCapacity kişi</strong>
+                    </div>
+
+                    <a asp-controller="Booking"
+                       asp-action="Create"
+                       asp-route-houseId="@Model.House.HouseId"
+                       class="btn btn-success w-100">
+                        Rezervasyon Yap
+                    </a>
+
+                    <p class="booking-note">
+                        Rezervasyon işlemi sonraki aşamada aktif edilecek.
+                    </p>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Similar houses -->
+        @if (Model.SimilarHouses.Any())
+        {
+            <div class="similar-section">
+                <h2 class="similar-heading">
+                    <i class="fa-solid fa-house-circle-check me-2"></i>
+                    Benzer konaklamalar
+                </h2>
+
+                <div class="row g-4">
+                    @foreach (var similar in Model.SimilarHouses)
+                    {
+                        <div class="col-md-6 col-lg-3">
+                            <div class="similar-card">
+                                <img src="@similar.ImageUrl"
+                                     alt="@similar.Title"
+                                     class="similar-image"
+                                     loading="lazy" />
+
+                                <div class="similar-body">
+                                    <h3 class="similar-title">
+                                        @similar.Title
+                                    </h3>
+
+                                    <div class="similar-price">
+                                        @similar.PricePerNight.ToString("N0") ₺
+                                        <span class="text-secondary fw-normal small">
+                                            / gece
+                                        </span>
+                                    </div>
+
+                                    <a asp-controller="Explore"
+                                       asp-action="HouseDetail"
+                                       asp-route-id="@similar.HouseId"
+                                       class="similar-link">
+                                        Konaklamayı incele
+                                        <i class="fa-solid fa-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

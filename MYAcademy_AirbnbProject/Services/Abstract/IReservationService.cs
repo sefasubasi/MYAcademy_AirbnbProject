@@ -20,5 +20,7 @@ namespace MYAcademy_AirbnbProject.Services.Abstract
         Task RejectCancellationRequestAsync(string id);
         Task RestoreCancelledReservationAsync(string id);
         Task PermanentlyDeleteCancelledReservationAsync(string id);
+
+        Task CreateGuestReservationAsync(CreateGuestReservationDto dto);
     }
 }

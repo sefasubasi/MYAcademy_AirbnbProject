@@ -1,0 +1,27 @@
+﻿@{
+    ViewData["Title"] = "Rezervasyon Talebi";
+}
+
+<div class="container py-5">
+    <div class="text-center py-5">
+
+        <div class="mb-4">
+            <i class="fa-solid fa-circle-check"
+               style="font-size:65px; color:#276B5B;"></i>
+        </div>
+
+        <h2>Rezervasyon Talebiniz Alındı!</h2>
+
+        <p class="text-muted mt-3">
+            Rezervasyon talebiniz başarıyla oluşturuldu.
+            Talebiniz onay bekliyor.
+        </p>
+
+        <a asp-controller="Explore"
+           asp-action="Stays"
+           class="btn btn-success mt-3 px-4 py-2">
+            Konaklamaları Keşfet
+        </a>
+
+    </div>
+</div>

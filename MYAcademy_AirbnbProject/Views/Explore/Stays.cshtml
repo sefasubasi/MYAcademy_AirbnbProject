@@ -1,0 +1,1081 @@
+﻿@model MYAcademy_AirbnbProject.Dtos.ExploreDtos.ExploreViewModel
+
+@{
+    ViewData["Title"] = "Konaklamaları Keşfet";
+}
+
+<style>
+    :root {
+        --stay-green: #276B5B;
+        --stay-dark: #1D5549;
+        --stay-bg: #F8F8F5;
+        --stay-text: #202A27;
+        --stay-muted: #829087;
+        --stay-border: #E8EDE7;
+    }
+
+    .stays-page {
+        background: var(--stay-bg);
+        min-height: 100vh;
+        padding: 48px 0 80px;
+        color: var(--stay-text);
+    }
+
+    .stays-container {
+        max-width: 1320px;
+    }
+
+    /* PAGE HEADER */
+
+    .stays-heading {
+        text-align: center;
+        margin-bottom: 42px;
+    }
+
+    .stays-eyebrow {
+        color: var(--stay-green);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 2.5px;
+    }
+
+    .stays-heading h1 {
+        color: var(--stay-dark);
+        font-size: clamp(28px, 4vw, 39px);
+        font-weight: 800;
+        letter-spacing: -1.2px;
+        margin: 12px 0;
+    }
+
+    .stays-heading p {
+        color: #78837C;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* FILTER PANEL */
+
+    .modern-filter {
+        background: white;
+        border: 1px solid var(--stay-border);
+        border-radius: 20px;
+        box-shadow: 0 12px 35px rgba(32,42,39,.055);
+        position: sticky;
+        top: 95px;
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 120px);
+        max-height: 780px;
+        min-height: 400px;
+        overflow: hidden;
+    }
+
+    /* FILTER HEADER */
+
+    .filter-top {
+        flex-shrink: 0;
+        padding: 20px;
+        border-bottom: 1px solid #EDF0EB;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .filter-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .filter-heading-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        background: #EDF5EF;
+        color: var(--stay-green);
+        font-size: 17px;
+    }
+
+    .filter-heading h3 {
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0 0 4px;
+        color: var(--stay-text);
+    }
+
+    .filter-heading span {
+        font-size: 11px;
+        color: #89948D;
+    }
+
+    .filter-reset {
+        width: 35px;
+        height: 35px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: #F5F7F3;
+        color: #77847B;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+        .filter-reset:hover {
+            background: #EDF5EF;
+            color: var(--stay-green);
+        }
+
+    /* SCROLL AREA */
+
+    .filter-scroll-area {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 5px 20px 20px;
+        scrollbar-width: thin;
+        scrollbar-color: #B5CDBF transparent;
+        overscroll-behavior: contain;
+    }
+
+        .filter-scroll-area::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .filter-scroll-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .filter-scroll-area::-webkit-scrollbar-thumb {
+            background: #B5CDBF;
+            border-radius: 10px;
+        }
+
+            .filter-scroll-area::-webkit-scrollbar-thumb:hover {
+                background: var(--stay-green);
+            }
+
+    /* FILTER SECTIONS */
+
+    .filter-section {
+        padding: 19px 0;
+        border-bottom: 1px solid #EDF0EB;
+    }
+
+        .filter-section:last-child {
+            border-bottom: none;
+        }
+
+    .filter-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 17px;
+        color: var(--stay-green);
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+        .filter-section-heading i {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: #F0F5F0;
+            display: grid;
+            place-items: center;
+        }
+
+    /* INPUTS */
+
+    .filter-field {
+        margin-bottom: 15px;
+    }
+
+        .filter-field:last-child {
+            margin-bottom: 0;
+        }
+
+        .filter-field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #56645B;
+            margin-bottom: 7px;
+        }
+
+    .modern-control {
+        width: 100%;
+        height: 43px;
+        border: 1px solid #E3E9E2;
+        border-radius: 10px;
+        background: #FBFCFA;
+        padding: 0 12px;
+        color: #26332D;
+        font-size: 12px;
+        outline: none;
+        transition: .2s;
+    }
+
+        .modern-control:focus {
+            background: white;
+            border-color: var(--stay-green);
+            box-shadow: 0 0 0 3px rgba(39,107,91,.09);
+        }
+
+        .modern-control::placeholder {
+            color: #A0AAA3;
+        }
+
+    /* PRICE */
+
+    .filter-price-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+        .filter-price-row > div {
+            position: relative;
+        }
+
+    .price-prefix {
+        position: absolute;
+        left: 11px;
+        top: 13px;
+        font-size: 12px;
+        color: #89948D;
+        font-weight: 700;
+    }
+
+    .price-control {
+        padding-left: 27px;
+    }
+
+    /* GUEST */
+
+    .control-with-icon {
+        position: relative;
+    }
+
+        .control-with-icon > i {
+            position: absolute;
+            left: 12px;
+            top: 15px;
+            color: #8B978F;
+            font-size: 12px;
+            z-index: 1;
+        }
+
+        .control-with-icon input {
+            padding-left: 35px;
+        }
+
+    /* AMENITIES */
+
+    .amenity-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .amenity-chip {
+        position: relative;
+        cursor: pointer;
+    }
+
+        .amenity-chip input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .amenity-chip span {
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+            padding: 8px 9px;
+            border: 1px solid #E7ECE6;
+            border-radius: 9px;
+            background: #FAFBF9;
+            color: #69766D;
+            font-size: 10px;
+            font-weight: 650;
+            line-height: 1.35;
+            transition: .2s;
+        }
+
+            .amenity-chip span::before {
+                content: "";
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #CBD5CC;
+                margin-right: 7px;
+                flex-shrink: 0;
+            }
+
+        .amenity-chip:hover span {
+            border-color: #A9C7B9;
+            background: #F3F8F3;
+        }
+
+        .amenity-chip input:checked + span {
+            background: #EDF5EF;
+            border-color: var(--stay-green);
+            color: var(--stay-dark);
+        }
+
+            .amenity-chip input:checked + span::before {
+                background: var(--stay-green);
+            }
+
+        .amenity-chip input:focus-visible + span {
+            outline: 2px solid var(--stay-green);
+            outline-offset: 2px;
+        }
+
+    /* FIXED FILTER FOOTER */
+
+    .filter-bottom {
+        flex-shrink: 0;
+        padding: 15px 20px 18px;
+        border-top: 1px solid #EDF0EB;
+        background: white;
+        box-shadow: 0 -5px 15px rgba(32,42,39,.025);
+    }
+
+    .apply-filter {
+        width: 100%;
+        height: 46px;
+        border: none;
+        border-radius: 10px;
+        background: var(--stay-green);
+        color: white;
+        font-size: 12px;
+        font-weight: 750;
+        transition: .2s;
+    }
+
+        .apply-filter:hover {
+            background: var(--stay-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(39,107,91,.17);
+        }
+
+        .apply-filter i {
+            margin-right: 7px;
+        }
+
+    .clear-filter {
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        color: #7C8980;
+        font-size: 11px;
+        font-weight: 650;
+        margin-top: 12px;
+    }
+
+        .clear-filter:hover {
+            color: var(--stay-green);
+        }
+
+    /* MOBILE FILTER */
+
+    .mobile-filter-toggle {
+        display: none;
+        width: 100%;
+        padding: 15px 18px;
+        border: 1px solid var(--stay-border);
+        border-radius: 13px;
+        background: white;
+        color: var(--stay-dark);
+        font-size: 13px;
+        font-weight: 750;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+        cursor: pointer;
+    }
+
+    /* RESULTS TOOLBAR */
+
+    .results-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+    }
+
+    .results-count {
+        color: #7B867F;
+        font-size: 13px;
+        margin: 0;
+    }
+
+        .results-count strong {
+            color: var(--stay-dark);
+            font-size: 19px;
+            font-weight: 800;
+            margin-right: 4px;
+        }
+
+    .sort-form {
+        min-width: 190px;
+    }
+
+    .sort-select {
+        background-color: white;
+    }
+
+    /* HOUSE CARDS */
+
+    .stay-card {
+        height: 100%;
+        background: white;
+        border: 1px solid #E9ECE7;
+        border-radius: 17px;
+        overflow: hidden;
+        transition: transform .25s, box-shadow .25s;
+    }
+
+        .stay-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(32,42,39,.10);
+        }
+
+    .stay-image-wrapper {
+        height: 225px;
+        position: relative;
+        overflow: hidden;
+        background: #EDF0EB;
+    }
+
+    .stay-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .5s;
+    }
+
+    .stay-card:hover .stay-image {
+        transform: scale(1.045);
+    }
+
+    .stay-image-placeholder {
+        height: 100%;
+        display: grid;
+        place-items: center;
+        color: var(--stay-green);
+        font-size: 35px;
+    }
+
+    .stay-content {
+        padding: 19px;
+    }
+
+    .stay-location {
+        color: #849087;
+        font-size: 11px;
+        margin-bottom: 9px;
+    }
+
+        .stay-location i {
+            color: var(--stay-green);
+            margin-right: 5px;
+        }
+
+    .stay-name {
+        color: var(--stay-text);
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1.45;
+        min-height: 43px;
+        margin-bottom: 13px;
+    }
+
+    .stay-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        color: #7D8981;
+        font-size: 11px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #EDF0EB;
+    }
+
+        .stay-info i {
+            margin-right: 4px;
+        }
+
+    .stay-rating {
+        color: #D4A344;
+        font-weight: 700;
+    }
+
+    .stay-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding-top: 15px;
+    }
+
+    .stay-price {
+        color: var(--stay-dark);
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+        .stay-price small {
+            display: block;
+            color: #929B94;
+            font-size: 10px;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+    .detail-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: var(--stay-green);
+        color: white;
+        text-decoration: none;
+        padding: 10px 15px;
+        border-radius: 9px;
+        font-size: 11px;
+        font-weight: 750;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+        .detail-button:hover {
+            color: white;
+            background: var(--stay-dark);
+        }
+
+    /* EMPTY STATE */
+
+    .empty-state {
+        background: white;
+        border: 1px solid var(--stay-border);
+        border-radius: 18px;
+        padding: 65px 20px;
+        text-align: center;
+        color: #839087;
+    }
+
+    .empty-icon {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 20px;
+        display: grid;
+        place-items: center;
+        border-radius: 22px;
+        background: #EDF4EF;
+        color: var(--stay-green);
+        font-size: 27px;
+    }
+
+    .empty-state h4 {
+        color: var(--stay-text);
+        font-size: 19px;
+        font-weight: 800;
+    }
+
+    .empty-state p {
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    /* RESPONSIVE */
+
+    @@media (max-width: 991px) {
+        .mobile-filter-toggle {
+            display: flex;
+        }
+
+        .modern-filter {
+            display: none;
+            position: static;
+            height: auto;
+            max-height: none;
+            min-height: 0;
+            margin-bottom: 25px;
+        }
+
+            .modern-filter.mobile-open {
+                display: flex;
+            }
+
+        .filter-scroll-area {
+            max-height: 60vh;
+            min-height: 0;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .stays-page {
+            padding: 35px 0 60px;
+        }
+
+        .stays-heading {
+            margin-bottom: 27px;
+        }
+
+            .stays-heading h1 {
+                font-size: 27px;
+            }
+
+        .stay-image-wrapper {
+            height: 220px;
+        }
+
+        .results-toolbar {
+            align-items: stretch;
+        }
+
+        .sort-form {
+            width: 100%;
+        }
+
+        .sort-select {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 575px) {
+        .filter-top {
+            padding: 17px;
+        }
+
+        .filter-scroll-area {
+            padding: 5px 17px 15px;
+        }
+
+        .filter-bottom {
+            padding: 13px 17px 16px;
+        }
+
+        .amenity-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+</style>
+
+<section class="stays-page">
+    <div class="container stays-container">
+
+        <!-- PAGE HEADER -->
+        <div class="stays-heading">
+            <span class="stays-eyebrow">STAYORA COLLECTION</span>
+            <h1>Konaklama Yerlerini Keşfet</h1>
+            <p>Size uygun konaklamayı bulun ve yeni yerler keşfedin.</p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- FILTER COLUMN -->
+            <div class="col-lg-3">
+
+                <button type="button"
+                        class="mobile-filter-toggle"
+                        id="mobileFilterToggle">
+                    <span>
+                        <i class="fa-solid fa-sliders me-2"></i>
+                        Filtreler
+                    </span>
+                    <i class="fa-solid fa-chevron-down"
+                       id="filterToggleIcon"></i>
+                </button>
+
+                <form asp-controller="Explore"
+                      asp-action="Stays"
+                      method="get"
+                      class="modern-filter"
+                      id="filterCard">
+
+                    <!-- FIXED HEADER -->
+                    <div class="filter-top">
+                        <div class="filter-heading">
+                            <div class="filter-heading-icon">
+                                <i class="fa-solid fa-sliders"></i>
+                            </div>
+                            <div>
+                                <h3>Filtreler</h3>
+                                <span>Konaklamanı özelleştir</span>
+                            </div>
+                        </div>
+
+                        <a asp-controller="Explore"
+                           asp-action="Stays"
+                           class="filter-reset"
+                           title="Filtreleri temizle">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </a>
+                    </div>
+
+                    <!-- SCROLLABLE FILTERS -->
+                    <div class="filter-scroll-area">
+
+                        <!-- LOCATION AND CATEGORY -->
+                        <div class="filter-section">
+                            <div class="filter-section-heading">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <span>Konum ve kategori</span>
+                            </div>
+
+                            <div class="filter-field">
+                                <label>İlçe</label>
+                                <select name="districtId" class="modern-control">
+                                    <option value="">Tüm ilçeler</option>
+
+                                    @foreach (var district in Model.Districts)
+                                    {
+                                        <option value="@district.DistrictId"
+                                                selected="@(Model.DistrictId == district.DistrictId)">
+                                            @district.DistrictName - @district.CityName
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="filter-field">
+                                <label>Kategori</label>
+                                <select name="categoryId" class="modern-control">
+                                    <option value="">Tüm kategoriler</option>
+
+                                    @foreach (var category in Model.Categories)
+                                    {
+                                        <option value="@category.CategoryId"
+                                                selected="@(Model.CategoryId == category.CategoryId)">
+                                            @category.CategoryName
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- PRICE AND GUEST -->
+                        <div class="filter-section">
+                            <div class="filter-section-heading">
+                                <i class="fa-solid fa-wallet"></i>
+                                <span>Fiyat ve misafir</span>
+                            </div>
+
+                            <div class="filter-field">
+                                <label>Gecelik fiyat aralığı</label>
+
+                                <div class="filter-price-row">
+                                    <div>
+                                        <span class="price-prefix">₺</span>
+                                        <input type="number"
+                                               name="minPrice"
+                                               value="@Model.MinPrice"
+                                               min="0"
+                                               class="modern-control price-control"
+                                               placeholder="Minimum" />
+                                    </div>
+
+                                    <div>
+                                        <span class="price-prefix">₺</span>
+                                        <input type="number"
+                                               name="maxPrice"
+                                               value="@Model.MaxPrice"
+                                               min="0"
+                                               class="modern-control price-control"
+                                               placeholder="Maksimum" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="filter-field">
+                                <label>Misafir sayısı</label>
+
+                                <div class="control-with-icon">
+                                    <i class="fa-solid fa-users"></i>
+                                    <input type="number"
+                                           name="guestCount"
+                                           value="@Model.GuestCount"
+                                           min="1"
+                                           class="modern-control"
+                                           placeholder="Kaç kişi?" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DATES AND RATING -->
+                        <div class="filter-section">
+                            <div class="filter-section-heading">
+                                <i class="fa-regular fa-calendar"></i>
+                                <span>Tarih ve değerlendirme</span>
+                            </div>
+
+                            <div class="filter-field">
+                                <label>Giriş tarihi</label>
+                                <input type="date"
+                                       name="checkInDate"
+                                       value="@Model.CheckInDate?.ToString("yyyy-MM-dd")"
+                                       class="modern-control" />
+                            </div>
+
+                            <div class="filter-field">
+                                <label>Çıkış tarihi</label>
+                                <input type="date"
+                                       name="checkOutDate"
+                                       value="@Model.CheckOutDate?.ToString("yyyy-MM-dd")"
+                                       class="modern-control" />
+                            </div>
+
+                            <div class="filter-field">
+                                <label>Minimum misafir puanı</label>
+                                <select name="minRating" class="modern-control">
+                                    <option value="">Tüm puanlar</option>
+                                    <option value="3" selected="@(Model.MinRating == 3)">3+ puan</option>
+                                    <option value="4" selected="@(Model.MinRating == 4)">4+ puan</option>
+                                    <option value="4.5" selected="@(Model.MinRating == 4.5)">4.5+ puan</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- AMENITIES -->
+                        <div class="filter-section">
+                            <div class="filter-section-heading">
+                                <i class="fa-solid fa-star"></i>
+                                <span>Konaklama olanakları</span>
+                            </div>
+
+                            <div class="amenity-grid">
+                                @foreach (var amenity in Model.Amenities)
+                                {
+                                    <label class="amenity-chip">
+                                        <input type="checkbox"
+                                               name="amenityIds"
+                                               value="@amenity.AmenityId"
+                                               checked="@(Model.SelectedAmenityIds.Contains(amenity.AmenityId))" />
+
+                                        <span>@amenity.AmenityName</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- FIXED FOOTER -->
+                    <div class="filter-bottom">
+                        <input type="hidden"
+                               name="sortBy"
+                               value="@Model.SortBy" />
+
+                        <button type="submit" class="apply-filter">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            Sonuçları Göster
+                        </button>
+
+                        <a asp-controller="Explore"
+                           asp-action="Stays"
+                           class="clear-filter">
+                            Tüm filtreleri temizle
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- RESULTS COLUMN -->
+            <div class="col-lg-9">
+
+                <div class="results-toolbar">
+                    <p class="results-count">
+                        <strong>@Model.TotalHouseCount</strong>
+                        konaklama bulundu
+                    </p>
+
+                    <!-- SORTING -->
+                    <form asp-controller="Explore"
+                          asp-action="Stays"
+                          method="get"
+                          class="sort-form">
+
+                        <input type="hidden" name="districtId" value="@Model.DistrictId" />
+                        <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                        <input type="hidden" name="minPrice" value="@Model.MinPrice" />
+                        <input type="hidden" name="maxPrice" value="@Model.MaxPrice" />
+                        <input type="hidden" name="guestCount" value="@Model.GuestCount" />
+                        <input type="hidden" name="checkInDate" value="@Model.CheckInDate?.ToString("yyyy-MM-dd")" />
+                        <input type="hidden" name="checkOutDate" value="@Model.CheckOutDate?.ToString("yyyy-MM-dd")" />
+                        <input type="hidden" name="minRating" value="@Model.MinRating" />
+
+                        @foreach (var amenityId in Model.SelectedAmenityIds)
+                        {
+                            <input type="hidden"
+                                   name="amenityIds"
+                                   value="@amenityId" />
+                        }
+
+                        <select name="sortBy"
+                                class="modern-control sort-select"
+                                onchange="this.form.submit()">
+
+                            <option value="newest" selected="@(Model.SortBy == "newest")">
+                                En yeni
+                            </option>
+
+                            <option value="priceAsc" selected="@(Model.SortBy == "priceAsc")">
+                                Fiyat: Artan
+                            </option>
+
+                            <option value="priceDesc" selected="@(Model.SortBy == "priceDesc")">
+                                Fiyat: Azalan
+                            </option>
+
+                            <option value="rating" selected="@(Model.SortBy == "rating")">
+                                En yüksek puan
+                            </option>
+                        </select>
+                    </form>
+                </div>
+
+                <!-- HOUSE CARDS -->
+                @if (Model.Houses.Any())
+                {
+                    <div class="row g-4">
+
+                        @foreach (var house in Model.Houses)
+                        {
+                            var rating = Model.HouseRatings.ContainsKey(house.HouseId)
+                                ? Model.HouseRatings[house.HouseId]
+                                : 0;
+
+                            var district = Model.Districts
+                                .FirstOrDefault(x => x.DistrictId == house.DistrictId);
+
+                            <div class="col-md-6 col-xl-4">
+                                <article class="stay-card">
+
+                                    <div class="stay-image-wrapper">
+                                        @if (!string.IsNullOrWhiteSpace(house.ImageUrl))
+                                        {
+                                            <img src="@house.ImageUrl"
+                                                 alt="@house.Title"
+                                                 class="stay-image"
+                                                 loading="lazy" />
+                                        }
+                                        else
+                                        {
+                                            <div class="stay-image-placeholder">
+                                                <i class="fa-solid fa-house"></i>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="stay-content">
+
+                                        <div class="stay-location">
+                                            <i class="fa-solid fa-location-dot"></i>
+                                            @(district?.DistrictName ?? "Bölge belirtilmemiş"),
+                                            @(district?.CityName ?? "")
+                                        </div>
+
+                                        <h5 class="stay-name">
+                                            @house.Title
+                                        </h5>
+
+                                        <div class="stay-info">
+                                            <span>
+                                                <i class="fa-solid fa-user"></i>
+                                                @house.GuestCapacity misafir
+                                            </span>
+
+                                            <span class="stay-rating">
+                                                <i class="fa-solid fa-star"></i>
+                                                @(rating > 0 ? rating.ToString("0.0") : "Yeni")
+                                            </span>
+                                        </div>
+
+                                        <div class="stay-footer">
+                                            <div class="stay-price">
+                                                @house.PricePerNight.ToString("N0") ₺
+                                                <small>gecelik</small>
+                                            </div>
+
+                                            <a asp-controller="Explore"
+                                               asp-action="HouseDetail"
+                                               asp-route-id="@house.HouseId"
+                                               class="detail-button">
+                                                İncele
+                                                <i class="fa-solid fa-arrow-right"></i>
+                                            </a>
+                                        </div>
+
+                                    </div>
+                                </article>
+                            </div>
+                        }
+
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fa-solid fa-house-circle-xmark"></i>
+                        </div>
+
+                        <h4>Aradığınız konaklamayı bulamadık</h4>
+
+                        <p>
+                            Seçtiğiniz kriterlere uygun bir konaklama bulunamadı.
+                            Filtrelerinizi değiştirebilirsiniz.
+                        </p>
+
+                        <a asp-controller="Explore"
+                           asp-action="Stays"
+                           class="detail-button">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            Filtreleri temizle
+                        </a>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Mobile filter open / close
+    const mobileFilterToggle =
+        document.getElementById("mobileFilterToggle");
+
+    const filterCard =
+        document.getElementById("filterCard");
+
+    const filterToggleIcon =
+        document.getElementById("filterToggleIcon");
+
+    if (mobileFilterToggle && filterCard) {
+        mobileFilterToggle.addEventListener("click", function () {
+            filterCard.classList.toggle("mobile-open");
+
+            const isOpen =
+                filterCard.classList.contains("mobile-open");
+
+            filterToggleIcon.classList.toggle("fa-chevron-down", !isOpen);
+            filterToggleIcon.classList.toggle("fa-chevron-up", isOpen);
+
+            mobileFilterToggle.setAttribute(
+                "aria-expanded",
+                isOpen.toString()
+            );
+        });
+    }
+</script>

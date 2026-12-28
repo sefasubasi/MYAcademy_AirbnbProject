@@ -1,0 +1,1751 @@
+﻿@model MYAcademy_AirbnbProject.Models.HomePageViewModel
+@using MYAcademy_AirbnbProject.Dtos.CategoryDtos
+@using MYAcademy_AirbnbProject.Dtos.DistrictDtos
+
+@{
+    ViewData["Title"] = "Stayora | Size özel konaklama deneyimleri";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<main class="stayora-home">
+    <!-- HERO -->
+    <section class="st-hero" id="top">
+        <div class="st-hero-bg"></div>
+        <div class="st-container st-hero-inner">
+            <div class="st-hero-copy">
+                <span class="st-kicker"><i></i> TÜRKİYE'NİN DÖRT BİR YANINDA SEÇKİN KONAKLAMALAR</span>
+                <h1>Bir sonraki hikâyeniz<br /><em>burada başlıyor.</em></h1>
+                <p>Şehrin kalbinden doğanın sessizliğine, size iyi gelecek konaklamaları keşfedin.</p>
+            </div>
+
+            @{
+                var searchableDistricts = ViewBag.Districts as List<ResultDistrictDto> ?? new List<ResultDistrictDto>();
+            }
+            <form class="st-search" asp-controller="Explore" asp-action="Stays" method="get" id="homeSearchForm">
+                <div class="st-search-field st-search-destination">
+                    <span class="st-field-icon"><i class="fa-solid fa-location-dot"></i></span>
+                    <div class="st-field-content st-destination-content">
+                        <strong>Nereye?</strong>
+                        <input type="hidden" name="districtId" id="homeDistrictId" value="" />
+                        <button type="button"
+                                class="st-destination-trigger"
+                                id="destinationTrigger"
+                                aria-expanded="false"
+                                aria-controls="destinationMenu">
+                            <span id="destinationLabel">Tüm bölgeler</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+
+                        <div class="st-destination-menu" id="destinationMenu" aria-hidden="true">
+                            <div class="st-destination-search">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="search" id="destinationSearch"
+                                       placeholder="Şehir veya ilçe ara..." autocomplete="off" />
+                            </div>
+                            <div class="st-destination-options" id="destinationOptions">
+                                <button type="button" class="st-destination-option selected"
+                                        data-value="" data-label="Tüm bölgeler">
+                                    <span class="st-option-icon"><i class="fa-solid fa-earth-europe"></i></span>
+                                    <span class="st-option-copy"><strong>Tüm bölgeler</strong><small>Bütün konaklama yerlerini göster</small></span>
+                                    <i class="fa-solid fa-check st-option-check"></i>
+                                </button>
+
+                                @foreach (var cityGroup in searchableDistricts
+                                    .Where(x => x.IsActive)
+                                    .OrderBy(x => x.CityName)
+                                    .ThenBy(x => x.DistrictName)
+                                    .GroupBy(x => x.CityName))
+                                {
+                                    <div class="st-city-group">
+                                        <div class="st-city-heading">@cityGroup.Key</div>
+                                        @foreach (var district in cityGroup)
+                                        {
+                                            <button type="button" class="st-destination-option"
+                                                    data-value="@district.DistrictId"
+                                                    data-label="@district.DistrictName, @district.CityName"
+                                                    data-search="@district.DistrictName @district.CityName">
+                                                <span class="st-option-icon"><i class="fa-solid fa-location-dot"></i></span>
+                                                <span class="st-option-copy"><strong>@district.DistrictName</strong><small>@district.CityName</small></span>
+                                                <i class="fa-solid fa-check st-option-check"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                                <div class="st-no-destination" id="noDestination">Aradığınız şehir veya ilçe bulunamadı.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <label class="st-search-field">
+                    <span class="st-field-icon">↗</span>
+                    <span class="st-field-content">
+                        <strong>Giriş</strong>
+                        <input type="date" name="checkInDate" id="homeCheckIn" min="@DateTime.Today.ToString("yyyy-MM-dd")" aria-label="Giriş tarihi" />
+                    </span>
+                </label>
+                <label class="st-search-field">
+                    <span class="st-field-icon">↙</span>
+                    <span class="st-field-content">
+                        <strong>Çıkış</strong>
+                        <input type="date" name="checkOutDate" id="homeCheckOut" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" aria-label="Çıkış tarihi" />
+                    </span>
+                </label>
+                <label class="st-search-field">
+                    <span class="st-field-icon">♙</span>
+                    <span class="st-field-content">
+                        <strong>Misafir</strong>
+                        <select name="guestCount" aria-label="Misafir sayısı">
+                            <option value="">Misafir sayısı</option>
+                            @for (var i = 1; i <= 10; i++)
+                            {
+                                <option value="@i">@i kişi</option>
+                            }
+                        </select>
+                    </span>
+                </label>
+                <button type="submit" class="st-search-submit"><span>⌕</span> <b>Konaklama Ara</b></button>
+            </form>
+
+            <div class="st-hero-foot">
+                <span>ÖZENLE SEÇİLMİŞ YERLER</span>
+                <span class="st-hero-foot-line"></span>
+                <a href="#destinasyonlar">KEŞFETMEYE BAŞLA <span>↓</span></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED STAYS -->
+    <section class="st-section" id="konaklamalar">
+        <div class="st-container">
+            <div class="st-section-head">
+                <div>
+                    <span class="st-overline">STAYORA SEÇKİSİ</span>
+                    <h2>Size özel, <em>özenle seçilmiş</em><br class="st-desktop" /> konaklamalar.</h2>
+                </div>
+                <div class="st-section-aside">
+                    <p>Her biri kendine özgü bir atmosfere sahip, güzel anılar biriktirebileceğiniz yerleri keşfedin.</p>
+                    <a href="/Explore/Stays" class="st-inline-link">Tüm konaklamalar <span>↗</span></a>
+                </div>
+            </div>
+
+            @if (Model.FeaturedHouses != null && Model.FeaturedHouses.Any())
+            {
+                <div class="st-stay-grid">
+                    @foreach (var house in Model.FeaturedHouses)
+                    {
+                        <article class="st-stay-card">
+                            <a class="st-stay-photo" href="/Explore/HouseDetail/@house.HouseId">
+                                @if (!string.IsNullOrWhiteSpace(house.ImageUrl))
+                                {
+                                    <img src="@house.ImageUrl" alt="@house.Title" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="st-photo-fallback"><span>stayora</span></div>
+                                }
+                                <span class="st-photo-tag">Öne çıkan</span>
+                                <span class="st-photo-open">↗</span>
+                            </a>
+                            <div class="st-stay-body">
+                                <div class="st-stay-topline">
+                                    <span>@house.GuestCapacity misafir <i>·</i> @house.BedroomCount yatak odası</span>
+                                    <span class="st-stay-price">@house.PricePerNight.ToString("N0") ₺ <small>/ gece</small></span>
+                                </div>
+                                <h3><a href="/Explore/HouseDetail/@house.HouseId">@house.Title</a></h3>
+                                <p>@(string.IsNullOrWhiteSpace(house.Description) ? "Bu konaklamanın tüm detaylarını keşfedin." : (house.Description.Length > 112 ? house.Description.Substring(0, 112) + "…" : house.Description))</p>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="st-empty">
+                    <span>✧</span>
+                    <h3>Seçkimiz hazırlanıyor</h3>
+                    <p>Yayına alınmış ve öne çıkarılmış konaklamalar burada görünecek.</p>
+                </div>
+            }
+        </div>
+    </section>
+
+
+    <!-- CATEGORIES -->
+    @{
+        var homeCategories = ViewBag.Categories as List<ResultCategoryDto>;
+    }
+    <section class="st-category-section" id="kategoriler">
+        <div class="st-container st-section">
+            <div class="st-section-head">
+                <div>
+                    <span class="st-overline">TARZINIZA UYGUN KEŞİF</span>
+                    <h2>Nasıl bir kaçamak<br /><em>hayal ediyorsunuz?</em></h2>
+                </div>
+                <div class="st-section-aside">
+                    <p>Konaklamaları yalnızca konumlarına göre değil, size yaşatacakları deneyime göre keşfedin.</p>
+                    <a href="/Explore/Stays" class="st-inline-link">Tüm kategoriler <span>↗</span></a>
+                </div>
+            </div>
+
+            @if (homeCategories != null && homeCategories.Any())
+            {
+                <div class="st-category-grid">
+                    @foreach (var category in homeCategories)
+                    {
+                        var iconPath = category.Icon switch
+                        {
+                            "home" => "<path d='M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5h4v5'/>",
+                            "beach" => "<path d='M4 11a8 8 0 0116 0H4z'/><path d='M12 11v8.5M3 20.5c2-1.2 4-1.2 6 0s4 1.2 6 0 4-1.2 6 0'/>",
+                            "mountain" => "<path d='M2.5 19.5L9 8l4 7 2.5-4 6 8.5z'/><path d='M7.2 11.2L9 12.5l1.6-1.3'/>",
+                            "city" => "<path d='M4 20.5V8h6v12.5M10 20.5V4h7v16.5M17 20.5V11h3.5v9.5M2.5 20.5h19'/>",
+                            "pool" => "<path d='M8 15V5.5a2 2 0 014 0M16 15V5.5a2 2 0 00-4 0M8 9h8M8 12.5h8M3 18c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0'/>",
+                            "lake" => "<path d='M3 9c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0M3 13.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0M3 18c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0'/>",
+                            "forest" => "<path d='M12 3l5 7h-3l4 6H6l4-6H7l5-7zM12 16v5'/>",
+                            "historic" => "<path d='M3 9.5L12 4l9 5.5M4.5 9.5h15M6 9.5v8M10 9.5v8M14 9.5v8M18 9.5v8M4.5 17.5h15M3.5 20.5h17'/>",
+                            "luxury" => "<path d='M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z'/>",
+                            "family" => "<circle cx='9' cy='8' r='3.3'/><path d='M3 19.5c.9-3.1 3.2-4.8 6-4.8s5.1 1.7 6 4.8M16 4.9a3.2 3.2 0 010 6.2M18.3 14.8c1.5.7 2.4 2.2 2.8 4.7'/>",
+                            "ski" => "<path d='M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9'/>",
+                            "cabin" => "<path d='M3 20.5L12 4l9 16.5zM9 20.5l3-5.5 3 5.5'/>",
+                            _ => "<path d='M4 12h16M12 4v16'/>"
+                        };
+                        <a class="st-category-card" href="/Explore/Stays?categoryId=@category.CategoryId">
+                            <span class="st-category-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">@Html.Raw(iconPath)</svg>
+                            </span>
+                            <span class="st-category-copy">
+                                <strong>@category.CategoryName</strong>
+                                <small>@(string.IsNullOrWhiteSpace(category.Description) ? "Bu kategorideki konaklamaları keşfedin." : category.Description)</small>
+                            </span>
+                            <span class="st-category-arrow">↗</span>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="st-empty">
+                    <span>✧</span>
+                    <h3>Kategoriler hazırlanıyor</h3>
+                    <p>Aktif kategoriler burada görüntülenecek.</p>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- DESTINATIONS -->
+    <section class="st-destinations" id="destinasyonlar">
+        <div class="st-container st-section">
+            <div class="st-section-head">
+                <div>
+                    <span class="st-overline">YENİ YERLER KEŞFEDİN</span>
+                    <h2>Bir sonraki durağınız<br /><em>neresi olsun?</em></h2>
+                </div>
+                <div class="st-section-aside">
+                    <p>Her bölgenin kendine has bir hikâyesi var. Size en yakın hissettiren yeri seçin.</p>
+                </div>
+            </div>
+
+            @if (Model.FeaturedDistricts != null && Model.FeaturedDistricts.Any())
+            {
+                <div class="st-district-grid">
+                    @foreach (var district in Model.FeaturedDistricts)
+                    {
+                        <a class="st-district-card" href="/Explore/Stays?districtId=@district.DistrictId">
+                            @if (!string.IsNullOrWhiteSpace(district.ImageUrl))
+                            {
+                                <img src="@district.ImageUrl" alt="@district.DistrictName" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="st-district-fallback"></div>
+                            }
+                            <span class="st-district-overlay"></span>
+                            <span class="st-district-info">
+                                <small>@district.CityName</small>
+                                <strong>@district.DistrictName</strong>
+                                <span>@district.HouseCount konaklama <b>↗</b></span>
+                            </span>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="st-empty st-empty-light">
+                    <span>✧</span>
+                    <h3>Keşfedilecek bölgeler yakında</h3>
+                    <p>Aktif ve öne çıkarılmış bölgeler burada listelenecek.</p>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- EDITORIAL / ABOUT -->
+    <section class="st-container st-editorial" id="neden-stayora">
+        <div class="st-editorial-image">
+            <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=85" alt="Doğayla iç içe sakin bir konaklama manzarası" loading="lazy" />
+            <span class="st-image-caption">STAYORA'DAN BİR SEÇKİ</span>
+        </div>
+        <div class="st-editorial-copy">
+            <span class="st-overline">KONAKLAMADAN DAHA FAZLASI</span>
+            <h2>Sadece bir konaklama değil,<br /><em>yeni bir deneyim.</em></h2>
+            <p>Her yolculuk yeni bir hikâye. Size ilham veren yerleri keşfedin, kendinize zaman ayırın ve güzel anılar biriktirin.</p>
+            <ul>
+                <li><span>01</span> Sabah kahvesini göl kıyısında içebileceğiniz evler</li>
+                <li><span>02</span> Taş, ahşap ve doğal dokuyla yenilenmiş yapılar</li>
+                <li><span>03</span> Kalabalıktan uzak, kendi temposunda rotalar</li>
+            </ul>
+            <a href="#konaklamalar" class="st-editorial-link">Keşfetmeye başla <span>↗</span></a>
+        </div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section class="st-reviews" id="yorumlar">
+        <div class="st-container st-section">
+            <div class="st-review-head">
+                <div>
+                    <span class="st-overline">MİSAFİRLERİMİZİN DENEYİMLERİ</span>
+                    <h2>Güzel anılar<br /><em>paylaştıkça çoğalır.</em></h2>
+                </div>
+                <div class="st-rating">
+                    <strong>@Model.AverageRating.ToString("0.0") <span>★</span></strong>
+                    <small>@Model.PublishedReviewCount onaylı değerlendirme</small>
+                </div>
+            </div>
+
+            @if (Model.Reviews != null && Model.Reviews.Any())
+            {
+                <div class="st-review-grid">
+                    @foreach (var review in Model.Reviews)
+                    {
+                        var firstName = string.IsNullOrWhiteSpace(review.FirstName) ? "Misafir" : review.FirstName;
+                        var lastInitial = string.IsNullOrWhiteSpace(review.LastName) ? "" : review.LastName.Substring(0, 1) + ".";
+                        <article class="st-review-card">
+                            <div class="st-stars">
+                                @for (var star = 1; star <= 5; star++)
+                                {
+                                    <span class="@(star <= review.Rating ? "is-filled" : "")">★</span>
+                                }
+                            </div>
+                            <p>“@review.Comment”</p>
+                            <div class="st-review-author">
+                                <span class="st-avatar">@firstName.Substring(0, 1).ToUpperInvariant()</span>
+                                <span><strong>@firstName @lastInitial</strong><small>@review.HouseName</small></span>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="st-empty st-empty-light">
+                    <span>✧</span>
+                    <h3>İlk yorumlar burada yer alacak</h3>
+                    <p>Onaylanan misafir değerlendirmeleri bu alanda görüntülenecek.</p>
+                </div>
+            }
+        </div>
+    </section>
+</main>
+
+@section Styles {
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .stayora-home section[id] {
+            scroll-margin-top: 105px;
+        }
+
+        .stayora-home {
+            --st-green: #276B5B;
+            --st-green-dark: #1D5549;
+            --st-cream: #F8F8F5;
+            --st-stone: #F0F2ED;
+            --st-text: #202A27;
+            --st-muted: #77817B;
+            color: var(--st-text);
+            overflow: hidden;
+            background: var(--st-cream);
+        }
+
+            .stayora-home *, .stayora-home *::before, .stayora-home *::after {
+                box-sizing: border-box;
+            }
+
+        .st-container {
+            width: min(1200px, calc(100% - 64px));
+            margin-inline: auto;
+        }
+
+        .st-hero {
+            position: relative;
+            min-height: 690px;
+            display: flex;
+            align-items: center;
+            color: #fff;
+            isolation: isolate;
+            background: #294f43;
+        }
+
+        .st-hero-bg {
+            position: absolute;
+            z-index: -2;
+            inset: 0;
+            background: url("https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=2200&q=88") center 52% / cover no-repeat;
+        }
+
+        .st-hero::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: linear-gradient(90deg,rgba(15,39,32,.82) 0%,rgba(15,39,32,.52) 52%,rgba(15,39,32,.12) 100%),linear-gradient(0deg,rgba(15,39,32,.28),transparent 42%);
+        }
+
+        .st-hero-inner {
+            padding-top: 72px;
+            padding-bottom: 64px;
+        }
+
+        .st-hero-copy {
+            max-width: 860px;
+            margin-inline: auto;
+            text-align: center;
+        }
+
+        .st-kicker, .st-overline {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #D4E4D9;
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: .17em;
+        }
+
+            .st-kicker i {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #D9B978;
+                box-shadow: 0 0 0 5px rgba(217,185,120,.16);
+            }
+
+        .st-hero h1 {
+            margin: 24px 0 16px;
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: clamp(44px,6vw,76px);
+            line-height: 1.08;
+            letter-spacing: -.045em;
+            font-weight: 500;
+        }
+
+            .st-hero h1 em, .st-section h2 em, .st-editorial-copy h2 em, .st-review-head h2 em {
+                color: #C9DDCF;
+                font-weight: 500;
+            }
+
+        .st-hero-copy > p {
+            max-width: 600px;
+            margin: 0 auto;
+            color: rgba(255,255,255,.82);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .st-search {
+            width: 100%;
+            margin-inline: auto;
+            display: grid;
+            grid-template-columns: minmax(220px,1.55fr) repeat(3,minmax(125px,.85fr)) auto;
+            align-items: center;
+            gap: 0;
+            max-width: 1120px;
+            margin-top: 42px;
+            padding: 10px;
+            border: 1px solid rgba(255,255,255,.55);
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 20px 65px rgba(0,0,0,.2);
+            color: var(--st-text);
+        }
+
+        .st-search-field {
+            min-width: 0;
+            min-height: 58px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 8px 16px;
+            border-right: 1px solid #E8ECE7;
+        }
+
+        .st-field-icon {
+            flex: 0 0 28px;
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: #EFF4EF;
+            color: var(--st-green);
+            font-size: 17px;
+        }
+
+        .st-field-content {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+            .st-field-content strong {
+                color: #53615A;
+                font-size: 10px;
+                letter-spacing: .04em;
+            }
+
+            .st-field-content input, .st-field-content select {
+                width: 100%;
+                min-width: 0;
+                border: 0;
+                outline: 0;
+                padding: 0;
+                background: transparent;
+                color: var(--st-text);
+                font: inherit;
+                font-size: 11px;
+            }
+
+                .st-field-content input::placeholder {
+                    color: #9AA49D;
+                }
+
+            .st-field-content select {
+                cursor: pointer;
+            }
+
+        /* SEARCHABLE DESTINATION PICKER */
+        .st-search-destination {
+            position: relative;
+            z-index: 20;
+        }
+
+        .st-destination-content {
+            position: relative;
+        }
+
+        .st-destination-trigger {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--st-text);
+            font: inherit;
+            font-size: 11px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+            .st-destination-trigger span {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .st-destination-trigger > i {
+                color: #819087;
+                font-size: 10px;
+                transition: transform .2s;
+            }
+
+        .st-search-destination.is-open .st-destination-trigger > i {
+            transform: rotate(180deg);
+        }
+
+        .st-destination-menu {
+            position: absolute;
+            top: calc(100% + 17px);
+            left: -12px;
+            width: 320px;
+            padding: 12px;
+            border: 1px solid #E7ECE6;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 18px 48px rgba(24,48,38,.19);
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(7px);
+            transition: opacity .18s ease, transform .18s ease, visibility .18s;
+        }
+
+        .st-search-destination.is-open .st-destination-menu {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .st-destination-search {
+            height: 42px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 0 11px;
+            margin-bottom: 8px;
+            border: 1px solid #E8EEE7;
+            border-radius: 10px;
+            background: #F7F9F6;
+            color: #7C9184;
+        }
+
+            .st-destination-search > i {
+                font-size: 12px;
+            }
+
+            .st-destination-search input {
+                width: 100%;
+                min-width: 0;
+                border: 0;
+                outline: 0;
+                background: transparent;
+                color: #26332D;
+                font-size: 11px;
+            }
+
+                .st-destination-search input::placeholder {
+                    color: #9AA69E;
+                }
+
+        .st-destination-options {
+            max-height: 280px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: #B8CDBE transparent;
+        }
+
+            .st-destination-options::-webkit-scrollbar {
+                width: 5px;
+            }
+
+            .st-destination-options::-webkit-scrollbar-thumb {
+                background: #B8CDBE;
+                border-radius: 10px;
+            }
+
+        .st-city-heading {
+            padding: 11px 9px 5px;
+            color: #276B5B;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        .st-destination-option {
+            width: 100%;
+            min-height: 43px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: #26332D;
+            text-align: left;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+            .st-destination-option:hover, .st-destination-option:focus-visible {
+                background: #F1F6F1;
+                outline: 0;
+            }
+
+            .st-destination-option.selected {
+                background: #EDF5EF;
+            }
+
+        .st-option-icon {
+            flex: 0 0 30px;
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: #EFF5F0;
+            color: #276B5B;
+            font-size: 11px;
+        }
+
+        .st-option-copy {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+            .st-option-copy strong {
+                color: #26332D;
+                font-size: 11px;
+                font-weight: 700;
+            }
+
+            .st-option-copy small {
+                color: #8A968E;
+                font-size: 9px;
+            }
+
+        .st-option-check {
+            color: #276B5B;
+            font-size: 10px;
+            opacity: 0;
+        }
+
+        .st-destination-option.selected .st-option-check {
+            opacity: 1;
+        }
+
+        .st-no-destination {
+            display: none;
+            padding: 20px 8px;
+            color: #89958D;
+            text-align: center;
+            font-size: 11px;
+        }
+
+            .st-no-destination.is-visible {
+                display: block;
+            }
+
+        .st-search-submit {
+            min-height: 54px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 0 20px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--st-green);
+            color: #fff;
+            font-size: 11px;
+            white-space: nowrap;
+            transition: background .2s,transform .2s;
+        }
+
+            .st-search-submit:hover {
+                background: var(--st-green-dark);
+                transform: translateY(-1px);
+            }
+
+            .st-search-submit span {
+                font-size: 22px;
+                line-height: 1;
+            }
+
+        .st-hero-foot {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 28px;
+            color: rgba(255,255,255,.68);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .14em;
+        }
+
+        .st-hero-foot-line {
+            width: 64px;
+            height: 1px;
+            background: rgba(255,255,255,.45);
+        }
+
+        .st-hero-foot a {
+            margin-left: auto;
+            color: #fff;
+        }
+
+            .st-hero-foot a span {
+                margin-left: 8px;
+                color: #D9B978;
+                font-size: 15px;
+            }
+
+        .st-section {
+            padding-block: 96px;
+        }
+
+        .st-section-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 48px;
+            margin-bottom: 38px;
+        }
+
+        .st-overline {
+            color: var(--st-green);
+            font-size: 9px;
+            letter-spacing: .18em;
+        }
+
+        .st-section h2, .st-editorial-copy h2, .st-review-head h2 {
+            margin: 15px 0 0;
+            color: var(--st-text);
+            font-family: "Playfair Display",Georgia,serif;
+            font-size: clamp(34px,4vw,49px);
+            font-weight: 500;
+            line-height: 1.15;
+            letter-spacing: -.035em;
+        }
+
+            .st-section h2 em, .st-editorial-copy h2 em {
+                color: var(--st-green);
+            }
+
+        .st-section-aside {
+            max-width: 360px;
+            padding-bottom: 4px;
+        }
+
+            .st-section-aside p {
+                margin: 0 0 17px;
+                color: var(--st-muted);
+                font-size: 12px;
+                line-height: 1.85;
+            }
+
+        .st-inline-link, .st-editorial-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            color: var(--st-green);
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+            .st-inline-link span, .st-editorial-link span {
+                font-size: 16px;
+                transition: transform .2s;
+            }
+
+            .st-inline-link:hover span, .st-editorial-link:hover span {
+                transform: translate(3px,-3px);
+            }
+
+        .st-stay-grid {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 26px;
+            align-items: stretch;
+        }
+
+        .st-stay-card {
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid #E9EDE7;
+            border-radius: 17px;
+            background: #fff;
+            transition: transform .25s,box-shadow .25s;
+        }
+
+            .st-stay-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 18px 38px rgba(32,55,43,.1);
+            }
+
+        .st-stay-photo {
+            position: relative;
+            display: block;
+            height: 245px;
+            overflow: hidden;
+            background: #E4EAE3;
+        }
+
+            .st-stay-photo img, .st-district-card img {
+                width: 100%;
+                height: 100%;
+                display: block;
+                object-fit: cover;
+                transition: transform .55s;
+            }
+
+        .st-stay-card:hover .st-stay-photo img, .st-district-card:hover img {
+            transform: scale(1.045);
+        }
+
+        .st-photo-fallback, .st-district-fallback {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg,#DCE8DF,#AFC8B8);
+        }
+
+            .st-photo-fallback span {
+                color: #527363;
+                font: 36px "Playfair Display",Georgia,serif;
+            }
+
+        .st-photo-tag {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            padding: 7px 11px;
+            border-radius: 30px;
+            background: rgba(248,248,245,.95);
+            color: var(--st-green-dark);
+            font-size: 9px;
+            font-weight: 750;
+        }
+
+        .st-photo-open {
+            position: absolute;
+            right: 14px;
+            bottom: 14px;
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #fff;
+            color: var(--st-green);
+            font-size: 17px;
+        }
+
+        .st-stay-body {
+            display: flex;
+            flex-direction: column;
+            min-height: 174px;
+            padding: 17px 18px 19px;
+        }
+
+        .st-stay-topline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            color: var(--st-muted);
+            font-size: 9px;
+        }
+
+            .st-stay-topline i {
+                padding-inline: 3px;
+                color: #B8C1BA;
+                font-style: normal;
+            }
+
+        .st-stay-price {
+            flex: 0 0 auto;
+            color: var(--st-text);
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+            .st-stay-price small {
+                color: var(--st-muted);
+                font-size: 9px;
+                font-weight: 500;
+            }
+
+        .st-stay-body h3 {
+            margin: 13px 0 7px;
+            color: var(--st-text);
+            font-size: 15px;
+            line-height: 1.4;
+            font-weight: 750;
+        }
+
+            .st-stay-body h3 a:hover {
+                color: var(--st-green);
+            }
+
+        .st-stay-body p {
+            margin: 0;
+            color: var(--st-muted);
+            font-size: 11px;
+            line-height: 1.75;
+        }
+
+        .st-category-section {
+            background: #fff;
+        }
+
+        .st-category-grid {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 14px;
+        }
+
+        .st-category-card {
+            position: relative;
+            min-width: 0;
+            min-height: 126px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 20px 17px;
+            border: 1px solid #E8EDE7;
+            border-radius: 14px;
+            background: #FBFCF9;
+            transition: border-color .2s,background .2s,transform .2s,box-shadow .2s;
+        }
+
+            .st-category-card:hover {
+                transform: translateY(-3px);
+                border-color: #B9D0C0;
+                background: #fff;
+                box-shadow: 0 12px 28px rgba(32,55,43,.07);
+            }
+
+        .st-category-icon {
+            flex: 0 0 46px;
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: #EAF1EB;
+            color: var(--st-green);
+        }
+
+            .st-category-icon svg {
+                width: 23px;
+                height: 23px;
+            }
+
+        .st-category-copy {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 8px;
+        }
+
+            .st-category-copy strong {
+                color: var(--st-text);
+                font-size: 12px;
+                line-height: 1.35;
+            }
+
+            .st-category-copy small {
+                display: -webkit-box;
+                overflow: hidden;
+                color: var(--st-muted);
+                font-size: 9px;
+                line-height: 1.55;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+            }
+
+        .st-category-arrow {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: #9CB4A3;
+            font-size: 15px;
+            transition: transform .2s;
+        }
+
+        .st-category-card:hover .st-category-arrow {
+            transform: translate(2px,-2px);
+            color: var(--st-green);
+        }
+
+        .st-destinations {
+            background: var(--st-stone);
+        }
+
+        .st-district-grid {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 18px;
+        }
+
+        .st-district-card {
+            position: relative;
+            display: block;
+            height: 300px;
+            overflow: hidden;
+            border-radius: 16px;
+            background: #B7C9BC;
+            color: #fff;
+        }
+
+        .st-district-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg,rgba(15,39,32,.82),rgba(15,39,32,.02) 75%);
+        }
+
+        .st-district-info {
+            position: absolute;
+            right: 22px;
+            bottom: 20px;
+            left: 22px;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .st-district-info small {
+                margin-bottom: 4px;
+                color: rgba(255,255,255,.8);
+                font-size: 10px;
+            }
+
+            .st-district-info strong {
+                font: 500 28px/1.2 "Playfair Display",Georgia,serif;
+            }
+
+            .st-district-info > span {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 7px;
+                color: rgba(255,255,255,.82);
+                font-size: 10px;
+            }
+
+            .st-district-info b {
+                font-size: 17px;
+                font-weight: 400;
+            }
+
+        .st-editorial {
+            display: grid;
+            grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr);
+            align-items: center;
+            gap: clamp(42px,7vw,92px);
+            padding-block: 105px;
+        }
+
+        .st-editorial-image {
+            position: relative;
+            min-height: 470px;
+            overflow: hidden;
+            border-radius: 18px;
+            background: #DCE8DF;
+        }
+
+            .st-editorial-image img {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .st-image-caption {
+            position: absolute;
+            right: 17px;
+            bottom: 17px;
+            padding: 10px 13px;
+            border: 1px solid rgba(255,255,255,.4);
+            border-radius: 30px;
+            background: rgba(22,55,45,.52);
+            color: #fff;
+            font-size: 8px;
+            letter-spacing: .15em;
+        }
+
+        .st-editorial-copy h2 {
+            margin-top: 17px;
+            font-size: clamp(33px,3.7vw,46px);
+        }
+
+        .st-editorial-copy > p {
+            margin: 21px 0 24px;
+            color: var(--st-muted);
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        .st-editorial-copy ul {
+            display: grid;
+            gap: 13px;
+            margin: 0 0 27px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .st-editorial-copy li {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            color: #526159;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+            .st-editorial-copy li span {
+                color: #A1B7A7;
+                font-size: 10px;
+                font-weight: 800;
+                letter-spacing: .08em;
+            }
+
+        .st-editorial-link {
+            padding-bottom: 8px;
+            border-bottom: 1px solid #B7CDBD;
+        }
+
+        .st-reviews {
+            background: var(--st-green-dark);
+            color: #fff;
+        }
+
+            .st-reviews .st-section {
+                padding-block: 88px 96px;
+            }
+
+        .st-review-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 30px;
+            margin-bottom: 38px;
+        }
+
+            .st-review-head .st-overline {
+                color: #C5D9CC;
+            }
+
+            .st-review-head h2 {
+                color: #fff;
+            }
+
+                .st-review-head h2 em {
+                    color: #C9DDCF;
+                }
+
+        .st-rating {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            white-space: nowrap;
+        }
+
+            .st-rating strong {
+                font: 500 38px/1.1 "Playfair Display",Georgia,serif;
+            }
+
+                .st-rating strong span {
+                    color: #D9B978;
+                    font: 22px Arial,sans-serif;
+                }
+
+            .st-rating small {
+                margin-top: 6px;
+                color: #C5D4CB;
+                font-size: 9px;
+            }
+
+        .st-review-grid {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 17px;
+            align-items: stretch;
+        }
+
+        .st-review-card {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 225px;
+            padding: 23px;
+            border: 1px solid rgba(255,255,255,.16);
+            border-radius: 15px;
+            background: rgba(255,255,255,.055);
+        }
+
+        .st-stars {
+            display: flex;
+            gap: 3px;
+            color: rgba(255,255,255,.25);
+            font-size: 12px;
+        }
+
+            .st-stars .is-filled {
+                color: #D9B978;
+            }
+
+        .st-review-card > p {
+            flex: 1;
+            margin: 17px 0 22px;
+            color: #E2EBE5;
+            font: 16px/1.6 "Playfair Display",Georgia,serif;
+            overflow-wrap: anywhere;
+        }
+
+        .st-review-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .st-avatar {
+            flex: 0 0 35px;
+            width: 35px;
+            height: 35px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #D6E6DC;
+            color: var(--st-green-dark);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .st-review-author > span:last-child {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .st-review-author strong {
+            color: #fff;
+            font-size: 10px;
+        }
+
+        .st-review-author small {
+            overflow: hidden;
+            color: #B9C9BF;
+            font-size: 9px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .st-empty {
+            padding: 52px 20px;
+            border: 1px dashed #CBD7CE;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+            .st-empty > span {
+                color: var(--st-green);
+                font-size: 27px;
+            }
+
+            .st-empty h3 {
+                margin: 10px 0 7px;
+                color: var(--st-text);
+                font: 24px "Playfair Display",Georgia,serif;
+            }
+
+            .st-empty p {
+                margin: 0;
+                color: var(--st-muted);
+                font-size: 11px;
+            }
+
+        .st-empty-light {
+            border-color: rgba(255,255,255,.24);
+        }
+
+            .st-empty-light > span {
+                color: #D9B978;
+            }
+
+            .st-empty-light h3 {
+                color: #fff;
+            }
+
+            .st-empty-light p {
+                color: #C5D4CB;
+            }
+
+        @@media (max-width: 1050px) {
+            .st-search {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+                gap: 4px;
+                padding: 12px;
+            }
+
+            .st-search-field {
+                border-right: 0;
+                border-bottom: 1px solid #E8ECE7;
+            }
+
+                .st-search-field:nth-of-type(2n) {
+                    border-left: 1px solid #E8ECE7;
+                }
+
+            .st-search-submit {
+                grid-column: 1/-1;
+                margin-top: 5px;
+            }
+
+            .st-stay-grid, .st-district-grid {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+
+            .st-category-grid {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+
+            .st-editorial {
+                gap: 42px;
+            }
+        }
+
+        @@media (max-width: 700px) {
+            .st-container {
+                width: min(100% - 36px,560px);
+            }
+
+            .st-hero {
+                min-height: 0;
+            }
+
+            .st-hero-bg {
+                background-position: 58% center;
+            }
+
+            .st-hero-inner {
+                padding-top: 86px;
+                padding-bottom: 38px;
+            }
+
+            .st-kicker {
+                font-size: 8px;
+                letter-spacing: .12em;
+            }
+
+            .st-hero h1 {
+                margin-top: 20px;
+                font-size: clamp(39px,10vw,57px);
+            }
+
+            .st-hero-copy > p {
+                max-width: 420px;
+                font-size: 13px;
+            }
+
+            .st-search {
+                grid-template-columns: 1fr 1fr;
+                margin-top: 30px;
+                border-radius: 15px;
+            }
+
+            .st-search-field {
+                min-height: 60px;
+                padding: 8px 9px;
+                gap: 8px;
+            }
+
+                .st-search-field:nth-of-type(2n) {
+                    border-left: 0;
+                }
+
+                .st-search-field:nth-of-type(even) {
+                    border-left: 1px solid #E8ECE7;
+                }
+
+                .st-search-field:nth-of-type(1), .st-search-field:nth-of-type(2) {
+                    border-bottom: 1px solid #E8ECE7;
+                }
+
+            .st-field-icon {
+                flex-basis: 24px;
+                width: 24px;
+                height: 24px;
+                font-size: 14px;
+            }
+
+            .st-field-content strong {
+                font-size: 9px;
+            }
+
+            .st-field-content input, .st-field-content select {
+                font-size: 10px;
+            }
+
+            .st-destination-menu {
+                left: -8px;
+                width: min(320px, calc(100vw - 56px));
+            }
+
+            .st-search-submit {
+                min-height: 48px;
+            }
+
+            .st-hero-foot {
+                gap: 9px;
+                font-size: 7px;
+                letter-spacing: .08em;
+            }
+
+            .st-hero-foot-line {
+                width: 28px;
+            }
+
+            .st-section {
+                padding-block: 70px;
+            }
+
+            .st-section-head, .st-review-head {
+                display: block;
+                margin-bottom: 27px;
+            }
+
+                .st-section h2, .st-editorial-copy h2, .st-review-head h2 {
+                    font-size: clamp(32px,8vw,41px);
+                }
+
+            .st-section-aside {
+                margin-top: 17px;
+            }
+
+                .st-section-aside p {
+                    margin-bottom: 11px;
+                }
+
+            .st-stay-grid, .st-district-grid, .st-review-grid {
+                grid-template-columns: 1fr;
+                gap: 17px;
+            }
+
+            .st-category-grid {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+                gap: 10px;
+            }
+
+            .st-category-card {
+                min-height: 112px;
+                gap: 10px;
+                padding: 14px 12px;
+            }
+
+            .st-category-icon {
+                flex-basis: 38px;
+                width: 38px;
+                height: 38px;
+                border-radius: 11px;
+            }
+
+                .st-category-icon svg {
+                    width: 20px;
+                    height: 20px;
+                }
+
+            .st-category-copy strong {
+                font-size: 10px;
+            }
+
+            .st-category-copy small {
+                font-size: 8px;
+            }
+
+            .st-stay-photo {
+                height: clamp(220px,62vw,310px);
+            }
+
+            .st-stay-body {
+                min-height: 0;
+            }
+
+            .st-district-card {
+                height: 280px;
+            }
+
+            .st-editorial {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 30px;
+                padding-block: 70px;
+            }
+
+            .st-editorial-image {
+                min-height: 330px;
+            }
+
+            .st-editorial-copy > p {
+                margin-block: 16px 20px;
+            }
+
+            .st-review-head {
+                margin-bottom: 27px;
+            }
+
+            .st-rating {
+                align-items: flex-start;
+                margin-top: 20px;
+            }
+
+            .st-reviews .st-section {
+                padding-block: 70px;
+            }
+
+            .st-review-card {
+                min-height: 0;
+            }
+
+                .st-review-card > p {
+                    margin-block: 14px 19px;
+                }
+        }
+
+        @@media (max-width: 380px) {
+            .st-container {
+                width: calc(100% - 28px);
+            }
+
+            .st-hero h1 {
+                font-size: 37px;
+            }
+
+            .st-search {
+                padding: 8px;
+            }
+
+            .st-search-field {
+                padding-inline: 5px;
+            }
+
+            .st-field-icon {
+                display: none;
+            }
+
+            .st-hero-foot > span:first-child {
+                display: none;
+            }
+        }
+
+        @@media (prefers-reduced-motion: reduce) {
+            .stayora-home *, .stayora-home *::before, .stayora-home *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+        }
+    </style>
+}
+
+
+@section Scripts {
+    <script>
+        (function () {
+            const checkIn = document.getElementById("homeCheckIn");
+            const checkOut = document.getElementById("homeCheckOut");
+            const form = document.getElementById("homeSearchForm");
+            const destinationField = document.querySelector(".st-search-destination");
+            const destinationTrigger = document.getElementById("destinationTrigger");
+            const destinationMenu = document.getElementById("destinationMenu");
+            const destinationSearch = document.getElementById("destinationSearch");
+            const destinationInput = document.getElementById("homeDistrictId");
+            const destinationLabel = document.getElementById("destinationLabel");
+            const destinationOptions = Array.from(document.querySelectorAll(".st-destination-option"));
+            const destinationGroups = Array.from(document.querySelectorAll(".st-city-group"));
+            const noDestination = document.getElementById("noDestination");
+
+            function closeDestinationMenu() {
+                destinationField?.classList.remove("is-open");
+                destinationTrigger?.setAttribute("aria-expanded", "false");
+                destinationMenu?.setAttribute("aria-hidden", "true");
+            }
+
+            function filterDestinations(value) {
+                const query = (value || "").toLocaleLowerCase("tr-TR").trim();
+                let visibleCount = 0;
+
+                destinationOptions.forEach(option => {
+                    const searchableText = (option.dataset.search || option.dataset.label || option.textContent)
+                        .toLocaleLowerCase("tr-TR");
+                    const matches = searchableText.includes(query);
+                    option.hidden = !matches;
+                    if (matches) visibleCount++;
+                });
+
+                destinationGroups.forEach(group => {
+                    const hasVisibleOption = Array.from(group.querySelectorAll(".st-destination-option"))
+                        .some(option => !option.hidden);
+                    group.hidden = !hasVisibleOption;
+                });
+
+                if (noDestination) noDestination.classList.toggle("is-visible", visibleCount === 0);
+            }
+
+            destinationTrigger?.addEventListener("click", function () {
+                const isOpen = destinationField.classList.toggle("is-open");
+                destinationTrigger.setAttribute("aria-expanded", String(isOpen));
+                destinationMenu.setAttribute("aria-hidden", String(!isOpen));
+                if (isOpen) {
+                    destinationSearch.value = "";
+                    filterDestinations("");
+                    setTimeout(() => destinationSearch.focus(), 30);
+                }
+            });
+
+            destinationSearch?.addEventListener("input", function () {
+                filterDestinations(this.value);
+            });
+
+            destinationOptions.forEach(option => {
+                option.addEventListener("click", function () {
+                    destinationInput.value = this.dataset.value || "";
+                    destinationLabel.textContent = this.dataset.label || "Tüm bölgeler";
+                    destinationOptions.forEach(item => item.classList.remove("selected"));
+                    this.classList.add("selected");
+                    closeDestinationMenu();
+                });
+            });
+
+            document.addEventListener("click", function (event) {
+                if (destinationField && !destinationField.contains(event.target)) {
+                    closeDestinationMenu();
+                }
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") closeDestinationMenu();
+            });
+
+            if (checkIn && checkOut) {
+                checkIn.addEventListener("change", function () {
+                    if (!checkIn.value) return;
+                    const nextDay = new Date(checkIn.value + "T00:00:00");
+                    nextDay.setDate(nextDay.getDate() + 1);
+                    const minCheckout = nextDay.getFullYear() + "-" +
+                        String(nextDay.getMonth() + 1).padStart(2, "0") + "-" +
+                        String(nextDay.getDate()).padStart(2, "0");
+                    checkOut.min = minCheckout;
+                    if (checkOut.value && checkOut.value <= checkIn.value) {
+                        checkOut.value = minCheckout;
+                    }
+                });
+            }
+
+            if (form) {
+                form.addEventListener("submit", function (event) {
+                    if (checkIn?.value && checkOut?.value && checkOut.value <= checkIn.value) {
+                        event.preventDefault();
+                        checkOut.setCustomValidity("Çıkış tarihi giriş tarihinden sonra olmalıdır.");
+                        checkOut.reportValidity();
+                    } else if (checkOut) {
+                        checkOut.setCustomValidity("");
+                    }
+                });
+                checkOut?.addEventListener("change", function () {
+                    checkOut.setCustomValidity("");
+                });
+            }
+        })();
+    </script>
+}

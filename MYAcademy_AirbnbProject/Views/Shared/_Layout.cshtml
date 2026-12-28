@@ -1,48 +1,191 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MYAcademy_AirbnbProject</title>
-    <script type="importmap"></script>
+    <meta name="theme-color" content="#F8F8F5" />
+    <title>@ViewData["Title"] - Stayora</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/MYAcademy_AirbnbProject.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/stayora.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        main section[id] {
+            scroll-margin-top: 105px;
+        }
+
+        .stayora-nav-inner {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 70px;
+        }
+
+        /* Menü, logo ve sağ aksiyonlardan bağımsız olarak navbarın tam ortasında kalır. */
+        .stayora-nav-content {
+            position: static;
+            flex: 1 1 auto;
+            display: flex !important;
+            align-items: center;
+            justify-content: flex-end;
+            min-width: 0;
+        }
+
+        .stayora-nav-links {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(20px, 3vw, 48px);
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            white-space: nowrap;
+        }
+
+        .stayora-nav-actions {
+            margin-left: auto;
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .stayora-nav-links a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            text-decoration: none;
+        }
+
+        @@media (max-width: 991.98px) {
+            .stayora-nav-inner {
+                flex-wrap: wrap;
+            }
+
+            .stayora-menu-toggle {
+                margin-left: auto;
+            }
+
+            .stayora-nav-content,
+            .stayora-nav-content.collapse:not(.show) {
+                display: none !important;
+                flex: 0 0 100%;
+                width: 100%;
+                padding: 14px 0 18px;
+            }
+
+                .stayora-nav-content.show {
+                    display: flex !important;
+                    position: static;
+                    flex-direction: column;
+                    gap: 14px;
+                }
+
+            .stayora-nav-links {
+                position: static;
+                transform: none;
+                width: 100%;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+                .stayora-nav-links li,
+                .stayora-nav-links a {
+                    width: 100%;
+                    justify-content: center;
+                }
+
+            .stayora-nav-actions {
+                margin: 8px auto 0;
+            }
+        }
+    </style>
+
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MYAcademy_AirbnbProject</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+    <header class="stayora-header">
+        <nav class="stayora-nav">
+            <div class="stayora-nav-inner">
+                <a class="stayora-brand" href="@(Url.Action("HomePage", "Home") + "#top")" aria-label="Stayora ana sayfa">
+                    <span class="stayora-brand-mark">s</span>
+                    <span>stayora</span>
+                </a>
+
+                <button class="stayora-menu-toggle" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#stayoraNavbar"
+                        aria-controls="stayoraNavbar" aria-expanded="false"
+                        aria-label="Menüyü aç veya kapat">
+                    <span></span><span></span><span></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+
+                <div class="collapse stayora-nav-content" id="stayoraNavbar">
+                    <ul class="stayora-nav-links">
+                        <li><a href="@(Url.Action("HomePage", "Home") + "#top")">Ana Sayfa</a></li>
+                        <li><a href="/Explore/Stays">Konaklamalar</a></li>
+                        <li><a href="@(Url.Action("HomePage", "Home") + "#destinasyonlar")">Bölgeler</a></li>
+                        <li><a href="@(Url.Action("HomePage", "Home") + "#neden-stayora")">Hakkımızda</a></li>
                     </ul>
+
+                    <div class="stayora-nav-actions">
+                        <button class="stayora-language" type="button" aria-label="Dil seçimi">
+                            <span>TR</span>
+                            <span class="stayora-chevron">⌄</span>
+                        </button>
+                        <a class="stayora-nav-cta" href="/Explore/Stays">Konaklamaları keşfet <span>↗</span></a>
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - MYAcademy_AirbnbProject - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main id="main-content">
+        @RenderBody()
+    </main>
+
+    <footer class="stayora-footer">
+        <div class="stayora-footer-main">
+            <div class="stayora-footer-brand">
+                <a class="stayora-brand stayora-brand-light" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="stayora-brand-mark">s</span>
+                    <span>stayora</span>
+                </a>
+                <p>Şehirden doğaya, size iyi gelecek konaklamaları keşfedin. Her yolculuk yeni bir hikâyeyle başlar.</p>
+            </div>
+
+            <div class="stayora-footer-column">
+                <h2>Keşfet</h2>
+                <a href="/Explore/Stays">Konaklamalar</a>
+                <a href="@(Url.Action("HomePage", "Home") + "#destinasyonlar")">Destinasyonlar</a>
+                <a href="@(Url.Action("HomePage", "Home") + "#yorumlar")">Misafir yorumları</a>
+            </div>
+
+            <div class="stayora-footer-column">
+                <h2>Stayora</h2>
+                <a href="@(Url.Action("HomePage", "Home") + "#neden-stayora")">Hakkımızda</a>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+                <a href="mailto:info@stayora.com">İletişim</a>
+            </div>
+        </div>
+
+        <div class="stayora-footer-bottom">
+            <span>© @DateTime.Now.Year Stayora. Tüm hakları saklıdır.</span>
+            <span>Özenle seçilmiş konaklama deneyimleri.</span>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

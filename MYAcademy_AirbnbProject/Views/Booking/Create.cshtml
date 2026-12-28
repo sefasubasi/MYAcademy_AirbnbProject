@@ -1,0 +1,685 @@
+﻿@model MYAcademy_AirbnbProject.Dtos.ReservationDtos.CreateGuestReservationDto
+
+@{
+    ViewData["Title"] = "Rezervasyon Yap";
+
+    var price = Convert.ToDecimal(ViewBag.PricePerNight ?? 0);
+    var capacity = Convert.ToInt32(ViewBag.GuestCapacity ?? 1);
+    var imageUrl = ViewBag.HouseImageUrl as string;
+}
+
+<div class="booking-page">
+    <div class="booking-container">
+
+        <div class="booking-heading">
+            <div>
+                <span class="booking-eyebrow">STAYORA EXPERIENCE</span>
+                <h1>Konaklamanızı planlayın.</h1>
+                <p>Birkaç adımda konaklama talebinizi oluşturun.</p>
+            </div>
+
+            <a asp-controller="Explore" asp-action="Stays"
+               class="back-link">
+                <i class="fa-solid fa-arrow-left"></i>
+                Konaklamalara dön
+            </a>
+        </div>
+
+        <form asp-action="Create" method="post" id="bookingForm">
+            @Html.AntiForgeryToken()
+
+            <input asp-for="HouseId" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="validation-summary"></div>
+
+            <div class="booking-grid">
+
+                <!-- SOL: KONAKLAMA ÖZETİ -->
+                <aside class="booking-summary">
+
+                    <div class="summary-image">
+                        @if (!string.IsNullOrWhiteSpace(imageUrl))
+                        {
+                            <img src="@imageUrl" alt="@ViewBag.HouseTitle" />
+                        }
+                        else
+                        {
+                            <div class="image-placeholder">
+                                <i class="fa-solid fa-house"></i>
+                            </div>
+                        }
+
+                        <span class="image-label">
+                            <i class="fa-solid fa-leaf"></i>
+                            Stayora konaklaması
+                        </span>
+                    </div>
+
+                    <div class="summary-content">
+                        <span class="summary-label">KONAKLAMA ÖZETİ</span>
+
+                        <h2>@ViewBag.HouseTitle</h2>
+
+                        <div class="summary-price">
+                            <strong>@price.ToString("N0") ₺</strong>
+                            <span>/ gece</span>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="summary-detail">
+                            <span><i class="fa-regular fa-calendar"></i> Konaklama süresi</span>
+                            <strong id="nightCount">1 gece</strong>
+                        </div>
+
+                        <div class="summary-detail">
+                            <span><i class="fa-solid fa-users"></i> Misafir sayısı</span>
+                            <strong id="guestSummary">1 kişi</strong>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="total-price">
+                            <span>Tahmini toplam</span>
+                            <strong id="totalPrice">@price.ToString("N0") ₺</strong>
+                        </div>
+
+                        <p class="summary-note">
+                            <i class="fa-solid fa-circle-info"></i>
+                            Ödeme işlemi bu talep oluşturulurken gerçekleştirilmez.
+                        </p>
+                    </div>
+                </aside>
+
+                <!-- SAĞ: REZERVASYON FORMU -->
+                <div class="booking-form-card">
+
+                    <div class="form-section">
+                        <div class="section-heading">
+                            <span class="section-icon">
+                                <i class="fa-regular fa-user"></i>
+                            </span>
+                            <div>
+                                <h3>Misafir bilgileri</h3>
+                                <p>Size ulaşabilmemiz için bilgilerinizi girin.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label asp-for="FirstName">Adınız</label>
+                                <input asp-for="FirstName"
+                                       placeholder="Adınızı girin" />
+                                <span asp-validation-for="FirstName"></span>
+                            </div>
+
+                            <div class="form-field">
+                                <label asp-for="LastName">Soyadınız</label>
+                                <input asp-for="LastName"
+                                       placeholder="Soyadınızı girin" />
+                                <span asp-validation-for="LastName"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label asp-for="Email">E-posta adresiniz</label>
+                            <div class="input-icon">
+                                <i class="fa-regular fa-envelope"></i>
+                                <input asp-for="Email" type="email"
+                                       placeholder="ornek@mail.com" />
+                            </div>
+                            <span asp-validation-for="Email"></span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label asp-for="PhoneNumber">Telefon numaranız</label>
+                                <div class="input-icon">
+                                    <i class="fa-solid fa-phone"></i>
+                                    <input asp-for="PhoneNumber"
+                                           placeholder="05XX XXX XX XX" />
+                                </div>
+                                <span asp-validation-for="PhoneNumber"></span>
+                            </div>
+
+                            <div class="form-field">
+                                <label asp-for="Country">Ülke</label>
+                                <div class="input-icon">
+                                    <i class="fa-solid fa-globe"></i>
+                                    <input asp-for="Country" />
+                                </div>
+                                <span asp-validation-for="Country"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-divider"></div>
+
+                    <div class="form-section">
+                        <div class="section-heading">
+                            <span class="section-icon">
+                                <i class="fa-regular fa-calendar-check"></i>
+                            </span>
+                            <div>
+                                <h3>Konaklama detayları</h3>
+                                <p>Giriş ve çıkış tarihlerinizi belirleyin.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label asp-for="CheckInDate">Giriş tarihi</label>
+                                <input asp-for="CheckInDate"
+                                       type="date"
+                                       id="checkIn"
+                                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="CheckInDate"></span>
+                            </div>
+
+                            <div class="form-field">
+                                <label asp-for="CheckOutDate">Çıkış tarihi</label>
+                                <input asp-for="CheckOutDate"
+                                       type="date"
+                                       id="checkOut"
+                                       min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="CheckOutDate"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label asp-for="GuestCount">Misafir sayısı</label>
+                            <div class="input-icon">
+                                <i class="fa-solid fa-users"></i>
+                                <input asp-for="GuestCount"
+                                       type="number"
+                                       id="guestCount"
+                                       min="1"
+                                       max="@capacity" />
+                            </div>
+                            <small>Bu konaklama en fazla @capacity misafir kabul edebilir.</small>
+                            <span asp-validation-for="GuestCount"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-divider"></div>
+
+                    <div class="form-section">
+                        <div class="section-heading">
+                            <span class="section-icon">
+                                <i class="fa-regular fa-credit-card"></i>
+                            </span>
+                            <div>
+                                <h3>Ödeme tercihi</h3>
+                                <p>Tercih ettiğiniz ödeme yöntemini seçin.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label asp-for="PaymentMethod">Ödeme yöntemi</label>
+                            <select asp-for="PaymentMethod">
+                                <option value="">Ödeme yöntemi seçin</option>
+                                <option value="CreditCard">Kredi Kartı</option>
+                                <option value="BankTransfer">Havale / EFT</option>
+                            </select>
+                            <span asp-validation-for="PaymentMethod"></span>
+                        </div>
+                    </div>
+
+                    <div class="booking-privacy">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Bilgileriniz yalnızca rezervasyon işleminiz için kullanılır.</span>
+                    </div>
+
+                    <button type="submit" class="booking-submit">
+                        Rezervasyon talebi oluştur
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <p class="submit-note">
+                        Rezervasyonunuz oluşturulduktan sonra onay bekleyecektir.
+                    </p>
+
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .booking-page {
+        background: #f8f8f5;
+        min-height: 100vh;
+        padding: 65px 24px 90px;
+        color: #202a27;
+    }
+
+    .booking-container {
+        max-width: 1120px;
+        margin: auto;
+    }
+
+    .booking-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 20px;
+        margin-bottom: 35px;
+    }
+
+    .booking-eyebrow,
+    .summary-label {
+        color: #276b5b;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .booking-heading h1 {
+        font-size: clamp(27px, 4vw, 38px);
+        font-weight: 750;
+        letter-spacing: -1.3px;
+        margin: 10px 0;
+    }
+
+    .booking-heading p {
+        color: #75817b;
+        margin: 0;
+    }
+
+    .back-link {
+        color: #276b5b;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        padding-bottom: 5px;
+    }
+
+    .booking-grid {
+        display: grid;
+        grid-template-columns: 0.85fr 1.35fr;
+        align-items: start;
+        gap: 25px;
+    }
+
+    .booking-summary,
+    .booking-form-card {
+        background: white;
+        border: 1px solid #e9ece7;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(32, 42, 39, .045);
+    }
+
+    .booking-summary {
+        position: sticky;
+        top: 25px;
+    }
+
+    .summary-image {
+        height: 245px;
+        position: relative;
+        background: #e9eee8;
+        overflow: hidden;
+    }
+
+        .summary-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .image-placeholder {
+        height: 100%;
+        display: grid;
+        place-items: center;
+        color: #276b5b;
+        font-size: 55px;
+    }
+
+    .image-label {
+        position: absolute;
+        bottom: 15px;
+        left: 15px;
+        background: rgba(255,255,255,.94);
+        color: #276b5b;
+        padding: 9px 13px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .summary-content {
+        padding: 25px;
+    }
+
+        .summary-content h2 {
+            font-size: 21px;
+            font-weight: 750;
+            margin: 10px 0 18px;
+        }
+
+    .summary-price strong {
+        font-size: 23px;
+    }
+
+    .summary-price span {
+        color: #87918b;
+        font-size: 13px;
+    }
+
+    .summary-divider,
+    .form-divider {
+        height: 1px;
+        background: #edf0eb;
+        margin: 22px 0;
+    }
+
+    .summary-detail,
+    .total-price {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 15px 0;
+        font-size: 13px;
+    }
+
+        .summary-detail span {
+            color: #77827c;
+        }
+
+        .summary-detail i {
+            color: #276b5b;
+            margin-right: 6px;
+        }
+
+    .total-price {
+        align-items: center;
+    }
+
+        .total-price span {
+            font-weight: 700;
+        }
+
+        .total-price strong {
+            font-size: 25px;
+            color: #276b5b;
+        }
+
+    .summary-note {
+        background: #f2f6f1;
+        color: #65756c;
+        padding: 13px;
+        border-radius: 10px;
+        font-size: 11px;
+        line-height: 1.6;
+        margin: 20px 0 0;
+    }
+
+        .summary-note i {
+            color: #276b5b;
+            margin-right: 5px;
+        }
+
+    .booking-form-card {
+        padding: 32px;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 25px;
+    }
+
+    .section-icon {
+        width: 43px;
+        height: 43px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        color: #276b5b;
+        background: #edf4ef;
+        font-size: 17px;
+    }
+
+    .section-heading h3 {
+        font-size: 17px;
+        font-weight: 750;
+        margin: 0 0 4px;
+    }
+
+    .section-heading p {
+        font-size: 12px;
+        color: #8a938d;
+        margin: 0;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 17px;
+    }
+
+    .form-field {
+        margin-bottom: 19px;
+        min-width: 0;
+    }
+
+        .form-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #394640;
+        }
+
+        .form-field input,
+        .form-field select {
+            width: 100%;
+            height: 47px;
+            border: 1px solid #e2e8e2;
+            border-radius: 10px;
+            padding: 0 13px;
+            font-size: 13px;
+            color: #202a27;
+            background: #fff;
+            outline: none;
+            transition: .2s;
+        }
+
+            .form-field input:focus,
+            .form-field select:focus {
+                border-color: #276b5b;
+                box-shadow: 0 0 0 3px rgba(39,107,91,.09);
+            }
+
+    .input-icon {
+        position: relative;
+    }
+
+        .input-icon i {
+            position: absolute;
+            left: 14px;
+            top: 16px;
+            color: #829088;
+            font-size: 13px;
+        }
+
+        .input-icon input {
+            padding-left: 40px;
+        }
+
+    .form-field small {
+        display: block;
+        color: #8a938d;
+        font-size: 11px;
+        margin-top: 7px;
+    }
+
+    .form-field span[data-valmsg-for] {
+        display: block;
+        color: #c34d4d;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .booking-privacy {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        color: #718078;
+        background: #f5f7f3;
+        padding: 14px;
+        border-radius: 10px;
+        font-size: 11px;
+        margin: 5px 0 20px;
+    }
+
+        .booking-privacy i {
+            color: #276b5b;
+            font-size: 16px;
+        }
+
+    .booking-submit {
+        width: 100%;
+        height: 54px;
+        border: 0;
+        border-radius: 11px;
+        color: white;
+        background: #276b5b;
+        font-size: 13px;
+        font-weight: 750;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .booking-submit:hover {
+            background: #1d5549;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(39,107,91,.18);
+        }
+
+        .booking-submit i {
+            margin-left: 9px;
+        }
+
+    .submit-note {
+        text-align: center;
+        color: #929b95;
+        font-size: 11px;
+        margin: 13px 0 0;
+    }
+
+    .validation-summary {
+        color: #b33d3d;
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+
+        .validation-summary:empty {
+            display: none;
+        }
+
+    @@media (max-width: 850px) {
+        .booking-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-summary {
+            position: static;
+        }
+
+        .summary-image {
+            height: 260px;
+        }
+    }
+
+    @@media (max-width: 550px) {
+        .booking-page {
+            padding: 35px 15px 60px;
+        }
+
+        .booking-heading {
+            align-items: start;
+            flex-direction: column;
+        }
+
+        .booking-form-card {
+            padding: 22px 17px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .summary-image {
+            height: 210px;
+        }
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const pricePerNight = @price.ToString(
+            System.Globalization.CultureInfo.InvariantCulture);
+
+        const checkIn = document.getElementById("checkIn");
+        const checkOut = document.getElementById("checkOut");
+        const guestCount = document.getElementById("guestCount");
+
+        const nightCount = document.getElementById("nightCount");
+        const totalPrice = document.getElementById("totalPrice");
+        const guestSummary = document.getElementById("guestSummary");
+
+        const formatPrice = value =>
+            new Intl.NumberFormat("tr-TR", {
+                maximumFractionDigits: 0
+            }).format(value) + " ₺";
+
+        function updateSummary() {
+            const start = new Date(checkIn.value + "T00:00:00");
+            const end = new Date(checkOut.value + "T00:00:00");
+
+            const nights = Math.round(
+                (end - start) / (1000 * 60 * 60 * 24)
+            );
+
+            const guests = Number(guestCount.value) || 1;
+
+            nightCount.textContent =
+                nights > 0 ? `${nights} gece` : "Tarih seçiniz";
+
+            totalPrice.textContent =
+                nights > 0 ? formatPrice(nights * pricePerNight) : "—";
+
+            guestSummary.textContent = `${guests} kişi`;
+        }
+
+        checkIn.addEventListener("change", function () {
+            if (checkIn.value) {
+                const nextDay = new Date(checkIn.value + "T00:00:00");
+                nextDay.setDate(nextDay.getDate() + 1);
+
+                const minDate = nextDay.toISOString().split("T")[0];
+                checkOut.min = minDate;
+
+                if (checkOut.value && checkOut.value < minDate) {
+                    checkOut.value = minDate;
+                }
+            }
+
+            updateSummary();
+        });
+
+        checkOut.addEventListener("change", updateSummary);
+        guestCount.addEventListener("input", updateSummary);
+
+        updateSummary();
+    </script>
+}

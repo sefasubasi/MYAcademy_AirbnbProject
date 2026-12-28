@@ -75,11 +75,20 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
                     .ToList();
 
                 var completedReservations = userReservations
-                    .Where(x => x.CheckOutDate <= now)
-                    .OrderByDescending(x => x.CheckOutDate)
-                    .ToList();
+                .Where(x => x.CheckOutDate <= now)
+                .OrderByDescending(x => x.CheckOutDate)
+                .ToList();
 
                 var lastReservation = completedReservations.FirstOrDefault();
+
+                if (lastReservation == null)
+                {
+                    // Tamamlanmış konaklama yoksa devam eden veya yaklaşan rezervasyonu bul.
+                    lastReservation = userReservations
+                        .Where(x => x.CheckOutDate > now)
+                        .OrderBy(x => x.CheckInDate)
+                        .FirstOrDefault();
+                }
 
                 var lastHouse = lastReservation == null
                     ? null

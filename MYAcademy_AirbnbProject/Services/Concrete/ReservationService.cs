@@ -5,6 +5,8 @@ using MYAcademy_AirbnbProject.Settings;
 using MYAcademy_AirbnbProject.Entities;
 using Microsoft.Extensions.Options;
 using AutoMapper;
+using MongoDB.Bson;
+using System.Text.RegularExpressions;
 
 namespace MYAcademy_AirbnbProject.Services.Concrete
 {
@@ -386,6 +388,114 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             reservation.CancelledDate = null;
 
             await _reservationCollection.ReplaceOneAsync( x => x.ReservationId == id,reservation);
+        }
+
+        public async Task CreateGuestReservationAsync(CreateGuestReservationDto dto)
+        {
+            // E-posta kontrolü
+            if (string.IsNullOrWhiteSpace(dto.Email))
+                throw new Exception("E-posta adresi zorunludur.");
+
+            // Rezervasyon bilgilerini mevcut doğrulama metoduna gönderiyoruz.
+            var validationDto = new CreateReservationDto
+            {
+                HouseId = dto.HouseId,
+                AppUserId = string.Empty,
+                CheckInDate = dto.CheckInDate,
+                CheckOutDate = dto.CheckOutDate,
+                GuestCount = dto.GuestCount,
+                PaymentMethod = dto.PaymentMethod
+            };
+
+            // Ev ve rezervasyon uygunluğunu kontrol et.
+            var house = await ValidateReservationAsync(validationDto);
+
+            if (!house.IsActive || !house.IsPublished)
+                throw new Exception("Bu konaklama şu anda rezervasyona açık değil.");
+
+            // E-posta adresini normalize et.
+            var email = dto.Email.Trim();
+
+            var emailFilter = Builders<AppUser>.Filter.Regex(
+                x => x.Email,
+                new BsonRegularExpression(
+                    $"^{Regex.Escape(email)}$",
+                    "i"
+                )
+            );
+
+            // Mevcut müşteriyi bul.
+            var existingUser = await _appUserCollection
+                .Find(emailFilter)
+                .FirstOrDefaultAsync();
+
+            AppUser appUser;
+            bool isNewUser = false;
+
+            if (existingUser != null)
+            {
+                if (!existingUser.IsActive)
+                    throw new Exception("Bu e-posta adresine ait müşteri pasif durumda.");
+
+                // Mevcut müşteriyi kullan.
+                appUser = existingUser;
+            }
+            else
+            {
+                // Yeni müşteri oluştur.
+                appUser = new AppUser
+                {
+                    AppUserId = ObjectId.GenerateNewId().ToString(),
+                    FirstName = dto.FirstName.Trim(),
+                    LastName = dto.LastName.Trim(),
+                    Email = email,
+                    PhoneNumber = dto.PhoneNumber.Trim(),
+                    Country = dto.Country,
+                    PasswordHash = string.Empty,
+                    ProfileImageUrl = string.Empty,
+                    CreatedDate = DateTime.UtcNow,
+                    IsActive = true
+                };
+
+                await _appUserCollection.InsertOneAsync(appUser);
+                isNewUser = true;
+            }
+
+            // Rezervasyon oluştur.
+            var nightCount = (dto.CheckOutDate.Date - dto.CheckInDate.Date).Days;
+
+            var reservation = new Reservation
+            {
+                ReservationId = ObjectId.GenerateNewId().ToString(),
+                HouseId = dto.HouseId,
+                AppUserId = appUser.AppUserId,
+                CheckInDate = dto.CheckInDate,
+                CheckOutDate = dto.CheckOutDate,
+                GuestCount = dto.GuestCount,
+                PricePerNight = house.PricePerNight,
+                TotalPrice = house.PricePerNight * nightCount,
+                PaymentMethod = dto.PaymentMethod,
+                PaymentStatus = "Pending",
+                ReservationStatus = "Pending",
+                CreatedDate = DateTime.UtcNow
+            };
+
+            try
+            {
+                await _reservationCollection.InsertOneAsync(reservation);
+            }
+            catch
+            {
+                // Rezervasyon oluşturulamazsa yeni oluşturulan müşteriyi temizle.
+                if (isNewUser)
+                {
+                    await _appUserCollection.DeleteOneAsync(
+                        x => x.AppUserId == appUser.AppUserId
+                    );
+                }
+
+                throw;
+            }
         }
     }
 }
