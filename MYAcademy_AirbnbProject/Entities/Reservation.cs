@@ -20,5 +20,11 @@ namespace MYAcademy_AirbnbProject.Entities
         public string PaymentMethod { get; set; }
         public string ReservationStatus { get; set; } = "Pending";
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
+
+        public string CancellationStatus { get; set; }
+        public string CancellationReason { get; set; }
+        public DateTime? CancellationRequestedDate { get; set; }
+        public DateTime? CancellationReviewedDate { get; set; }
+        public DateTime? CancelledDate { get; set; }
     }
 }

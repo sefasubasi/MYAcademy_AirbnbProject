@@ -10,6 +10,7 @@
     var isReviewList = currentController == "Review" && (currentAction == "ReviewList" || currentAction == "ReviewList2");
     var isReservationCalendar = currentController == "Calendar" && currentAction == "ReservationCalendar";
     var isDistrictList = currentController == "District" && currentAction == "DistrictList";
+    var isCancelledReservations = ViewContext.RouteData.Values["controller"]?.ToString() == "Reservation" && ViewContext.RouteData.Values["action"]?.ToString() == "CancellationRequests";
 }
 
 <aside class="sidebar" id="sidebar" aria-label="Yönetim menüsü">
@@ -89,13 +90,23 @@
                 </li>
 
                 <li>
-                    <a href="#" class="sb-link" data-soon title="İptal Talepleri">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <a asp-controller="Reservation"
+                       asp-action="CancellationRequests"
+                       class="sb-link"
+                       aria-current="@(isCancelledReservations ? "page" : null)"
+                       title="İptal Edilen Rezervasyonlar">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
                             <circle cx="12" cy="12" r="8.5" />
                             <path d="M9 9l6 6M15 9l-6 6" />
                         </svg>
-                        <span>İptal Talepleri</span>
-                        <span class="sb-count" id="sbCancelCount">3</span>
+
+                        <span>İptal Edilen Rezervasyonlar</span>
                     </a>
                 </li>
             </ul>

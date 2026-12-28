@@ -1,0 +1,1007 @@
+﻿@model List<MYAcademy_AirbnbProject.Dtos.ReservationDtos.ResultReservationDto>
+
+@{
+    ViewData["Title"] = "İptal Edilen Rezervasyonlar";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    var reservations = Model ?? new List<MYAcademy_AirbnbProject.Dtos.ReservationDtos.ResultReservationDto>();
+
+    var totalCancelled = reservations.Count;
+    var totalAmount = reservations.Sum(x => x.TotalPrice);
+    var lastCancelled = reservations
+        .Where(x => x.CancelledDate.HasValue)
+        .OrderByDescending(x => x.CancelledDate)
+        .FirstOrDefault();
+
+    string GetPaymentStatusText(string status)
+    {
+        return status switch
+        {
+            "Pending" => "Bekliyor",
+            "Paid" => "Ödendi",
+            "Refunded" => "İade Edildi",
+            "Failed" => "Başarısız",
+            _ => status ?? "Belirtilmedi"
+        };
+    }
+}
+
+<style>
+    .cancel-page {
+        --navy: #2F4254;
+        --gold: #C68A2D;
+        --muted: #748092;
+        --border: #E5E9EF;
+        color: #263445;
+        width: 100%;
+        min-width: 0;
+    }
+
+        .cancel-page .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            gap: 15px;
+        }
+
+        .cancel-page h2 {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 0 0 6px;
+        }
+
+        .cancel-page .page-heading p {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .cancel-page .back-btn {
+            background: white;
+            color: var(--navy);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+            .cancel-page .back-btn:hover {
+                border-color: var(--gold);
+                background: #FAFBFC;
+            }
+
+        /* İstatistik kartları */
+        .cancel-page .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .cancel-page .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 120px;
+            box-shadow: 0 1px 2px rgba(0,0,0,.03);
+        }
+
+        .cancel-page .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .cancel-page .stat-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+
+            .cancel-page .stat-icon.red {
+                background: #FCEDEC;
+                color: #B84A43;
+            }
+
+            .cancel-page .stat-icon.gold {
+                background: #FBF3E6;
+                color: #B27A25;
+            }
+
+            .cancel-page .stat-icon.blue {
+                background: #EAF1F9;
+                color: #426B98;
+            }
+
+        .cancel-page .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .cancel-page .stat-value {
+            font-size: 25px;
+            font-weight: 800;
+            margin-top: 13px;
+            color: var(--navy);
+        }
+
+        .cancel-page .stat-description {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        /* Tablo */
+        .cancel-page .table-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0,0,0,.03);
+        }
+
+        .cancel-page .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 19px 21px;
+            border-bottom: 1px solid var(--border);
+        }
+
+            .cancel-page .table-header h5 {
+                font-size: 16px;
+                font-weight: 750;
+                margin: 0;
+            }
+
+        .cancel-page .count-badge {
+            background: #FCEDEC;
+            color: #B84A43;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .cancel-page .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .cancel-page .cancellation-table {
+            width: 100%;
+            min-width: 1150px;
+            table-layout: fixed;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+            .cancel-page .cancellation-table th,
+            .cancel-page .cancellation-table td {
+                vertical-align: middle;
+                padding: 14px 10px;
+            }
+
+            .cancel-page .cancellation-table th {
+                background: #FAFBFC;
+                color: var(--muted);
+                font-size: 11px;
+                font-weight: 750;
+                text-transform: uppercase;
+                letter-spacing: .03em;
+                text-align: center;
+                white-space: nowrap;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .cancel-page .cancellation-table td {
+                text-align: center;
+                font-size: 12px;
+                border-bottom: 1px solid #EEF0F3;
+            }
+
+            .cancel-page .cancellation-table tr:last-child td {
+                border-bottom: 0;
+            }
+
+            .cancel-page .cancellation-table tbody tr:hover {
+                background: #FAFBFC;
+            }
+
+            /* Sütun genişlikleri */
+            .cancel-page .cancellation-table th:nth-child(1),
+            .cancel-page .cancellation-table td:nth-child(1) {
+                width: 14%;
+                text-align: left;
+                padding-left: 14px;
+            }
+
+            .cancel-page .cancellation-table th:nth-child(2),
+            .cancel-page .cancellation-table td:nth-child(2) {
+                width: 18%;
+                text-align: left;
+            }
+
+            .cancel-page .cancellation-table th:nth-child(3),
+            .cancel-page .cancellation-table td:nth-child(3) {
+                width: 13%;
+            }
+
+            .cancel-page .cancellation-table th:nth-child(4),
+            .cancel-page .cancellation-table td:nth-child(4) {
+                width: 5%;
+            }
+
+            .cancel-page .cancellation-table th:nth-child(5),
+            .cancel-page .cancellation-table td:nth-child(5) {
+                width: 10%;
+            }
+
+            .cancel-page .cancellation-table th:nth-child(6),
+            .cancel-page .cancellation-table td:nth-child(6) {
+                width: 10%;
+            }
+
+            .cancel-page .cancellation-table th:nth-child(7),
+            .cancel-page .cancellation-table td:nth-child(7) {
+                width: 10%;
+            }
+
+            .cancel-page .cancellation-table th:nth-child(8),
+            .cancel-page .cancellation-table td:nth-child(8) {
+                width: 9%;
+            }
+
+            .cancel-page .cancellation-table th:nth-child(9),
+            .cancel-page .cancellation-table td:nth-child(9) {
+                width: 11%;
+            }
+
+        .cancel-page .primary-text {
+            display: block;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .cancel-page .secondary-text {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .cancel-page .cancel-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background: #FCEDEC;
+            color: #B84A43;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .cancel-page .payment-status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 6px;
+            background: #F3F4F6;
+            color: #596579;
+            font-size: 11px;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        /* İşlem butonları */
+        .cancel-page .action-buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .cancel-page .action-btn {
+            width: 33px;
+            height: 33px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 7px;
+            background: white;
+            font-size: 13px;
+            transition: all .2s ease;
+        }
+
+        .cancel-page .detail-btn {
+            color: #426B98;
+            border: 1px solid #DCE7F2;
+        }
+
+            .cancel-page .detail-btn:hover {
+                color: white;
+                background: #426B98;
+                border-color: #426B98;
+            }
+
+        .cancel-page .restore-btn {
+            color: #23865B;
+            border: 1px solid #D7EEE2;
+        }
+
+            .cancel-page .restore-btn:hover {
+                color: white;
+                background: #23865B;
+                border-color: #23865B;
+            }
+
+        .cancel-page .delete-btn {
+            color: #C7473D;
+            border: 1px solid #F1D4D1;
+        }
+
+            .cancel-page .delete-btn:hover {
+                color: white;
+                background: #C7473D;
+                border-color: #C7473D;
+            }
+
+        .cancel-page .restore-form,
+        .cancel-page .delete-form {
+            margin: 0;
+        }
+
+        /* Boş durum */
+        .cancel-page .empty-state {
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .cancel-page .empty-icon {
+            width: 65px;
+            height: 65px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 17px;
+            border-radius: 50%;
+            background: #FBF3E6;
+            color: var(--gold);
+            font-size: 25px;
+        }
+
+        .cancel-page .empty-state h5 {
+            font-size: 17px;
+            font-weight: 750;
+            margin-bottom: 7px;
+        }
+
+        .cancel-page .empty-state p {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* Detay modalı */
+        .cancel-page .detail-modal-label {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        .cancel-page .detail-modal-value {
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        .cancel-page .detail-section {
+            padding: 10px 12px;
+            margin: 0;
+            border: 1px solid #EEF0F3;
+            border-radius: 8px;
+            min-width: 0;
+        }
+
+            .cancel-page .detail-section:last-child {
+                border-bottom: 1px solid #EEF0F3;
+                margin-bottom: 0;
+                padding-bottom: 10px;
+            }
+
+        .cancel-page .custom-detail-body {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            padding: 16px 20px;
+        }
+
+            .cancel-page .custom-detail-body > .row {
+                margin: 0;
+            }
+
+                .cancel-page .custom-detail-body > .row > div {
+                    padding-left: 0;
+                    padding-right: 8px;
+                }
+
+        .cancel-page .custom-detail-dialog {
+            width: min(100%, 860px);
+            max-height: 86vh;
+        }
+
+    @@media (max-width: 640px) {
+        .cancel-page .custom-detail-modal {
+            padding: 12px;
+        }
+
+        .cancel-page .custom-detail-body {
+            grid-template-columns: 1fr;
+            padding: 14px;
+        }
+    }
+
+    /* İşlem bildirimleri */
+    .cancel-page .operation-alert {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        margin-bottom: 20px;
+        border: 1px solid;
+        border-left-width: 5px;
+        border-radius: 10px;
+        box-shadow: 0 5px 16px rgba(31, 45, 61, .08);
+        animation: alertEnter .25s ease-out;
+    }
+
+    .cancel-page .success-alert {
+        background: #effaf3;
+        border-color: #b8e4c7;
+        border-left-color: #218653;
+        color: #17663e;
+    }
+
+    .cancel-page .error-alert {
+        background: #fff3f2;
+        border-color: #f1c4c0;
+        border-left-color: #c7473d;
+        color: #9e3029;
+    }
+
+    .cancel-page .operation-alert-icon {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 16px;
+        background: rgba(255,255,255,.8);
+    }
+
+    .cancel-page .operation-alert-content {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        flex: 1;
+        min-width: 0;
+    }
+
+        .cancel-page .operation-alert-content strong {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .cancel-page .operation-alert-content span {
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+    .cancel-page .operation-alert-close {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        opacity: .7;
+        font-size: 24px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0 3px;
+    }
+
+        .cancel-page .operation-alert-close:hover {
+            opacity: 1;
+        }
+
+    @@keyframes alertEnter {
+        from {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Bootstrap bağımsız detay penceresi */
+    .cancel-page .custom-detail-modal[hidden] {
+        display: none !important;
+    }
+
+    .cancel-page .custom-detail-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(20, 31, 43, .62);
+    }
+
+    .cancel-page .custom-detail-dialog {
+        width: min(100%, 860px);
+        max-height: 86vh;
+        overflow-y: auto;
+        background: #fff;
+        border-radius: 13px;
+        box-shadow: 0 20px 60px rgba(0,0,0,.25);
+        animation: detailEnter .2s ease-out;
+    }
+
+    .cancel-page .custom-detail-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 22px;
+        border-bottom: 1px solid var(--border);
+    }
+
+        .cancel-page .custom-detail-header h5 {
+            margin: 0;
+            color: var(--navy);
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+    .cancel-page .custom-detail-close {
+        border: 0;
+        background: transparent;
+        color: #647184;
+        font-size: 27px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .cancel-page .custom-detail-body {
+        padding: 22px;
+    }
+
+    .cancel-page .custom-detail-footer {
+        display: flex;
+        justify-content: flex-end;
+        padding: 14px 22px;
+        border-top: 1px solid var(--border);
+    }
+
+        .cancel-page .custom-detail-footer button {
+            border: 1px solid var(--border);
+            background: #f7f8fa;
+            color: var(--navy);
+            border-radius: 7px;
+            padding: 8px 15px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+    @@keyframes detailEnter {
+        from {
+            opacity: 0;
+            transform: translateY(8px) scale(.98);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @@media (max-width: 900px) {
+        .cancel-page .stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .cancel-page .page-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .cancel-page .stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="cancel-page">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="operation-alert success-alert" role="status">
+            <div class="operation-alert-icon"><i class="fas fa-check"></i></div>
+            <div class="operation-alert-content">
+                <strong>İşlem Başarılı</strong>
+                <span>@TempData["SuccessMessage"]</span>
+            </div>
+            <button type="button" class="operation-alert-close" aria-label="Bildirimi kapat">&times;</button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="operation-alert error-alert" role="alert">
+            <div class="operation-alert-icon"><i class="fas fa-exclamation"></i></div>
+            <div class="operation-alert-content">
+                <strong>İşlem Gerçekleştirilemedi</strong>
+                <span>@TempData["ErrorMessage"]</span>
+            </div>
+            <button type="button" class="operation-alert-close" aria-label="Bildirimi kapat">&times;</button>
+        </div>
+    }
+
+    <div class="page-heading">
+        <div>
+            <h2>İptal Edilen Rezervasyonlar</h2>
+            <p>İptal edilen konaklama rezervasyonlarını ve işlem geçmişini takip edin.</p>
+        </div>
+
+        <a asp-controller="Reservation"
+           asp-action="ReservationList"
+           class="back-btn">
+            <i class="fas fa-list me-2"></i>
+            Rezervasyon Listesi
+        </a>
+    </div>
+
+    <!-- İstatistikler -->
+    <div class="stats">
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon red">
+                    <i class="fas fa-calendar-xmark"></i>
+                </div>
+                <span class="stat-label">İptal Edilen Rezervasyon</span>
+            </div>
+            <div class="stat-value">@totalCancelled</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon gold">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <span class="stat-label">İptal Edilen Rezervasyon Tutarı</span>
+            </div>
+            <div class="stat-value">@totalAmount.ToString("N2") ₺</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon blue">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <span class="stat-label">Son İptal İşlemi</span>
+            </div>
+
+            @if (lastCancelled?.CancelledDate.HasValue == true)
+            {
+                <div class="stat-value" style="font-size:21px">
+                    @lastCancelled.CancelledDate.Value.ToLocalTime().ToString("dd.MM.yyyy")
+                </div>
+                <div class="stat-description">
+                    @lastCancelled.CancelledDate.Value.ToLocalTime().ToString("HH:mm")
+                    tarihinde iptal edildi.
+                </div>
+            }
+            else
+            {
+                <div class="stat-value" style="font-size:21px">-</div>
+                <div class="stat-description">İptal tarihi kaydı bulunmuyor.</div>
+            }
+        </div>
+
+    </div>
+
+    <!-- İptal listesi -->
+    <div class="table-card">
+
+        <div class="table-header">
+            <h5>İptal Edilen Rezervasyonlar</h5>
+            <span class="count-badge">@totalCancelled Kayıt</span>
+        </div>
+
+        @if (!reservations.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+
+                <h5>İptal edilmiş rezervasyon bulunmuyor.</h5>
+                <p>İptal edilen rezervasyonlar burada görüntülenecektir.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="cancellation-table">
+                    <thead>
+                        <tr>
+                            <th>Misafir</th>
+                            <th>Konaklama</th>
+                            <th>Konaklama Tarihi</th>
+                            <th>Gece</th>
+                            <th>Toplam Tutar</th>
+                            <th>Ödeme Durumu</th>
+                            <th>İptal Tarihi</th>
+                            <th>Durum</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in reservations)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="primary-text">@item.GuestName</span>
+                                    <span class="secondary-text">@item.GuestEmail</span>
+                                </td>
+
+                                <td>
+                                    <span class="primary-text">@item.HouseTitle</span>
+                                    <span class="secondary-text">
+                                        @item.DistrictName, @item.CityName
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="primary-text">
+                                        @item.CheckInDate.ToString("dd.MM.yyyy")
+                                    </span>
+                                    <span class="secondary-text">
+                                        - @item.CheckOutDate.ToString("dd.MM.yyyy")
+                                    </span>
+                                </td>
+
+                                <td>@item.NightCount</td>
+
+                                <td>
+                                    <span class="primary-text">
+                                        @item.TotalPrice.ToString("N2") ₺
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="payment-status">
+                                        @GetPaymentStatusText(item.PaymentStatus)
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @(item.CancelledDate?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "-")
+                                </td>
+
+                                <td>
+                                    <span class="cancel-status">
+                                        <i class="fas fa-times-circle"></i>
+                                        İptal Edildi
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="action-buttons">
+
+                                        <!-- Rezervasyon Detayı -->
+                                        <button type="button"
+                                                class="action-btn detail-btn"
+                                                title="Rezervasyon Detayı"
+                                                data-detail-target="reservationDetail_@item.ReservationId">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+
+                                        <!-- İptali Geri Al -->
+                                        <form asp-controller="Reservation"
+                                              asp-action="RestoreCancelledReservation"
+                                              asp-route-id="@item.ReservationId"
+                                              method="post"
+                                              class="restore-form">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="action-btn restore-btn"
+                                                    title="İptali Geri Al">
+                                                <i class="fas fa-rotate-left"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Kalıcı Sil -->
+                                        <form asp-controller="Reservation"
+                                              asp-action="PermanentlyDeleteCancelledReservation"
+                                              asp-route-id="@item.ReservationId"
+                                              method="post"
+                                              class="delete-form">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="action-btn delete-btn"
+                                                    title="Rezervasyonu Kalıcı Sil">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+
+
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </div>
+
+    <!-- Detay pencereleri -->
+    @foreach (var item in reservations)
+    {
+        <div class="custom-detail-modal" id="reservationDetail_@item.ReservationId" hidden aria-hidden="true">
+            <div class="custom-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="reservationDetailLabel_@item.ReservationId">
+                <div class="custom-detail-header">
+                    <h5 id="reservationDetailLabel_@item.ReservationId">Rezervasyon Detayı</h5>
+                    <button type="button" class="custom-detail-close" data-close-detail aria-label="Kapat">&times;</button>
+                </div>
+                <div class="custom-detail-body">
+                    <div class="detail-section">
+                        <span class="detail-modal-label">Misafir</span>
+                        <div class="detail-modal-value">@item.GuestName</div>
+                        <div class="secondary-text">@item.GuestEmail</div>
+                    </div>
+                    <div class="detail-section">
+                        <span class="detail-modal-label">Konaklama</span>
+                        <div class="detail-modal-value">@item.HouseTitle</div>
+                        <div class="secondary-text">@item.DistrictName, @item.CityName</div>
+                    </div>
+                    <div class="row detail-section">
+                        <div class="col-6">
+                            <span class="detail-modal-label">Giriş Tarihi</span>
+                            <div class="detail-modal-value">@item.CheckInDate.ToString("dd.MM.yyyy")</div>
+                        </div>
+                        <div class="col-6">
+                            <span class="detail-modal-label">Çıkış Tarihi</span>
+                            <div class="detail-modal-value">@item.CheckOutDate.ToString("dd.MM.yyyy")</div>
+                        </div>
+                    </div>
+                    <div class="row detail-section">
+                        <div class="col-6">
+                            <span class="detail-modal-label">Gece Sayısı</span>
+                            <div class="detail-modal-value">@item.NightCount</div>
+                        </div>
+                        <div class="col-6">
+                            <span class="detail-modal-label">Misafir Sayısı</span>
+                            <div class="detail-modal-value">@item.GuestCount</div>
+                        </div>
+                    </div>
+                    <div class="detail-section">
+                        <span class="detail-modal-label">Gecelik Ücret</span>
+                        <div class="detail-modal-value">@item.PricePerNight.ToString("N2") ₺</div>
+                    </div>
+                    <div class="detail-section">
+                        <span class="detail-modal-label">Toplam Tutar</span>
+                        <div class="detail-modal-value">@item.TotalPrice.ToString("N2") ₺</div>
+                    </div>
+                    <div class="detail-section">
+                        <span class="detail-modal-label">Ödeme Durumu</span>
+                        <div class="detail-modal-value">@GetPaymentStatusText(item.PaymentStatus)</div>
+                    </div>
+                    <div class="detail-section">
+                        <span class="detail-modal-label">İptal Tarihi</span>
+                        <div class="detail-modal-value">@(item.CancelledDate?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "-")</div>
+                    </div>
+                </div>
+                <div class="custom-detail-footer">
+                    <button type="button" data-close-detail>Kapat</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    (() => {
+        const page = document.querySelector('.cancel-page');
+        if (!page) return;
+
+        // Başarı / hata bildirimini kapat
+        page.querySelectorAll('.operation-alert-close').forEach(button => {
+            button.addEventListener('click', () => button.closest('.operation-alert')?.remove());
+        });
+
+        // Detay penceresini Bootstrap'e bağımlı olmadan aç
+        const closeModal = modal => {
+            if (!modal) return;
+            modal.hidden = true;
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        };
+
+        page.addEventListener('click', event => {
+            const trigger = event.target.closest('[data-detail-target]');
+            if (trigger) {
+                const modal = document.getElementById(trigger.dataset.detailTarget);
+                if (!modal) return;
+                modal.hidden = false;
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                modal.querySelector('[data-close-detail]')?.focus();
+                return;
+            }
+
+            const closeButton = event.target.closest('[data-close-detail]');
+            if (closeButton) {
+                closeModal(closeButton.closest('.custom-detail-modal'));
+                return;
+            }
+
+            if (event.target.classList.contains('custom-detail-modal')) {
+                closeModal(event.target);
+            }
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                page.querySelectorAll('.custom-detail-modal:not([hidden])').forEach(closeModal);
+            }
+        });
+
+        // İptali geri alma onayı
+        page.querySelectorAll('.restore-form').forEach(form => {
+            form.addEventListener('submit', event => {
+                const confirmed = window.confirm(
+                    'Bu rezervasyonu yeniden aktifleştirmek istiyor musunuz?\n\n' +
+                    'Tarih ve müsaitlik kontrolleri yapılacak; uygunsa beklemede durumuna alınacaktır.'
+                );
+                if (!confirmed) event.preventDefault();
+            });
+        });
+
+        // İptal edilmiş rezervasyonu kalıcı silme onayı
+        page.querySelectorAll('.delete-form').forEach(form => {
+            form.addEventListener('submit', event => {
+                const confirmed = window.confirm(
+                    'Bu iptal edilmiş rezervasyonu kalıcı olarak silmek istediğinizden emin misiniz?\n\n' +
+                    'Bu işlem geri alınamaz ve kayıt veritabanından tamamen silinir.'
+                );
+                if (!confirmed) event.preventDefault();
+            });
+        });
+    })();
+</script>

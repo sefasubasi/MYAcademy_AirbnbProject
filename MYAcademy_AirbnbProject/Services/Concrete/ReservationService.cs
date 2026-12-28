@@ -60,6 +60,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
                 throw new Exception("Rezervasyon zaten iptal edilmiş.");
 
             reservation.ReservationStatus = "Cancelled";
+            reservation.CancelledDate = DateTime.UtcNow;
 
             await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id,reservation);
         }
@@ -164,7 +165,12 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
 
             reservation.ReservationStatus = status;
 
-            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id,reservation);
+            if (status == "Cancelled")
+            {
+                reservation.CancelledDate = DateTime.UtcNow;
+            }
+
+            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id, reservation);
         }
 
         private async Task<House> ValidateReservationAsync(CreateReservationDto dto,string reservationId = null)
@@ -224,5 +230,62 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             await _reservationCollection.UpdateOneAsync(filter, update);
         }
 
+     
+        public async Task<List<ResultReservationDto>> GetCancelledReservationsAsync()
+        {
+            var reservations = await GetAllReservationsAsync();
+
+            return reservations.Where(x => x.ReservationStatus == "Cancelled").OrderByDescending(x => x.CancelledDate).ToList();
+        }
+
+        public async Task RestoreCancelledReservationAsync(string id)
+        {
+            var reservation = await _reservationCollection.Find(x => x.ReservationId == id).FirstOrDefaultAsync();
+
+            if (reservation == null)
+                throw new Exception("Rezervasyon bulunamadı.");
+
+            if (reservation.ReservationStatus != "Cancelled")
+                throw new Exception("Bu rezervasyon iptal edilmiş durumda değil.");
+
+            if (reservation.CheckInDate.Date < DateTime.Today)
+                throw new Exception("Geçmiş tarihli rezervasyon yeniden aktifleştirilemez.");
+
+            if (reservation.CheckOutDate.Date <= DateTime.Today)
+                throw new Exception("Konaklama tarihi sona ermiş rezervasyon aktifleştirilemez.");
+
+            var house = await _houseCollection.Find(x => x.HouseId == reservation.HouseId).FirstOrDefaultAsync();
+
+            if (house == null || !house.IsActive || !house.IsPublished)
+                throw new Exception("Konaklama artık aktif veya yayında değil.");
+
+            if (reservation.GuestCount > house.GuestCapacity)
+                throw new Exception("Misafir sayısı konaklama kapasitesini aşıyor.");
+
+            var overlappingReservation = await _reservationCollection.Find(x =>
+                x.HouseId == reservation.HouseId &&
+                x.ReservationId != reservation.ReservationId &&
+                x.ReservationStatus != "Cancelled" &&
+                x.CheckInDate < reservation.CheckOutDate &&
+                x.CheckOutDate > reservation.CheckInDate
+            ).FirstOrDefaultAsync();
+
+            if (overlappingReservation != null)
+                throw new Exception("Bu tarihlerde konaklama başka bir rezervasyona ayrılmış.");
+
+            reservation.ReservationStatus = "Pending";
+            reservation.CancelledDate = null;
+
+            await _reservationCollection.ReplaceOneAsync(x => x.ReservationId == id,reservation);
+        }
+
+        public async Task PermanentlyDeleteCancelledReservationAsync(string id)
+        {
+            var filter = Builders<Reservation>.Filter.And(Builders<Reservation>.Filter.Eq(x => x.ReservationId, id),Builders<Reservation>.Filter.Eq(x => x.ReservationStatus, "Cancelled"));
+            var result = await _reservationCollection.DeleteOneAsync(filter);
+
+            if (result.DeletedCount == 0)
+                throw new Exception("İptal edilmiş rezervasyon bulunamadı.");
+        }
     }
 }

@@ -207,7 +207,8 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
         public async Task UpdateReviewStatusAsync(string id,string status,bool isActive)
         {
             var update = Builders<Review>.Update.Set(x => x.Status, status).Set(x => x.IsActive, isActive);
-);
+
+            await _ReviewCollection.UpdateOneAsync(x => x.ReviewId == id, update);
         }
 
     }

@@ -3,9 +3,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const revenueCanvas = document.getElementById('revenueChart');
     const reservationCanvas = document.getElementById('reservationChart');
 
-    if (!revenueCanvas || !reservationCanvas) {
-        return;
-    }
+    if (!revenueCanvas || !reservationCanvas) return;
 
     if (typeof Chart === 'undefined') {
         console.error('Chart.js yüklenemedi.');
@@ -15,29 +13,36 @@ document.addEventListener('DOMContentLoaded', function () {
     const getJsonData = function (elementId) {
         const element = document.getElementById(elementId);
 
-        if (!element) {
-            return [];
-        }
+        if (!element) return [];
 
         try {
-            return JSON.parse(element.textContent);
+            const data = JSON.parse(element.textContent);
+            return Array.isArray(data) ? data : [];
         } catch (error) {
             console.error(elementId + ' verisi okunamadı:', error);
             return [];
         }
     };
 
+    const formatCurrency = value =>
+        new Intl.NumberFormat('tr-TR', {
+            style: 'currency',
+            currency: 'TRY',
+            maximumFractionDigits: 0
+        }).format(value);
+
     const monthLabels = getJsonData('monthLabelsData');
     const monthlyRevenue = getJsonData('monthlyRevenueData');
     const statusLabels = getJsonData('statusLabelsData');
     const statusCounts = getJsonData('statusCountsData');
 
+    // Aylık gelir grafiği
     new Chart(revenueCanvas, {
         type: 'line',
         data: {
             labels: monthLabels,
             datasets: [{
-                label: 'Gelir (₺)',
+                label: 'Gelir',
                 data: monthlyRevenue,
                 borderColor: '#5479F7',
                 backgroundColor: 'rgba(84, 121, 247, 0.12)',
@@ -54,16 +59,26 @@ document.addEventListener('DOMContentLoaded', function () {
             plugins: {
                 legend: {
                     display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: context =>
+                            formatCurrency(context.parsed.y)
+                    }
                 }
             },
             scales: {
                 y: {
-                    beginAtZero: true
+                    beginAtZero: true,
+                    ticks: {
+                        callback: value => formatCurrency(value)
+                    }
                 }
             }
         }
     });
 
+    // Rezervasyon durum grafiği
     new Chart(reservationCanvas, {
         type: 'doughnut',
         data: {

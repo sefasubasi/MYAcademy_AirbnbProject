@@ -24,5 +24,7 @@
 
         public List<string> ReservationStatusLabels { get; set; } = new();
         public List<int> ReservationStatusCounts { get; set; } = new();
+
+
     }
 }

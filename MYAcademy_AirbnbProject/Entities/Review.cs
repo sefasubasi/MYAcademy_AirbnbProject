@@ -16,5 +16,7 @@ namespace MYAcademy_AirbnbProject.Entities
         public bool IsActive { get; set; } = true;
         public string Status { get; set; }
 
+
+
     }
 }

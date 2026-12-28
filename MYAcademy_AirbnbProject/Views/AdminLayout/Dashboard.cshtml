@@ -44,9 +44,9 @@
 
         .dashboard-page .dashboard-stats {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
         }
 
         .dashboard-page .stat-card {
@@ -66,28 +66,21 @@
             }
 
             .dashboard-page .stat-card .card-body {
-                padding: 20px;
+                padding: 14px 16px;
             }
 
         .dashboard-page .stat-label {
-            color: #7b8494;
-            font-size: 13px;
-            font-weight: 500;
-            margin-bottom: 10px;
+            font-size: 12px;
+            margin-bottom: 6px;
         }
 
         .dashboard-page .stat-value {
-            color: #263247;
-            font-size: 27px;
-            font-weight: 700;
-            margin-bottom: 6px;
-            line-height: 1.2;
+            font-size: 23px;
+            margin-bottom: 4px;
         }
 
         .dashboard-page .stat-note {
-            color: #929baa;
-            font-size: 12px;
-            margin-bottom: 0;
+            font-size: 11px;
         }
 
         .dashboard-page .dashboard-charts {
@@ -106,29 +99,34 @@
         }
 
             .dashboard-page .chart-card .card-body {
-                padding: 22px;
+                padding: 16px;
             }
 
         .dashboard-page .chart-title {
             color: #263247;
             font-size: 16px;
             font-weight: 600;
-            margin-bottom: 22px;
+            text-align: center;
+            width: 100%;
+            margin: 0 0 16px 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #edf0f4;
         }
 
         .dashboard-page .chart-container {
             position: relative;
             width: 100%;
-            height: 320px;
+            height: 230px;
         }
 
         .dashboard-page .reservation-container {
-            height: 320px;
+            height: 230px;
         }
+
 
     @@media (max-width: 1200px) {
         .dashboard-page .dashboard-stats {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
         }
 
         .dashboard-page .dashboard-charts {
@@ -136,10 +134,9 @@
         }
     }
 
-    @@media (max-width: 600px) {
+    @@media (max-width: 768px) {
         .dashboard-page .dashboard-stats {
-            grid-template-columns: 1fr;
-            gap: 12px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
         .dashboard-page .dashboard-heading {
@@ -408,6 +405,24 @@
                 <p class="stat-label">Toplam Gelir</p>
                 <h3 class="stat-value">@Model.TotalRevenue.ToString("N2") ₺</h3>
                 <p class="stat-note">Ödemesi alınan rezervasyonlar</p>
+            </div>
+        </div>
+
+        <!-- İptal Edilen Rezervasyon -->
+        <div class="card stat-card">
+            <div class="card-body">
+                <p class="stat-label">İptal Edilen Rezervasyon</p>
+                <h3 class="stat-value">@Model.CancelledReservations</h3>
+                <p class="stat-note">İptal edilmiş kayıtlar</p>
+            </div>
+        </div>
+
+        <!-- Doluluk Oranı -->
+        <div class="card stat-card">
+            <div class="card-body">
+                <p class="stat-label">Doluluk Oranı</p>
+                <h3 class="stat-value">%@Model.OccupancyRate.ToString("N1")</h3>
+                <p class="stat-note">Aktif ve yayındaki evler</p>
             </div>
         </div>
 
