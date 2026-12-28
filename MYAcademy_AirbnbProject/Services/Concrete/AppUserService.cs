@@ -16,22 +16,14 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
         private readonly IMongoCollection<House> _houseCollection;
         private readonly IMapper _mapper;
 
-        public AppUserService(
-            IOptions<MongoDbSettings> mongoDbSettings,
-            IMapper mapper)
+        public AppUserService(IOptions<MongoDbSettings> mongoDbSettings,IMapper mapper)
         {
             var mongoClient = new MongoClient(mongoDbSettings.Value.ConnectionString);
-            var mongoDatabase = mongoClient.GetDatabase(
-                mongoDbSettings.Value.DatabaseName);
+            var mongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);
 
-            _appUserCollection = mongoDatabase.GetCollection<AppUser>(
-                mongoDbSettings.Value.AppUserCollectionName);
-
-            _reservationCollection = mongoDatabase.GetCollection<Reservation>(
-                mongoDbSettings.Value.ReservationCollectionName);
-
-            _houseCollection = mongoDatabase.GetCollection<House>(
-                mongoDbSettings.Value.HouseCollectionName);
+            _appUserCollection = mongoDatabase.GetCollection<AppUser>(mongoDbSettings.Value.AppUserCollectionName);
+            _reservationCollection = mongoDatabase.GetCollection<Reservation>(mongoDbSettings.Value.ReservationCollectionName);
+            _houseCollection = mongoDatabase.GetCollection<House>(mongoDbSettings.Value.HouseCollectionName);
 
             _mapper = mapper;
         }
@@ -44,70 +36,24 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
 
         public async Task<List<CustomerListDto>> GetAllCustomersAsync()
         {
-            var users = await _appUserCollection
-                .Find(_ => true)
-                .ToListAsync();
-
-            var reservations = await _reservationCollection
-                .Find(_ => true)
-                .ToListAsync();
-
-            var houses = await _houseCollection
-                .Find(_ => true)
-                .ToListAsync();
-
+            var users = await _appUserCollection.Find(_ => true).ToListAsync();
+            var reservations = await _reservationCollection.Find(_ => true).ToListAsync();
+            var houses = await _houseCollection.Find(_ => true).ToListAsync();
             var now = DateTime.UtcNow;
 
             var customerList = users.Select(user =>
             {
-                var userReservations = reservations
-                    .Where(x => x.AppUserId == user.AppUserId)
-                    .Where(x =>
-                        x.CancelledDate == null &&
-                        !string.Equals(
-                            x.ReservationStatus,
-                            "Cancelled",
-                            StringComparison.OrdinalIgnoreCase) &&
-                        !string.Equals(
-                            x.ReservationStatus,
-                            "Canceled",
-                            StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-
-                var completedReservations = userReservations
-                .Where(x => x.CheckOutDate <= now)
-                .OrderByDescending(x => x.CheckOutDate)
-                .ToList();
-
+                var userReservations = reservations.Where(x => x.AppUserId == user.AppUserId).Where(x =>x.CancelledDate == null && !string.Equals(x.ReservationStatus,"Cancelled",StringComparison.OrdinalIgnoreCase) &&!string.Equals(x.ReservationStatus,"Canceled",StringComparison.OrdinalIgnoreCase)).ToList();
+                var completedReservations = userReservations.Where(x => x.CheckOutDate <= now).OrderByDescending(x => x.CheckOutDate).ToList();
                 var lastReservation = completedReservations.FirstOrDefault();
 
                 if (lastReservation == null)
-                {
-                    // Tamamlanmış konaklama yoksa devam eden veya yaklaşan rezervasyonu bul.
-                    lastReservation = userReservations
-                        .Where(x => x.CheckOutDate > now)
-                        .OrderBy(x => x.CheckInDate)
-                        .FirstOrDefault();
-                }
+                    lastReservation = userReservations.Where(x => x.CheckOutDate > now).OrderBy(x => x.CheckInDate).FirstOrDefault();
 
-                var lastHouse = lastReservation == null
-                    ? null
-                    : houses.FirstOrDefault(
-                        x => x.HouseId == lastReservation.HouseId);
-
-                var totalSpending = userReservations
-                    .Where(x => string.Equals(
-                        x.PaymentStatus,
-                        "Paid",
-                        StringComparison.OrdinalIgnoreCase))
-                    .Sum(x => x.TotalPrice);
-
+                var lastHouse = lastReservation == null ? null : houses.FirstOrDefault(x => x.HouseId == lastReservation.HouseId);
+                var totalSpending = userReservations.Where(x => string.Equals(x.PaymentStatus,"Paid", StringComparison.OrdinalIgnoreCase)).Sum(x => x.TotalPrice);
                 var reservationCount = userReservations.Count;
-
-                var customerSegment =
-                    totalSpending >= 50000 || reservationCount >= 5
-                        ? "VIP"
-                        : "Standart";
+                var customerSegment =totalSpending >= 50000 || reservationCount >= 5 ? "VIP": "Standart";
 
                 return new CustomerListDto
                 {

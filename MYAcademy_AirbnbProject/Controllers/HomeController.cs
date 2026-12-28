@@ -12,11 +12,7 @@ namespace MYAcademy_AirbnbProject.Controllers
         private readonly IReviewService _reviewService;
         private readonly ICategoryService _categoryService;
 
-        public HomeController(
-            IHouseService houseService,
-            IDistrictService districtService,
-            IReviewService reviewService,
-            ICategoryService categoryService)
+        public HomeController(IHouseService houseService,IDistrictService districtService,IReviewService reviewService,ICategoryService categoryService)
         {
             _houseService = houseService;
             _districtService = districtService;
@@ -33,47 +29,17 @@ namespace MYAcademy_AirbnbProject.Controllers
             var reviewCountTask = _reviewService.GetPublishedReviewCountAsync();
             var categoriesTask = _categoryService.GetAllCategoriesAsync();
 
-            await Task.WhenAll(
-                housesTask,
-                districtsTask,
-                reviewsTask,
-                averageRatingTask,
-                reviewCountTask,
-                categoriesTask);
+            await Task.WhenAll(housesTask,districtsTask,reviewsTask,averageRatingTask,reviewCountTask,categoriesTask);
 
-            var houses = (await housesTask)
-                .Where(x => x.IsActive && x.IsPublished && x.IsFeatured)
-                .OrderByDescending(x => x.CreatedDate)
-                .Take(6)
-                .ToList();
+            var houses = (await housesTask).Where(x => x.IsActive && x.IsPublished && x.IsFeatured).OrderByDescending(x => x.CreatedDate).Take(6).ToList();
+            var allActiveDistricts = (await districtsTask).Where(x => x.IsActive).OrderBy(x => x.CityName).ThenBy(x => x.DistrictName).ToList();
 
-            var allActiveDistricts = (await districtsTask)
-                .Where(x => x.IsActive)
-                .OrderBy(x => x.CityName)
-                .ThenBy(x => x.DistrictName)
-                .ToList();
-
-            // Arama combobox'ı için tüm aktif ilçeler
             ViewBag.Districts = allActiveDistricts;
 
-            // Ana sayfada gösterilecek öne çıkan bölgeler
-            var districts = allActiveDistricts
-                .Where(x => x.IsFeatured)
-                .OrderBy(x => x.FeaturedOrder)
-                .Take(6)
-                .ToList();
+            var districts = allActiveDistricts.Where(x => x.IsFeatured).OrderBy(x => x.FeaturedOrder).Take(6).ToList();
+            var reviews = (await reviewsTask).Where(x => x.IsActive && x.Status == "Onaylandı").OrderByDescending(x => x.CreatedDate).Take(6).ToList();
 
-
-            var reviews = (await reviewsTask)
-                .Where(x => x.IsActive && x.Status == "Onaylandı")
-                .OrderByDescending(x => x.CreatedDate)
-                .Take(6)
-                .ToList();
-
-            ViewBag.Categories = (await categoriesTask)
-                .Where(x => x.IsActive)
-                .OrderBy(x => x.CategoryName)
-                .ToList();
+            ViewBag.Categories = (await categoriesTask).Where(x => x.IsActive).OrderBy(x => x.CategoryName).ToList();
 
             var model = new HomePageViewModel
             {
