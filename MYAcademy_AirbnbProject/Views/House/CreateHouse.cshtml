@@ -244,6 +244,7 @@
         border-radius: 10px;
         background: var(--surface, #fff);
     }
+
     .hu-gallery-head {
         display: flex;
         align-items: center;
@@ -251,16 +252,19 @@
         gap: 12px;
         margin-bottom: 12px;
     }
-    .hu-gallery-head strong {
-        color: var(--text, #253044);
-        font-size: 13px;
-    }
-    .hu-gallery-head span {
-        display: block;
-        margin-top: 4px;
-        color: var(--muted, #7b8494);
-        font-size: 11px;
-    }
+
+        .hu-gallery-head strong {
+            color: var(--text, #253044);
+            font-size: 13px;
+        }
+
+        .hu-gallery-head span {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted, #7b8494);
+            font-size: 11px;
+        }
+
     .hu-gallery-add {
         display: inline-flex;
         align-items: center;
@@ -275,15 +279,18 @@
         cursor: pointer;
         white-space: nowrap;
     }
-    .hu-gallery-add:hover {
-        border-color: var(--accent-dark, #c18a28);
-        color: var(--accent-dark, #c18a28);
-    }
+
+        .hu-gallery-add:hover {
+            border-color: var(--accent-dark, #c18a28);
+            color: var(--accent-dark, #c18a28);
+        }
+
     .hu-gallery-list {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
     }
+
     .hu-gallery-item {
         display: flex;
         align-items: center;
@@ -294,6 +301,7 @@
         border-radius: 9px;
         background: #fbfcfd;
     }
+
     .hu-gallery-thumb {
         width: 66px;
         height: 56px;
@@ -302,6 +310,7 @@
         object-fit: cover;
         background: #e9edf2;
     }
+
     .hu-gallery-input {
         min-width: 0;
         flex: 1;
@@ -315,10 +324,12 @@
         font-size: 11px;
         outline: none;
     }
-    .hu-gallery-input:focus {
-        border-color: var(--accent-dark, #c18a28);
-        box-shadow: 0 0 0 3px rgba(193,138,40,.10);
-    }
+
+        .hu-gallery-input:focus {
+            border-color: var(--accent-dark, #c18a28);
+            box-shadow: 0 0 0 3px rgba(193,138,40,.10);
+        }
+
     .hu-gallery-remove {
         display: grid;
         place-items: center;
@@ -331,10 +342,12 @@
         color: #b94b43;
         cursor: pointer;
     }
-    .hu-gallery-remove:hover {
-        background: #fff4f2;
-        border-color: #e7b8b2;
-    }
+
+        .hu-gallery-remove:hover {
+            background: #fff4f2;
+            border-color: #e7b8b2;
+        }
+
     .hu-gallery-empty {
         grid-column: 1 / -1;
         padding: 18px;
@@ -344,11 +357,17 @@
         font-size: 11px;
         text-align: center;
     }
-    @@media (max-width: 650px) {
-        .hu-gallery-list { grid-template-columns: 1fr; }
-        .hu-gallery-head { align-items: flex-start; flex-direction: column; }
-    }
 
+    @@media (max-width: 650px) {
+        .hu-gallery-list {
+            grid-template-columns: 1fr;
+        }
+
+        .hu-gallery-head {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
 </style>
 
 <div class="hu-page">
@@ -402,6 +421,37 @@
                                       rows="4"></textarea>
                         </div>
 
+                    </div>
+                </div>
+
+                <div class="hu-section">
+                    <div class="hu-section-title">Çeviriler</div>
+
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+                        <button type="button" id="translateHouseButton" class="hu-btn hu-btn-primary">
+                            <i class="fas fa-language" style="margin-right:8px;"></i>
+                            AI ile İngilizce ve Almanca Çevir
+                        </button>
+                        <span class="hu-help">Önce Türkçe başlık ve açıklamayı girin. Oluşan çevirileri kaydetmeden önce kontrol edebilirsiniz.</span>
+                    </div>
+
+                    <div class="hu-grid">
+                        <div class="hu-field">
+                            <label asp-for="TitleEn" class="hu-label">İngilizce Başlık</label>
+                            <input asp-for="TitleEn" class="hu-control" />
+                        </div>
+                        <div class="hu-field">
+                            <label asp-for="TitleDe" class="hu-label">Almanca Başlık</label>
+                            <input asp-for="TitleDe" class="hu-control" />
+                        </div>
+                        <div class="hu-field">
+                            <label asp-for="DescriptionEn" class="hu-label">İngilizce Açıklama</label>
+                            <textarea asp-for="DescriptionEn" class="hu-control" rows="4"></textarea>
+                        </div>
+                        <div class="hu-field">
+                            <label asp-for="DescriptionDe" class="hu-label">Almanca Açıklama</label>
+                            <textarea asp-for="DescriptionDe" class="hu-control" rows="4"></textarea>
+                        </div>
                     </div>
                 </div>
 
@@ -563,7 +613,7 @@
                                     <input type="checkbox"
                                            name="AmenityIds"
                                            value="@amenity.AmenityId"
-                                           @(Model.AmenityIds != null && Model.AmenityIds.Contains((string)amenity.AmenityId) ? "checked" : "") />
+                                    @(Model.AmenityIds != null && Model.AmenityIds.Contains((string)amenity.AmenityId) ? "checked" : "") />
                                     <span>
                                         @if (!string.IsNullOrWhiteSpace((string)amenity.Icon))
                                         {
@@ -709,3 +759,65 @@
         showGalleryEmpty();
     });
 </script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const translateButton = document.getElementById("translateHouseButton");
+        const titleInput = document.getElementById("Title");
+        const descriptionInput = document.getElementById("Description");
+        const form = translateButton?.closest("form");
+
+        if (!(translateButton instanceof HTMLButtonElement) ||
+            !(titleInput instanceof HTMLInputElement) ||
+            !(descriptionInput instanceof HTMLTextAreaElement) ||
+            !(form instanceof HTMLFormElement)) {
+            return;
+        }
+
+        translateButton.addEventListener("click", async function () {
+            const title = titleInput.value.trim();
+            const description = descriptionInput.value.trim();
+
+            if (!title || !description) {
+                alert("Lütfen önce Türkçe başlık ve açıklama alanlarını doldurun.");
+                return;
+            }
+
+            const tokenInput = form.querySelector('input[name="__RequestVerificationToken"]');
+            const originalText = translateButton.innerHTML;
+            translateButton.disabled = true;
+            translateButton.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:8px;"></i>Çeviriliyor...';
+
+            try {
+                const headers = { "Content-Type": "application/json" };
+                if (tokenInput instanceof HTMLInputElement) {
+                    headers["RequestVerificationToken"] = tokenInput.value;
+                }
+
+                const response = await fetch("/Translation/TranslateHouse", {
+                    method: "POST",
+                    headers: headers,
+                    body: JSON.stringify({ title: title, description: description })
+                });
+
+                const result = await response.json();
+                if (!response.ok || !result.success || !result.data) {
+                    throw new Error(result.message || "Çeviri işlemi başarısız oldu.");
+                }
+
+                document.getElementById("TitleEn").value = result.data.titleEn || "";
+                document.getElementById("DescriptionEn").value = result.data.descriptionEn || "";
+                document.getElementById("TitleDe").value = result.data.titleDe || "";
+                document.getElementById("DescriptionDe").value = result.data.descriptionDe || "";
+
+                alert("İngilizce ve Almanca çeviriler oluşturuldu. Kaydetmeden önce kontrol edebilirsiniz.");
+            } catch (error) {
+                alert(error.message || "Çeviri sırasında bir hata oluştu.");
+            } finally {
+                translateButton.disabled = false;
+                translateButton.innerHTML = originalText;
+            }
+        });
+    });
+</script>
+

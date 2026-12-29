@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="About" xml:space="preserve"><value>Über uns</value></data>
+  <data name="Add" xml:space="preserve"><value>Hinzufügen</value></data>
+  <data name="Amenities" xml:space="preserve"><value>Ausstattung</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Categories" xml:space="preserve"><value>Kategorien</value></data>
+  <data name="CheckIn" xml:space="preserve"><value>Anreise</value></data>
+  <data name="CheckOut" xml:space="preserve"><value>Abreise</value></data>
+  <data name="Contact" xml:space="preserve"><value>Kontakt</value></data>
+  <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Destinations" xml:space="preserve"><value>Reiseziele</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Error" xml:space="preserve"><value>Fehler</value></data>
+  <data name="Explore" xml:space="preserve"><value>Entdecken</value></data>
+  <data name="Guests" xml:space="preserve"><value>Gäste</value></data>
+  <data name="Home" xml:space="preserve"><value>Startseite</value></data>
+  <data name="Login" xml:space="preserve"><value>Anmelden</value></data>
+  <data name="Price" xml:space="preserve"><value>Preis</value></data>
+  <data name="Rating" xml:space="preserve"><value>Bewertung</value></data>
+  <data name="RequiredField" xml:space="preserve"><value>Dieses Feld ist erforderlich.</value></data>
+  <data name="Reserve" xml:space="preserve"><value>Jetzt buchen</value></data>
+  <data name="Reviews" xml:space="preserve"><value>Bewertungen</value></data>
+  <data name="Save" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Search" xml:space="preserve"><value>Suchen</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Wohin möchten Sie reisen?</value></data>
+  <data name="Stays" xml:space="preserve"><value>Unterkünfte</value></data>
+  <data name="Success" xml:space="preserve"><value>Der Vorgang war erfolgreich.</value></data>
+  <data name="Update" xml:space="preserve"><value>Aktualisieren</value></data>
+  <data name="HeroEyebrow" xml:space="preserve"><value>ENTDECKEN SIE EINEN ORT, DER ZU IHNEN PASST</value></data>
+  <data name="HeroTitle" xml:space="preserve"><value>Ihre nächste Geschichte beginnt hier.</value></data>
+  <data name="HeroDescription" xml:space="preserve"><value>Entdecken Sie passende Unterkünfte, erkunden Sie neue Orte und sammeln Sie unvergessliche Erinnerungen.</value></data>
+  <data name="WhereTo" xml:space="preserve"><value>Wohin möchten Sie reisen?</value></data>
+  <data name="AllDestinations" xml:space="preserve"><value>Alle Reiseziele</value></data>
+  <data name="DestinationSearchPlaceholder" xml:space="preserve"><value>Region oder Stadt suchen</value></data>
+  <data name="AllStaysDescription" xml:space="preserve"><value>Entdecken Sie passende Unterkünfte.</value></data>
+  <data name="DestinationNotFound" xml:space="preserve"><value>Kein passendes Reiseziel gefunden.</value></data>
+  <data name="CheckInDate" xml:space="preserve"><value>Anreisedatum</value></data>
+  <data name="CheckOutDate" xml:space="preserve"><value>Abreisedatum</value></data>
+  <data name="Guest" xml:space="preserve"><value>Gast</value></data>
+  <data name="GuestCount" xml:space="preserve"><value>Anzahl der Gäste</value></data>
+  <data name="PersonUnit" xml:space="preserve"><value>Personen</value></data>
+  <data name="CuratedPlaces" xml:space="preserve"><value>SORGFÄLTIG AUSGEWÄHLTE UNTERKÜNFTE</value></data>
+  <data name="FeaturedTitle" xml:space="preserve"><value>Unsere Empfehlungen für Sie</value></data>
+  <data name="FeaturedDescription" xml:space="preserve"><value>Entdecken Sie besondere Unterkünfte, die Komfort und Lage vereinen.</value></data>
+  <data name="AllStays" xml:space="preserve"><value>Alle Unterkünfte</value></data>
+  <data name="Featured" xml:space="preserve"><value>Empfohlen</value></data>
+  <data name="BedroomUnit" xml:space="preserve"><value>Schlafzimmer</value></data>
+  <data name="NightUnit" xml:space="preserve"><value>Nacht</value></data>
+  <data name="StayDescriptionFallback" xml:space="preserve"><value>Ein komfortabler und angenehmer Aufenthalt erwartet Sie.</value></data>
+  <data name="NoFeaturedStays" xml:space="preserve"><value>Noch keine empfohlenen Unterkünfte vorhanden.</value></data>
+  <data name="NoFeaturedDescription" xml:space="preserve"><value>Neue Unterkünfte werden hier angezeigt, sobald sie hinzugefügt wurden.</value></data>
+  <data name="CategoryEyebrow" xml:space="preserve"><value>FINDEN SIE IHRE PASSENDE UNTERKUNFT</value></data>
+  <data name="CategoryTitle" xml:space="preserve"><value>Unterkunftskategorien</value></data>
+  <data name="CategoryDescription" xml:space="preserve"><value>Wählen Sie eine Kategorie passend zu Ihrem Reisestil und beginnen Sie Ihre Entdeckung.</value></data>
+  <data name="AllCategories" xml:space="preserve"><value>Alle Kategorien</value></data>
+  <data name="CategoryDescriptionFallback" xml:space="preserve"><value>Entdecken Sie Unterkünfte in dieser Kategorie.</value></data>
+  <data name="NoCategories" xml:space="preserve"><value>Noch keine Kategorien vorhanden.</value></data>
+  <data name="NoCategoriesDescription" xml:space="preserve"><value>Kategorien werden hier angezeigt, sobald sie hinzugefügt wurden.</value></data>
+  <data name="DestinationsEyebrow" xml:space="preserve"><value>ENTDECKEN SIE NEUE ORTE</value></data>
+  <data name="DestinationsTitle" xml:space="preserve"><value>Beliebte Reiseziele</value></data>
+  <data name="DestinationsDescription" xml:space="preserve"><value>Entdecken Sie inspirierende Reiseziele für Ihre nächste Reise.</value></data>
+  <data name="StaysUnit" xml:space="preserve"><value>Unterkünfte</value></data>
+  <data name="NoDestinations" xml:space="preserve"><value>Noch keine Reiseziele vorhanden.</value></data>
+  <data name="NoDestinationsDescription" xml:space="preserve"><value>Reiseziele werden hier angezeigt, sobald sie hinzugefügt wurden.</value></data>
+  <data name="StayoraEditorialBadge" xml:space="preserve"><value>DAS STAYORA-ERLEBNIS</value></data>
+  <data name="EditorialEyebrow" xml:space="preserve"><value>MEHR ALS NUR EINE UNTERKUNFT</value></data>
+  <data name="EditorialTitle" xml:space="preserve"><value>Orte, an denen Sie sich wie zu Hause fühlen.</value></data>
+  <data name="EditorialDescription" xml:space="preserve"><value>Entdecken Sie mit Stayora neue Orte und genießen Sie Komfort, Vertrauen und Erlebnisse, die zu Ihnen passen.</value></data>
+  <data name="EditorialPointOne" xml:space="preserve"><value>Sorgfältig ausgewählte Unterkunftsmöglichkeiten</value></data>
+  <data name="EditorialPointTwo" xml:space="preserve"><value>Passende Reiseziele ganz einfach entdecken</value></data>
+  <data name="EditorialPointThree" xml:space="preserve"><value>Komfort und Leichtigkeit auf jeder Reise</value></data>
+  <data name="EditorialImageAlt" xml:space="preserve"><value>Eine Unterkunft inmitten der Natur</value></data>
+  <data name="GuestExperiences" xml:space="preserve"><value>GÄSTEERFAHRUNGEN</value></data>
+  <data name="ApprovedReviews" xml:space="preserve"><value>Freigegebene Bewertungen</value></data>
+  <data name="ReviewsTitle" xml:space="preserve"><value>Was sagen unsere Gäste?</value></data>
+  <data name="NoReviews" xml:space="preserve"><value>Noch keine Bewertungen vorhanden.</value></data>
+  <data name="NoReviewsDescription" xml:space="preserve"><value>Die ersten Bewertungen werden hier angezeigt.</value></data>
+  <data name="CheckoutAfterCheckin" xml:space="preserve"><value>Das Abreisedatum muss nach dem Anreisedatum liegen.</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>Stayora | Entdecken Sie Ihre Unterkunft</value></data>
+<data name="GuestUnit" xml:space="preserve"><value>Gäste</value></data><data name="StaysHeading"><value>Unterkünfte entdecken</value></data><data name="StaysIntro"><value>Finden Sie eine passende Unterkunft und entdecken Sie neue Orte.</value></data><data name="FeaturedSelection"><value>STAYORA AUSWAHL</value></data><data name="Filters"><value>Filter</value></data><data name="CustomizeStay"><value>Gestalten Sie Ihren Aufenthalt</value></data><data name="ClearFilters"><value>Filter zurücksetzen</value></data><data name="LocationCategory"><value>Standort und Kategorie</value></data><data name="District"><value>Bezirk</value></data><data name="AllDistricts"><value>Alle Bezirke</value></data><data name="Category"><value>Kategorie</value></data><data name="PriceGuests"><value>Preis und Gäste</value></data><data name="NightlyPriceRange"><value>Preisspanne pro Nacht</value></data><data name="Minimum"><value>Minimum</value></data><data name="Maximum"><value>Maximum</value></data><data name="GuestCountLabel"><value>Anzahl der Gäste</value></data><data name="HowManyPeople"><value>Wie viele Personen?</value></data><data name="DateRating"><value>Datum und Bewertung</value></data><data name="CheckInDateLabel"><value>Anreisedatum</value></data><data name="CheckOutDateLabel"><value>Abreisedatum</value></data><data name="MinimumGuestRating"><value>Mindestbewertung</value></data><data name="AllRatings"><value>Alle Bewertungen</value></data><data name="Points3"><value>3+ Punkte</value></data><data name="Points4"><value>4+ Punkte</value></data><data name="Points45"><value>4,5+ Punkte</value></data><data name="StayAmenities"><value>Ausstattung</value></data><data name="ShowResults"><value>Ergebnisse anzeigen</value></data><data name="ClearAllFilters"><value>Alle Filter zurücksetzen</value></data><data name="StaysFound"><value>Unterkünfte gefunden</value></data><data name="Newest"><value>Neueste</value></data><data name="PriceAscending"><value>Preis: aufsteigend</value></data><data name="PriceDescending"><value>Preis: absteigend</value></data><data name="HighestRating"><value>Höchste Bewertung</value></data><data name="UnspecifiedArea"><value>Gebiet nicht angegeben</value></data><data name="NewListing"><value>Neu</value></data><data name="PerNight"><value>pro Nacht</value></data><data name="Person"><value>Personen</value></data><data name="ViewStay"><value>Unterkunft ansehen</value></data><data name="NoStayFoundTitle"><value>Keine Unterkünfte entsprechen Ihren Kriterien</value></data><data name="NoStayFoundText"><value>Passen Sie Ihre Filter an.</value></data><data name="AdminPanel"><value>Administrationsbereich</value></data><data name="CollapseMenu"><value>Menü einklappen</value></data><data name="SearchPages"><value>Seiten durchsuchen</value></data><data name="QuickSearch"><value>Schnellsuche...</value></data><data name="Notifications"><value>Benachrichtigungen</value></data><data name="SystemAdministrator"><value>Systemadministrator</value></data><data name="Language"><value>Sprache</value></data><data name="AdminMenu"><value>Administrationsmenü</value></data><data name="General"><value>Allgemein</value></data><data name="Dashboard"><value>Dashboard</value></data><data name="ReservationManagement"><value>Reservierungsverwaltung</value></data><data name="Calendar"><value>Kalender</value></data><data name="CancelledReservations"><value>Stornierte Reservierungen</value></data><data name="AccommodationManagement"><value>Unterkunftsverwaltung</value></data><data name="Cities"><value>Städte</value></data><data name="Districts"><value>Bezirke</value></data><data name="CustomerManagement"><value>Kundenverwaltung</value></data><data name="Customers"><value>Kunden</value></data><data name="System"><value>System</value></data><data name="Settings"><value>Einstellungen</value></data><data name="Logout"><value>Abmelden</value></data><data name="DashboardOverview"><value>Ein Überblick über das Stayora-Administrationspanel.</value></data><data name="TotalReservations"><value>Reservierungen insgesamt</value></data><data name="AllReservations"><value>Alle Reservierungen</value></data><data name="TotalCustomers"><value>Kunden insgesamt</value></data><data name="Active"><value>Aktiv</value></data><data name="Published"><value>Veröffentlicht</value></data><data name="TotalHouses"><value>Unterkünfte insgesamt</value></data><data name="TotalRevenue"><value>Gesamtumsatz</value></data><data name="PaidReservations"><value>Bezahlte Reservierungen</value></data><data name="CancelledRecords"><value>Stornierte Einträge</value></data><data name="OccupancyRate"><value>Auslastung</value></data><data name="ActivePublishedHouses"><value>Aktive und veröffentlichte Unterkünfte</value></data><data name="PendingReservations"><value>Ausstehende Reservierungen</value></data><data name="AwaitingAction"><value>Wartet auf Bearbeitung</value></data><data name="ApprovedReservations"><value>Bestätigte Reservierungen</value></data><data name="ApprovedRecords"><value>Bestätigte Einträge</value></data><data name="AverageRating"><value>Durchschnittliche Bewertung</value></data><data name="ReviewsCount"><value>Bewertungen</value></data><data name="CompletedReservations"><value>Abgeschlossene Reservierungen</value></data><data name="CompletedTransactions"><value>Abgeschlossene Vorgänge</value></data><data name="MonthlyRevenue"><value>Monatsumsatz</value></data><data name="ReservationStatuses"><value>Reservierungsstatus</value></data><data name="Pending"><value>Ausstehend</value></data><data name="Approved"><value>Bestätigt</value></data><data name="Completed"><value>Abgeschlossen</value></data><data name="Cancelled"><value>Storniert</value></data><data name="Amenity_SwimmingPool"><value>Schwimmbad</value></data><data name="Amenity_Garden"><value>Garten</value></data><data name="Amenity_BBQArea"><value>Grillbereich</value></data><data name="Amenity_Heating"><value>Heizung</value></data><data name="AboutStay" xml:space="preserve"><value>Über diese Unterkunft</value></data><data name="Bathroom" xml:space="preserve"><value>Badezimmer</value></data><data name="Bed" xml:space="preserve"><value>Bett</value></data><data name="Bedroom" xml:space="preserve"><value>Schlafzimmer</value></data><data name="GuestCapacity" xml:space="preserve"><value>Gästekapazität</value></data><data name="GuestReviews" xml:space="preserve"><value>Gästebewertungen</value></data><data name="HomeBreadcrumb" xml:space="preserve"><value>Startseite</value></data><data name="LocationAddress" xml:space="preserve"><value>Standort und Adresse</value></data><data name="MakeReservation" xml:space="preserve"><value>Reservierung vornehmen</value></data><data name="NoAmenities" xml:space="preserve"><value>Es wurden noch keine Ausstattungsmerkmale hinzugefügt.</value></data><data name="NoRatingYet" xml:space="preserve"><value>Noch keine Bewertungen</value></data><data name="NoReviewsYet" xml:space="preserve"><value>Es wurden noch keine Bewertungen abgegeben.</value></data><data name="PerNightSlash" xml:space="preserve"><value>/ Nacht</value></data><data name="PhotoCount" xml:space="preserve"><value>Fotos</value></data><data name="ReservationLater" xml:space="preserve"><value>Sie können Ihre Reservierung im nächsten Schritt abschließen.</value></data><data name="ReviewCountSuffix" xml:space="preserve"><value>Bewertungen</value></data><data name="SimilarStays" xml:space="preserve"><value>Ähnliche Unterkünfte</value></data><data name="StayArea" xml:space="preserve"><value>Wohnfläche</value></data><data name="StaysBreadcrumb" xml:space="preserve"><value>Unterkünfte</value></data><data name="ViewStayAction" xml:space="preserve"><value>Unterkunft ansehen</value></data><data name="WhatThisStayOffers" xml:space="preserve"><value>Was diese Unterkunft bietet</value></data><data name="Amenity_AirConditioning" xml:space="preserve"><value>Klimaanlage</value></data><data name="Amenity_Balcony" xml:space="preserve"><value>Balkon</value></data><data name="Amenity_FreeParking" xml:space="preserve"><value>Kostenloser Parkplatz</value></data><data name="Amenity_Jacuzzi" xml:space="preserve"><value>Whirlpool</value></data><data name="Amenity_Kitchen" xml:space="preserve"><value>Küche</value></data><data name="Amenity_PetFriendly" xml:space="preserve"><value>Haustierfreundlich</value></data><data name="Amenity_Pool" xml:space="preserve"><value>Pool</value></data><data name="Amenity_SeaView" xml:space="preserve"><value>Meerblick</value></data><data name="Amenity_Security" xml:space="preserve"><value>24/7-Sicherheit</value></data><data name="Amenity_TV" xml:space="preserve"><value>Fernseher</value></data><data name="Amenity_WashingMachine" xml:space="preserve"><value>Waschmaschine</value></data><data name="Amenity_Wifi" xml:space="preserve"><value>WLAN</value></data></root>

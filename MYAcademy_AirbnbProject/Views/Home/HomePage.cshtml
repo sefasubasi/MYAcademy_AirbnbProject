@@ -1,11 +1,9 @@
-﻿@model MYAcademy_AirbnbProject.Models.HomePageViewModel
+@model MYAcademy_AirbnbProject.Models.HomePageViewModel
 @using MYAcademy_AirbnbProject.Dtos.CategoryDtos
 @using MYAcademy_AirbnbProject.Dtos.DistrictDtos
+@using Microsoft.Extensions.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<MYAcademy_AirbnbProject.SharedResource> Localizer
 
-@{
-    ViewData["Title"] = "Stayora | Size özel konaklama deneyimleri";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-}
 
 <main class="stayora-home">
     <!-- HERO -->
@@ -13,26 +11,26 @@
         <div class="st-hero-bg"></div>
         <div class="st-container st-hero-inner">
             <div class="st-hero-copy">
-                <span class="st-kicker"><i></i> TÜRKİYE'NİN DÖRT BİR YANINDA SEÇKİN KONAKLAMALAR</span>
-                <h1>Bir sonraki hikâyeniz<br /><em>burada başlıyor.</em></h1>
-                <p>Şehrin kalbinden doğanın sessizliğine, size iyi gelecek konaklamaları keşfedin.</p>
+                <span class="st-kicker"><i></i> @Localizer["HeroEyebrow"]</span>
+                <h1>@Localizer["HeroTitle"]</h1>
+                <p>@Localizer["HeroDescription"]</p>
             </div>
 
             @{
                 var searchableDistricts = ViewBag.Districts as List<ResultDistrictDto> ?? new List<ResultDistrictDto>();
             }
-            <form class="st-search" asp-controller="Explore" asp-action="Stays" method="get" id="homeSearchForm">
+            <form class="st-search" asp-controller="Explore" asp-action="Stays" method="get" id="homeSearchForm" data-checkout-error="@Localizer["CheckoutAfterCheckin"]">
                 <div class="st-search-field st-search-destination">
                     <span class="st-field-icon"><i class="fa-solid fa-location-dot"></i></span>
                     <div class="st-field-content st-destination-content">
-                        <strong>Nereye?</strong>
+                        <strong>@Localizer["WhereTo"]</strong>
                         <input type="hidden" name="districtId" id="homeDistrictId" value="" />
                         <button type="button"
                                 class="st-destination-trigger"
                                 id="destinationTrigger"
                                 aria-expanded="false"
                                 aria-controls="destinationMenu">
-                            <span id="destinationLabel">Tüm bölgeler</span>
+                            <span id="destinationLabel">@Localizer["AllDestinations"]</span>
                             <i class="fa-solid fa-chevron-down"></i>
                         </button>
 
@@ -40,13 +38,13 @@
                             <div class="st-destination-search">
                                 <i class="fa-solid fa-magnifying-glass"></i>
                                 <input type="search" id="destinationSearch"
-                                       placeholder="Şehir veya ilçe ara..." autocomplete="off" />
+                                       placeholder="@Localizer["DestinationSearchPlaceholder"]" autocomplete="off" />
                             </div>
-                            <div class="st-destination-options" id="destinationOptions">
+                            <div class="st-destination-options" id="destinationOptions" data-all-destinations="@Localizer["AllDestinations"]">
                                 <button type="button" class="st-destination-option selected"
-                                        data-value="" data-label="Tüm bölgeler">
+                                        data-value="" data-label="@Localizer["AllDestinations"]">
                                     <span class="st-option-icon"><i class="fa-solid fa-earth-europe"></i></span>
-                                    <span class="st-option-copy"><strong>Tüm bölgeler</strong><small>Bütün konaklama yerlerini göster</small></span>
+                                    <span class="st-option-copy"><strong>@Localizer["AllDestinations"]</strong><small>@Localizer["AllStaysDescription"]</small></span>
                                     <i class="fa-solid fa-check st-option-check"></i>
                                 </button>
 
@@ -71,7 +69,7 @@
                                         }
                                     </div>
                                 }
-                                <div class="st-no-destination" id="noDestination">Aradığınız şehir veya ilçe bulunamadı.</div>
+                                <div class="st-no-destination" id="noDestination">@Localizer["DestinationNotFound"]</div>
                             </div>
                         </div>
                     </div>
@@ -79,37 +77,37 @@
                 <label class="st-search-field">
                     <span class="st-field-icon">↗</span>
                     <span class="st-field-content">
-                        <strong>Giriş</strong>
-                        <input type="date" name="checkInDate" id="homeCheckIn" min="@DateTime.Today.ToString("yyyy-MM-dd")" aria-label="Giriş tarihi" />
+                        <strong>@Localizer["CheckIn"]</strong>
+                        <input type="date" name="checkInDate" id="homeCheckIn" min="@DateTime.Today.ToString("yyyy-MM-dd")" aria-label="@Localizer["CheckInDate"]" />
                     </span>
                 </label>
                 <label class="st-search-field">
                     <span class="st-field-icon">↙</span>
                     <span class="st-field-content">
-                        <strong>Çıkış</strong>
-                        <input type="date" name="checkOutDate" id="homeCheckOut" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" aria-label="Çıkış tarihi" />
+                        <strong>@Localizer["CheckOut"]</strong>
+                        <input type="date" name="checkOutDate" id="homeCheckOut" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" aria-label="@Localizer["CheckOutDate"]" />
                     </span>
                 </label>
                 <label class="st-search-field">
                     <span class="st-field-icon">♙</span>
                     <span class="st-field-content">
-                        <strong>Misafir</strong>
-                        <select name="guestCount" aria-label="Misafir sayısı">
-                            <option value="">Misafir sayısı</option>
+                        <strong>@Localizer["Guest"]</strong>
+                        <select name="guestCount" aria-label="@Localizer["GuestCount"]">
+                            <option value="">@Localizer["GuestCount"]</option>
                             @for (var i = 1; i <= 10; i++)
                             {
-                                <option value="@i">@i kişi</option>
+                                <option value="@i">@i @Localizer["PersonUnit"]</option>
                             }
                         </select>
                     </span>
                 </label>
-                <button type="submit" class="st-search-submit"><span>⌕</span> <b>Konaklama Ara</b></button>
+                <button type="submit" class="st-search-submit"><span>⌕</span> <b>@Localizer["SearchStays"]</b></button>
             </form>
 
             <div class="st-hero-foot">
-                <span>ÖZENLE SEÇİLMİŞ YERLER</span>
+                <span>@Localizer["CuratedPlaces"]</span>
                 <span class="st-hero-foot-line"></span>
-                <a href="#destinasyonlar">KEŞFETMEYE BAŞLA <span>↓</span></a>
+                <a href="#destinasyonlar">@Localizer["DiscoverStart"] <span>↓</span></a>
             </div>
         </div>
     </section>
@@ -119,12 +117,12 @@
         <div class="st-container">
             <div class="st-section-head">
                 <div>
-                    <span class="st-overline">STAYORA SEÇKİSİ</span>
-                    <h2>Size özel, <em>özenle seçilmiş</em><br class="st-desktop" /> konaklamalar.</h2>
+                    <span class="st-overline">@Localizer["FeaturedSelection"]</span>
+                    <h2>@Localizer["FeaturedTitle"]</h2>
                 </div>
                 <div class="st-section-aside">
-                    <p>Her biri kendine özgü bir atmosfere sahip, güzel anılar biriktirebileceğiniz yerleri keşfedin.</p>
-                    <a href="/Explore/Stays" class="st-inline-link">Tüm konaklamalar <span>↗</span></a>
+                    <p>@Localizer["FeaturedDescription"]</p>
+                    <a href="/Explore/Stays" class="st-inline-link">@Localizer["AllStays"] <span>↗</span></a>
                 </div>
             </div>
 
@@ -133,26 +131,48 @@
                 <div class="st-stay-grid">
                     @foreach (var house in Model.FeaturedHouses)
                     {
+                        var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+                        var displayTitle = currentCulture switch
+                        {
+                            "en" when !string.IsNullOrWhiteSpace(house.TitleEn) => house.TitleEn,
+                            "de" when !string.IsNullOrWhiteSpace(house.TitleDe) => house.TitleDe,
+                            _ => house.Title
+                        };
+
+                        var displayDescription = currentCulture switch
+                        {
+                            "en" when !string.IsNullOrWhiteSpace(house.DescriptionEn) => house.DescriptionEn,
+                            "de" when !string.IsNullOrWhiteSpace(house.DescriptionDe) => house.DescriptionDe,
+                            _ => house.Description
+                        };
+
+                        var shortDescription = string.IsNullOrWhiteSpace(displayDescription)
+                            ? Localizer["StayDescriptionFallback"].Value
+                            : displayDescription.Length > 112
+                                ? displayDescription.Substring(0, 112) + "…"
+                                : displayDescription;
+
                         <article class="st-stay-card">
                             <a class="st-stay-photo" href="/Explore/HouseDetail/@house.HouseId">
                                 @if (!string.IsNullOrWhiteSpace(house.ImageUrl))
                                 {
-                                    <img src="@house.ImageUrl" alt="@house.Title" loading="lazy" />
+                                    <img src="@house.ImageUrl" alt="@displayTitle" loading="lazy" />
                                 }
                                 else
                                 {
                                     <div class="st-photo-fallback"><span>stayora</span></div>
                                 }
-                                <span class="st-photo-tag">Öne çıkan</span>
+                                <span class="st-photo-tag">@Localizer["Featured"]</span>
                                 <span class="st-photo-open">↗</span>
                             </a>
                             <div class="st-stay-body">
                                 <div class="st-stay-topline">
-                                    <span>@house.GuestCapacity misafir <i>·</i> @house.BedroomCount yatak odası</span>
-                                    <span class="st-stay-price">@house.PricePerNight.ToString("N0") ₺ <small>/ gece</small></span>
+                                    <span>@house.GuestCapacity @Localizer["GuestUnit"] <i>·</i> @house.BedroomCount @Localizer["BedroomUnit"]</span>
+                                    <span class="st-stay-price">@house.PricePerNight.ToString("N0") ₺ <small>/ @Localizer["NightUnit"]</small></span>
                                 </div>
-                                <h3><a href="/Explore/HouseDetail/@house.HouseId">@house.Title</a></h3>
-                                <p>@(string.IsNullOrWhiteSpace(house.Description) ? "Bu konaklamanın tüm detaylarını keşfedin." : (house.Description.Length > 112 ? house.Description.Substring(0, 112) + "…" : house.Description))</p>
+                                <h3><a href="/Explore/HouseDetail/@house.HouseId">@displayTitle</a></h3>
+                                <p>@shortDescription</p>
                             </div>
                         </article>
                     }
@@ -162,8 +182,8 @@
             {
                 <div class="st-empty">
                     <span>✧</span>
-                    <h3>Seçkimiz hazırlanıyor</h3>
-                    <p>Yayına alınmış ve öne çıkarılmış konaklamalar burada görünecek.</p>
+                    <h3>@Localizer["NoFeaturedStays"]</h3>
+                    <p>@Localizer["NoFeaturedDescription"]</p>
                 </div>
             }
         </div>
@@ -178,12 +198,12 @@
         <div class="st-container st-section">
             <div class="st-section-head">
                 <div>
-                    <span class="st-overline">TARZINIZA UYGUN KEŞİF</span>
-                    <h2>Nasıl bir kaçamak<br /><em>hayal ediyorsunuz?</em></h2>
+                    <span class="st-overline">@Localizer["CategoryEyebrow"]</span>
+                    <h2>@Localizer["CategoryTitle"]</h2>
                 </div>
                 <div class="st-section-aside">
-                    <p>Konaklamaları yalnızca konumlarına göre değil, size yaşatacakları deneyime göre keşfedin.</p>
-                    <a href="/Explore/Stays" class="st-inline-link">Tüm kategoriler <span>↗</span></a>
+                    <p>@Localizer["CategoryDescription"]</p>
+                    <a href="/Explore/Stays" class="st-inline-link">@Localizer["AllCategories"] <span>↗</span></a>
                 </div>
             </div>
 
@@ -192,6 +212,57 @@
                 <div class="st-category-grid">
                     @foreach (var category in homeCategories)
                     {
+                        var categoryKey = category.CategoryName.Trim() switch
+                        {
+                            "Bungalow" or "Bungalov" => "Bungalow",
+                            "Dağ Evi" or "Dağ Evleri" => "MountainHouse",
+                            "Daire" or "Şehir Daireleri" => "Apartment",
+                            "Deniz Manzaralı" or "Denize Sıfır" => "SeaView",
+                            "Lüks Konaklama" or "Lüks Konaklamalar" => "Luxury",
+                            "Villa" or "Havuzlu Villalar" => "Villa",
+                            _ => ""
+                        };
+
+                        var translatedName = string.IsNullOrEmpty(categoryKey)
+                            ? category.CategoryName
+                            : (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName switch
+                            {
+                                "en" => categoryKey switch
+                                {
+                                    "Bungalow" => "Bungalow",
+                                    "MountainHouse" => "Mountain House",
+                                    "Apartment" => "Apartment",
+                                    "SeaView" => "Sea View",
+                                    "Luxury" => "Luxury",
+                                    "Villa" => "Villa",
+                                    _ => category.CategoryName
+                                },
+                                "de" => categoryKey switch
+                                {
+                                    "Bungalow" => "Bungalow",
+                                    "MountainHouse" => "Berghaus",
+                                    "Apartment" => "Apartment",
+                                    "SeaView" => "Meerblick",
+                                    "Luxury" => "Luxusunterkunft",
+                                    "Villa" => "Villa",
+                                    _ => category.CategoryName
+                                },
+                                _ => categoryKey switch
+                                {
+                                    "Bungalow" => "Bungalov",
+                                    "MountainHouse" => "Dağ Evi",
+                                    "Apartment" => "Daire",
+                                    "SeaView" => "Deniz Manzaralı",
+                                    "Luxury" => "Lüks Konaklama",
+                                    "Villa" => "Villa",
+                                    _ => category.CategoryName
+                                }
+                            });
+
+                        var translatedDescription = string.IsNullOrEmpty(categoryKey)
+                            ? category.Description
+                            : Localizer[$"CategoryDescription_{categoryKey}"].Value;
+
                         var iconPath = category.Icon switch
                         {
                             "home" => "<path d='M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5h4v5'/>",
@@ -213,8 +284,10 @@
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">@Html.Raw(iconPath)</svg>
                             </span>
                             <span class="st-category-copy">
-                                <strong>@category.CategoryName</strong>
-                                <small>@(string.IsNullOrWhiteSpace(category.Description) ? "Bu kategorideki konaklamaları keşfedin." : category.Description)</small>
+                                <strong>@translatedName</strong>
+                                <small>
+                                    @(string.IsNullOrWhiteSpace(translatedDescription) ? Localizer["CategoryDescriptionFallback"].Value : translatedDescription)
+                                </small>
                             </span>
                             <span class="st-category-arrow">↗</span>
                         </a>
@@ -225,8 +298,8 @@
             {
                 <div class="st-empty">
                     <span>✧</span>
-                    <h3>Kategoriler hazırlanıyor</h3>
-                    <p>Aktif kategoriler burada görüntülenecek.</p>
+                    <h3>@Localizer["NoCategories"]</h3>
+                    <p>@Localizer["NoCategoriesDescription"]</p>
                 </div>
             }
         </div>
@@ -237,11 +310,11 @@
         <div class="st-container st-section">
             <div class="st-section-head">
                 <div>
-                    <span class="st-overline">YENİ YERLER KEŞFEDİN</span>
-                    <h2>Bir sonraki durağınız<br /><em>neresi olsun?</em></h2>
+                    <span class="st-overline">@Localizer["DestinationsEyebrow"]</span>
+                    <h2>@Localizer["DestinationsTitle"]</h2>
                 </div>
                 <div class="st-section-aside">
-                    <p>Her bölgenin kendine has bir hikâyesi var. Size en yakın hissettiren yeri seçin.</p>
+                    <p>@Localizer["DestinationsDescription"]</p>
                 </div>
             </div>
 
@@ -263,7 +336,7 @@
                             <span class="st-district-info">
                                 <small>@district.CityName</small>
                                 <strong>@district.DistrictName</strong>
-                                <span>@district.HouseCount konaklama <b>↗</b></span>
+                                <span>@district.HouseCount @Localizer["StaysUnit"] <b>↗</b></span>
                             </span>
                         </a>
                     }
@@ -273,8 +346,8 @@
             {
                 <div class="st-empty st-empty-light">
                     <span>✧</span>
-                    <h3>Keşfedilecek bölgeler yakında</h3>
-                    <p>Aktif ve öne çıkarılmış bölgeler burada listelenecek.</p>
+                    <h3>@Localizer["NoDestinations"]</h3>
+                    <p>@Localizer["NoDestinationsDescription"]</p>
                 </div>
             }
         </div>
@@ -283,19 +356,19 @@
     <!-- EDITORIAL / ABOUT -->
     <section class="st-container st-editorial" id="neden-stayora">
         <div class="st-editorial-image">
-            <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=85" alt="Doğayla iç içe sakin bir konaklama manzarası" loading="lazy" />
-            <span class="st-image-caption">STAYORA'DAN BİR SEÇKİ</span>
+            <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1400&q=85" alt="@Localizer["EditorialImageAlt"]" loading="lazy" />
+            <span class="st-image-caption">@Localizer["StayoraEditorialBadge"]</span>
         </div>
         <div class="st-editorial-copy">
-            <span class="st-overline">KONAKLAMADAN DAHA FAZLASI</span>
-            <h2>Sadece bir konaklama değil,<br /><em>yeni bir deneyim.</em></h2>
-            <p>Her yolculuk yeni bir hikâye. Size ilham veren yerleri keşfedin, kendinize zaman ayırın ve güzel anılar biriktirin.</p>
+            <span class="st-overline">@Localizer["EditorialEyebrow"]</span>
+            <h2>@Localizer["EditorialTitle"]</h2>
+            <p>@Localizer["EditorialDescription"]</p>
             <ul>
-                <li><span>01</span> Sabah kahvesini göl kıyısında içebileceğiniz evler</li>
-                <li><span>02</span> Taş, ahşap ve doğal dokuyla yenilenmiş yapılar</li>
-                <li><span>03</span> Kalabalıktan uzak, kendi temposunda rotalar</li>
+                <li><span>01</span> @Localizer["EditorialPointOne"]</li>
+                <li><span>02</span> @Localizer["EditorialPointTwo"]</li>
+                <li><span>03</span> @Localizer["EditorialPointThree"]</li>
             </ul>
-            <a href="#konaklamalar" class="st-editorial-link">Keşfetmeye başla <span>↗</span></a>
+            <a href="#konaklamalar" class="st-editorial-link">@Localizer["DiscoverStart"] <span>↗</span></a>
         </div>
     </section>
 
@@ -304,12 +377,12 @@
         <div class="st-container st-section">
             <div class="st-review-head">
                 <div>
-                    <span class="st-overline">MİSAFİRLERİMİZİN DENEYİMLERİ</span>
-                    <h2>Güzel anılar<br /><em>paylaştıkça çoğalır.</em></h2>
+                    <span class="st-overline">@Localizer["GuestExperiences"]</span>
+                    <h2>@Localizer["ReviewsTitle"]</h2>
                 </div>
                 <div class="st-rating">
                     <strong>@Model.AverageRating.ToString("0.0") <span>★</span></strong>
-                    <small>@Model.PublishedReviewCount onaylı değerlendirme</small>
+                    <small>@Model.PublishedReviewCount @Localizer["ApprovedReviews"]</small>
                 </div>
             </div>
 
@@ -318,7 +391,7 @@
                 <div class="st-review-grid">
                     @foreach (var review in Model.Reviews)
                     {
-                        var firstName = string.IsNullOrWhiteSpace(review.FirstName) ? "Misafir" : review.FirstName;
+                        var firstName = string.IsNullOrWhiteSpace(review.FirstName) ? Localizer["Guest"].Value : review.FirstName;
                         var lastInitial = string.IsNullOrWhiteSpace(review.LastName) ? "" : review.LastName.Substring(0, 1) + ".";
                         <article class="st-review-card">
                             <div class="st-stars">
@@ -340,8 +413,8 @@
             {
                 <div class="st-empty st-empty-light">
                     <span>✧</span>
-                    <h3>İlk yorumlar burada yer alacak</h3>
-                    <p>Onaylanan misafir değerlendirmeleri bu alanda görüntülenecek.</p>
+                    <h3>@Localizer["NoReviews"]</h3>
+                    <p>@Localizer["NoReviewsDescription"]</p>
                 </div>
             }
         </div>
@@ -1700,7 +1773,7 @@
             destinationOptions.forEach(option => {
                 option.addEventListener("click", function () {
                     destinationInput.value = this.dataset.value || "";
-                    destinationLabel.textContent = this.dataset.label || "Tüm bölgeler";
+                    destinationLabel.textContent = this.dataset.label || destinationOptions[0]?.dataset.label || "";
                     destinationOptions.forEach(item => item.classList.remove("selected"));
                     this.classList.add("selected");
                     closeDestinationMenu();
@@ -1736,7 +1809,7 @@
                 form.addEventListener("submit", function (event) {
                     if (checkIn?.value && checkOut?.value && checkOut.value <= checkIn.value) {
                         event.preventDefault();
-                        checkOut.setCustomValidity("Çıkış tarihi giriş tarihinden sonra olmalıdır.");
+                        checkOut.setCustomValidity(form.dataset.checkoutError);
                         checkOut.reportValidity();
                     } else if (checkOut) {
                         checkOut.setCustomValidity("");

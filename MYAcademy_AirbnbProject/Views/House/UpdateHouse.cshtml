@@ -430,6 +430,37 @@
                 </div>
 
                 <div class="hu-section">
+                    <div class="hu-section-title">Çeviriler</div>
+
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+                        <button type="button" id="translateHouseButton" class="hu-btn hu-btn-primary">
+                            <i class="fas fa-language" style="margin-right:8px;"></i>
+                            AI ile İngilizce ve Almanca Çevir
+                        </button>
+                        <span class="hu-help">Önce Türkçe başlık ve açıklamayı girin. Oluşan çevirileri kaydetmeden önce kontrol edebilirsiniz.</span>
+                    </div>
+
+                    <div class="hu-grid">
+                        <div class="hu-field">
+                            <label asp-for="TitleEn" class="hu-label">İngilizce Başlık</label>
+                            <input asp-for="TitleEn" class="hu-control" />
+                        </div>
+                        <div class="hu-field">
+                            <label asp-for="TitleDe" class="hu-label">Almanca Başlık</label>
+                            <input asp-for="TitleDe" class="hu-control" />
+                        </div>
+                        <div class="hu-field">
+                            <label asp-for="DescriptionEn" class="hu-label">İngilizce Açıklama</label>
+                            <textarea asp-for="DescriptionEn" class="hu-control" rows="4"></textarea>
+                        </div>
+                        <div class="hu-field">
+                            <label asp-for="DescriptionDe" class="hu-label">Almanca Açıklama</label>
+                            <textarea asp-for="DescriptionDe" class="hu-control" rows="4"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hu-section">
 
                     <div class="hu-section-title">Konum ve Kategori</div>
 
@@ -785,3 +816,104 @@
         refreshEmptyState();
     });
 </script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const translateButton = document.getElementById("translateHouseButton");
+        const titleInput = document.getElementById("Title");
+        const descriptionInput = document.getElementById("Description");
+        const form = translateButton?.closest("form");
+
+        if (!(translateButton instanceof HTMLButtonElement) ||
+            !(titleInput instanceof HTMLInputElement) ||
+            !(descriptionInput instanceof HTMLTextAreaElement) ||
+            !(form instanceof HTMLFormElement)) {
+            return;
+        }
+
+        translateButton.addEventListener("click", async function () {
+            const title = titleInput.value.trim();
+            const description = descriptionInput.value.trim();
+
+            if (!title || !description) {
+                alert("Lütfen önce Türkçe başlık ve açıklama alanlarını doldurun.");
+                return;
+            }
+
+            const tokenInput = form.querySelector('input[name="__RequestVerificationToken"]');
+            const originalText = translateButton.innerHTML;
+            translateButton.disabled = true;
+            translateButton.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:8px;"></i>Çeviriliyor...';
+
+            try {
+                const headers = { "Content-Type": "application/json" };
+                if (tokenInput instanceof HTMLInputElement) {
+                    headers["RequestVerificationToken"] = tokenInput.value;
+                }
+
+                const response = await fetch("/Translation/TranslateHouse", {
+                    method: "POST",
+                    headers: {
+                        ...headers,
+                        "Accept": "application/json",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    body: JSON.stringify({ title: title, description: description })
+                });
+
+                // Önce metin olarak oku; sunucu HTML veya exception metni döndürürse
+                // response.json() kaynaklı ikinci bir hata oluşmasını önle.
+                const responseText = await response.text();
+                let result;
+
+                try {
+                    result = JSON.parse(responseText);
+                } catch (parseError) {
+                    console.error("Translation endpoint JSON olmayan yanıt döndürdü:", {
+                        status: response.status,
+                        statusText: response.statusText,
+                        response: responseText
+                    });
+
+                    const detail = responseText.trim().slice(0, 500);
+                    throw new Error(
+                        `Sunucu JSON yerine beklenmeyen yanıt döndürdü (HTTP ${response.status}). ` +
+                        (detail || "Yanıt içeriği boş.")
+                    );
+                }
+
+                if (!response.ok || !result.success || !result.data) {
+                    throw new Error(
+                        result.message || `Çeviri işlemi başarısız oldu (HTTP ${response.status}).`
+                    );
+                }
+
+                const titleEnInput = document.getElementById("TitleEn");
+                const descriptionEnInput = document.getElementById("DescriptionEn");
+                const titleDeInput = document.getElementById("TitleDe");
+                const descriptionDeInput = document.getElementById("DescriptionDe");
+
+                if (!(titleEnInput instanceof HTMLInputElement) ||
+                    !(descriptionEnInput instanceof HTMLTextAreaElement) ||
+                    !(titleDeInput instanceof HTMLInputElement) ||
+                    !(descriptionDeInput instanceof HTMLTextAreaElement)) {
+                    throw new Error("Çeviri alanları sayfada bulunamadı.");
+                }
+
+                titleEnInput.value = result.data.titleEn || "";
+                descriptionEnInput.value = result.data.descriptionEn || "";
+                titleDeInput.value = result.data.titleDe || "";
+                descriptionDeInput.value = result.data.descriptionDe || "";
+
+                alert("İngilizce ve Almanca çeviriler oluşturuldu. Kaydetmeden önce kontrol edebilirsiniz.");
+            } catch (error) {
+                console.error("Ev çeviri hatası:", error);
+                alert(error instanceof Error ? error.message : "Çeviri sırasında bir hata oluştu.");
+            } finally {
+                translateButton.disabled = false;
+                translateButton.innerHTML = originalText;
+            }
+        });
+    });
+</script>
+

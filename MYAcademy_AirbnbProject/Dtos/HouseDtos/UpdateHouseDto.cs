@@ -5,6 +5,10 @@
         public string HouseId { get; set; }
         public string Title { get; set; }
         public string Description { get; set; }
+        public string TitleEn { get; set; }
+        public string DescriptionEn { get; set; }
+        public string TitleDe { get; set; }
+        public string DescriptionDe { get; set; }
         public string CityId { get; set; }
         public string CategoryId { get; set; }
         public string DistrictId { get; set; }

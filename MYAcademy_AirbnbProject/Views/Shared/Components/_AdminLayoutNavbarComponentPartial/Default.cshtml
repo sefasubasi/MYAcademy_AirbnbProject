@@ -1,11 +1,12 @@
-﻿@{
-    var pageTitle = ViewData["Title"]?.ToString() ?? "Yönetim Paneli";
+﻿@inject Microsoft.Extensions.Localization.IStringLocalizer<MYAcademy_AirbnbProject.SharedResource> Localizer
+@{
+    var pageTitle = ViewData["Title"]?.ToString() ?? Localizer["AdminPanel"].Value;
 }
 
 <header class="topbar">
     <div class="tb-left">
         <button type="button" class="icon-btn" id="sbToggle"
-                aria-label="Menüyü daralt"
+                aria-label="@Localizer["CollapseMenu"]"
                 aria-controls="sidebar"
                 aria-expanded="true">
             <svg viewBox="0 0 24 24" fill="none"
@@ -19,7 +20,7 @@
         <nav class="breadcrumb" aria-label="Sayfa konumu">
             <ol>
                 <li>
-                    <span>Yönetim Paneli</span>
+                    <span>@Localizer["AdminPanel"]</span>
                 </li>
                 <li>
                     <span aria-current="page">@pageTitle</span>
@@ -30,7 +31,7 @@
 
     <div class="tb-right">
         <label class="tb-search">
-            <span class="sr-only">Sayfalarda ara</span>
+            <span class="sr-only">@Localizer["SearchPages"]</span>
 
             <svg viewBox="0 0 24 24" fill="none"
                  stroke="currentColor" stroke-width="1.8"
@@ -42,7 +43,7 @@
             <input type="search"
                    class="input"
                    id="topSearch"
-                   placeholder="Hızlı ara..."
+                   placeholder="@Localizer["QuickSearch"]"
                    autocomplete="off">
 
             <kbd>/</kbd>
@@ -50,7 +51,7 @@
 
         <button type="button" class="icon-btn"
                 id="notifBtn"
-                aria-label="Bildirimler">
+                aria-label="@Localizer["Notifications"]">
             <svg viewBox="0 0 24 24" fill="none"
                  stroke="currentColor" stroke-width="1.8"
                  stroke-linecap="round" stroke-linejoin="round">
@@ -60,17 +61,257 @@
             <span class="dot" id="notifDot">5</span>
         </button>
 
+
+        @{
+            var currentCulture = System.Globalization.CultureInfo.CurrentUICulture.Name;
+            var currentLanguage = currentCulture == "en-US" ? "EN" : currentCulture == "de-DE" ? "DE" : "TR";
+            var currentFlagUrl = currentCulture == "en-US"
+                ? "https://flagcdn.com/w40/gb.png"
+                : currentCulture == "de-DE"
+                    ? "https://flagcdn.com/w40/de.png"
+                    : "https://flagcdn.com/w40/tr.png";
+        }
+
+        <div class="admin-language-dropdown" id="adminLanguageDropdown">
+            <button type="button"
+                    class="admin-language-trigger"
+                    id="adminLanguageTrigger"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-controls="adminLanguageMenu"
+                    aria-label="@Localizer["Language"]">
+                <img class="admin-language-current-flag" src="@currentFlagUrl" alt="" />
+                <span>@currentLanguage</span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </button>
+
+            <div class="admin-language-menu" id="adminLanguageMenu" hidden style="display:none;">
+                <form asp-controller="Language" asp-action="SetLanguage" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="culture" value="tr-TR" />
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                    <button type="submit" class="admin-language-option">
+                        <img src="https://flagcdn.com/w40/tr.png" alt="" />
+                        <span>Türkçe</span>
+                        @if (currentCulture == "tr-TR")
+                        {
+                            <i class="fa-solid fa-check admin-language-check" aria-hidden="true"></i>
+                        }
+                    </button>
+                </form>
+
+                <form asp-controller="Language" asp-action="SetLanguage" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="culture" value="en-US" />
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                    <button type="submit" class="admin-language-option">
+                        <img src="https://flagcdn.com/w40/gb.png" alt="" />
+                        <span>English</span>
+                        @if (currentCulture == "en-US")
+                        {
+                            <i class="fa-solid fa-check admin-language-check" aria-hidden="true"></i>
+                        }
+                    </button>
+                </form>
+
+                <form asp-controller="Language" asp-action="SetLanguage" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="culture" value="de-DE" />
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                    <button type="submit" class="admin-language-option">
+                        <img src="https://flagcdn.com/w40/de.png" alt="" />
+                        <span>Deutsch</span>
+                        @if (currentCulture == "de-DE")
+                        {
+                            <i class="fa-solid fa-check admin-language-check" aria-hidden="true"></i>
+                        }
+                    </button>
+                </form>
+            </div>
+        </div>
+
         <span class="tb-sep" aria-hidden="true"></span>
 
-        <button type="button" class="tb-user"
-                data-soon
-                aria-label="Hesap: Sefa Subaşı">
-            <span class="avatar" aria-hidden="true">SK</span>
+        @{
+            var adminName = User.Identity?.Name ?? "Admin";
+            var adminInitials = string.Join("",
+                adminName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                         .Take(2)
+                         .Select(x => char.ToUpper(x[0])));
+        }
+
+        <div class="tb-user" aria-label="Hesap: @adminName">
+            <span class="avatar" aria-hidden="true">@adminInitials</span>
 
             <span class="tb-user-text">
-                <b>Sefa Subaşı</b>
-                <small>Sistem Yöneticisi</small>
+                <b>@adminName</b>
+                <small>@Localizer["SystemAdministrator"]</small>
             </span>
-        </button>
+        </div>
     </div>
 </header>
+
+<style>
+    .admin-language-dropdown {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        margin: 0 8px;
+    }
+
+    .admin-language-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 36px;
+        padding: 6px 9px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .admin-language-trigger:hover,
+        .admin-language-trigger[aria-expanded="true"] {
+            background: rgba(120, 130, 145, .10);
+        }
+
+    .admin-language-current-flag {
+        display: block;
+        width: 21px;
+        height: 15px;
+        object-fit: cover;
+        border-radius: 2px;
+    }
+
+    .admin-language-trigger > i {
+        margin-left: 2px;
+        color: #87919d;
+        font-size: 11px;
+    }
+
+    .admin-language-menu {
+        position: absolute;
+        z-index: 3000;
+        top: calc(100% + 9px);
+        right: 0;
+        width: 174px;
+        padding: 6px;
+        border: 1px solid #e7ebef;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 12px 30px rgba(25, 35, 45, .16);
+    }
+
+        .admin-language-menu[hidden] {
+            display: none !important;
+        }
+
+        .admin-language-menu form {
+            display: block;
+            margin: 0;
+            padding: 0;
+        }
+
+    .admin-language-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 39px;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #344054;
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+    }
+
+        .admin-language-option:hover {
+            background: #f3f6f8;
+        }
+
+        .admin-language-option img {
+            display: block;
+            flex: 0 0 22px;
+            width: 22px;
+            height: 15px;
+            object-fit: cover;
+            border-radius: 2px;
+        }
+
+        .admin-language-option span {
+            flex: 1;
+        }
+
+    .admin-language-check {
+        color: #267565;
+        font-size: 12px;
+    }
+</style>
+
+<script>
+    (() => {
+        const initAdminLanguageDropdown = () => {
+            const dropdown = document.getElementById("adminLanguageDropdown");
+            const trigger = document.getElementById("adminLanguageTrigger");
+            const menu = document.getElementById("adminLanguageMenu");
+
+            if (!dropdown || !trigger || !menu || dropdown.dataset.initialized === "true") {
+                return;
+            }
+
+            dropdown.dataset.initialized = "true";
+            menu.hidden = true;
+            trigger.setAttribute("aria-expanded", "false");
+
+            const closeMenu = () => {
+                menu.hidden = true;
+                menu.style.display = "none";
+                trigger.setAttribute("aria-expanded", "false");
+            };
+
+            trigger.addEventListener("click", (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+
+                const shouldOpen = menu.hidden;
+                menu.hidden = !shouldOpen;
+                menu.style.display = shouldOpen ? "block" : "none";
+                trigger.setAttribute("aria-expanded", String(shouldOpen));
+            });
+
+            menu.addEventListener("click", (event) => {
+                event.stopPropagation();
+            });
+
+            document.addEventListener("click", (event) => {
+                const target = event.target;
+                if (target instanceof Node && !dropdown.contains(target)) {
+                    closeMenu();
+                }
+            });
+
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    closeMenu();
+                    trigger.focus();
+                }
+            });
+        };
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initAdminLanguageDropdown);
+        } else {
+            initAdminLanguageDropdown();
+        }
+    })();
+</script>

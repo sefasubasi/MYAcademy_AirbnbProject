@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="About" xml:space="preserve"><value>Hakkımızda</value></data>
+  <data name="Add" xml:space="preserve"><value>Ekle</value></data>
+  <data name="Amenities" xml:space="preserve"><value>Olanaklar</value></data>
+  <data name="Cancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="Categories" xml:space="preserve"><value>Kategoriler</value></data>
+  <data name="CheckIn" xml:space="preserve"><value>Giriş</value></data>
+  <data name="CheckOut" xml:space="preserve"><value>Çıkış</value></data>
+  <data name="Contact" xml:space="preserve"><value>İletişim</value></data>
+  <data name="Delete" xml:space="preserve"><value>Sil</value></data>
+  <data name="Destinations" xml:space="preserve"><value>Bölgeler</value></data>
+  <data name="Details" xml:space="preserve"><value>Detaylar</value></data>
+  <data name="Error" xml:space="preserve"><value>Hata</value></data>
+  <data name="Explore" xml:space="preserve"><value>Keşfet</value></data>
+  <data name="Guests" xml:space="preserve"><value>Misafirler</value></data>
+  <data name="Home" xml:space="preserve"><value>Ana Sayfa</value></data>
+  <data name="Login" xml:space="preserve"><value>Giriş Yap</value></data>
+  <data name="Price" xml:space="preserve"><value>Fiyat</value></data>
+  <data name="Rating" xml:space="preserve"><value>Puan</value></data>
+  <data name="RequiredField" xml:space="preserve"><value>Bu alan zorunludur.</value></data>
+  <data name="Reserve" xml:space="preserve"><value>Rezervasyon Yap</value></data>
+  <data name="Reviews" xml:space="preserve"><value>Değerlendirmeler</value></data>
+  <data name="Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="Search" xml:space="preserve"><value>Ara</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Nereye gitmek istiyorsunuz?</value></data>
+  <data name="Stays" xml:space="preserve"><value>Konaklamalar</value></data>
+  <data name="Success" xml:space="preserve"><value>İşlem başarılı.</value></data>
+  <data name="Update" xml:space="preserve"><value>Güncelle</value></data>
+  <data name="HeroEyebrow" xml:space="preserve"><value>KENDİNİZE AİT BİR YER KEŞFEDİN</value></data>
+  <data name="HeroTitle" xml:space="preserve"><value>Bir sonraki hikâyeniz burada başlasın.</value></data>
+  <data name="HeroDescription" xml:space="preserve"><value>Size özel konaklamaları keşfedin, yeni yerler görün ve unutulmaz anılar biriktirin.</value></data>
+  <data name="WhereTo" xml:space="preserve"><value>Nereye gitmek istiyorsunuz?</value></data>
+  <data name="AllDestinations" xml:space="preserve"><value>Tüm Bölgeler</value></data>
+  <data name="DestinationSearchPlaceholder" xml:space="preserve"><value>Bölge veya şehir ara</value></data>
+  <data name="AllStaysDescription" xml:space="preserve"><value>Size uygun konaklamaları keşfedin.</value></data>
+  <data name="DestinationNotFound" xml:space="preserve"><value>Aradığınız bölge bulunamadı.</value></data>
+  <data name="CheckInDate" xml:space="preserve"><value>Giriş tarihi</value></data>
+  <data name="CheckOutDate" xml:space="preserve"><value>Çıkış tarihi</value></data>
+  <data name="Guest" xml:space="preserve"><value>Misafir</value></data>
+  <data name="GuestCount" xml:space="preserve"><value>Misafir sayısı</value></data>
+  <data name="PersonUnit" xml:space="preserve"><value>kişi</value></data>
+  <data name="CuratedPlaces" xml:space="preserve"><value>ÖZENLE SEÇİLMİŞ KONAKLAMALAR</value></data>
+  <data name="FeaturedTitle" xml:space="preserve"><value>Sizin için seçtiklerimiz</value></data>
+  <data name="FeaturedDescription" xml:space="preserve"><value>Konforu ve konumu bir araya getiren özel konaklamaları keşfedin.</value></data>
+  <data name="AllStays" xml:space="preserve"><value>Tüm konaklamalar</value></data>
+  <data name="Featured" xml:space="preserve"><value>Öne Çıkan</value></data>
+  <data name="BedroomUnit" xml:space="preserve"><value>Yatak odası</value></data>
+  <data name="NightUnit" xml:space="preserve"><value>gece</value></data>
+  <data name="StayDescriptionFallback" xml:space="preserve"><value>Konforlu ve keyifli bir konaklama deneyimi sizi bekliyor.</value></data>
+  <data name="NoFeaturedStays" xml:space="preserve"><value>Henüz öne çıkan konaklama yok.</value></data>
+  <data name="NoFeaturedDescription" xml:space="preserve"><value>Yeni konaklamalar eklendiğinde burada görüntülenecek.</value></data>
+  <data name="CategoryEyebrow" xml:space="preserve"><value>TARZINIZA UYGUNU BULUN</value></data>
+  <data name="CategoryTitle" xml:space="preserve"><value>Konaklama kategorileri</value></data>
+  <data name="CategoryDescription" xml:space="preserve"><value>Seyahat tarzınıza uygun kategoriyi seçerek keşfe başlayın.</value></data>
+  <data name="AllCategories" xml:space="preserve"><value>Tüm kategoriler</value></data>
+  <data name="CategoryDescriptionFallback" xml:space="preserve"><value>Bu kategorideki konaklamaları keşfedin.</value></data>
+  <data name="NoCategories" xml:space="preserve"><value>Henüz kategori bulunmuyor.</value></data>
+  <data name="NoCategoriesDescription" xml:space="preserve"><value>Kategoriler eklendiğinde burada görüntülenecek.</value></data>
+  <data name="DestinationsEyebrow" xml:space="preserve"><value>YENİ YERLER KEŞFEDİN</value></data>
+  <data name="DestinationsTitle" xml:space="preserve"><value>Popüler bölgeler</value></data>
+  <data name="DestinationsDescription" xml:space="preserve"><value>Bir sonraki seyahatiniz için ilham veren destinasyonları keşfedin.</value></data>
+  <data name="StaysUnit" xml:space="preserve"><value>konaklama</value></data>
+  <data name="NoDestinations" xml:space="preserve"><value>Henüz bölge bulunmuyor.</value></data>
+  <data name="NoDestinationsDescription" xml:space="preserve"><value>Bölgeler eklendiğinde burada görüntülenecek.</value></data>
+  <data name="StayoraEditorialBadge" xml:space="preserve"><value>STAYORA DENEYİMİ</value></data>
+  <data name="EditorialEyebrow" xml:space="preserve"><value>SADECE KONAKLAMADAN DAHA FAZLASI</value></data>
+  <data name="EditorialTitle" xml:space="preserve"><value>Kendinizi evinizde hissedeceğiniz yerler.</value></data>
+  <data name="EditorialDescription" xml:space="preserve"><value>Stayora ile yeni yerleri keşfederken konforu, güveni ve size özel deneyimleri bir arada yaşayın.</value></data>
+  <data name="EditorialPointOne" xml:space="preserve"><value>Özenle seçilmiş konaklama seçenekleri</value></data>
+  <data name="EditorialPointTwo" xml:space="preserve"><value>Size uygun bölgeleri kolayca keşfedin</value></data>
+  <data name="EditorialPointThree" xml:space="preserve"><value>Her yolculukta konfor ve kolaylık</value></data>
+  <data name="EditorialImageAlt" xml:space="preserve"><value>Doğayla iç içe konaklama deneyimi</value></data>
+  <data name="GuestExperiences" xml:space="preserve"><value>MİSAFİR DENEYİMLERİ</value></data>
+  <data name="ApprovedReviews" xml:space="preserve"><value>Onaylanmış değerlendirmeler</value></data>
+  <data name="ReviewsTitle" xml:space="preserve"><value>Misafirlerimiz ne diyor?</value></data>
+  <data name="NoReviews" xml:space="preserve"><value>Henüz değerlendirme yok.</value></data>
+  <data name="NoReviewsDescription" xml:space="preserve"><value>İlk değerlendirmeler burada yer alacak.</value></data>
+  <data name="CheckoutAfterCheckin" xml:space="preserve"><value>Çıkış tarihi, giriş tarihinden sonra olmalıdır.</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>Stayora | Konaklamanızı keşfedin</value></data>
+<data name="GuestUnit" xml:space="preserve"><value>misafir</value></data><data name="StaysHeading"><value>Konaklama Yerlerini Keşfet</value></data><data name="StaysIntro"><value>Size uygun konaklamayı bulun ve yeni yerler keşfedin.</value></data><data name="FeaturedSelection"><value>STAYORA SEÇKİSİ</value></data><data name="Filters"><value>Filtreler</value></data><data name="CustomizeStay"><value>Konaklamanı özelleştir</value></data><data name="ClearFilters"><value>Filtreleri temizle</value></data><data name="LocationCategory"><value>Konum ve kategori</value></data><data name="District"><value>İlçe</value></data><data name="AllDistricts"><value>Tüm ilçeler</value></data><data name="Category"><value>Kategori</value></data><data name="PriceGuests"><value>Fiyat ve misafir</value></data><data name="NightlyPriceRange"><value>Gecelik fiyat aralığı</value></data><data name="Minimum"><value>Minimum</value></data><data name="Maximum"><value>Maksimum</value></data><data name="GuestCountLabel"><value>Misafir sayısı</value></data><data name="HowManyPeople"><value>Kaç kişi?</value></data><data name="DateRating"><value>Tarih ve değerlendirme</value></data><data name="CheckInDateLabel"><value>Giriş tarihi</value></data><data name="CheckOutDateLabel"><value>Çıkış tarihi</value></data><data name="MinimumGuestRating"><value>Minimum misafir puanı</value></data><data name="AllRatings"><value>Tüm puanlar</value></data><data name="Points3"><value>3 puan ve üzeri</value></data><data name="Points4"><value>4 puan ve üzeri</value></data><data name="Points45"><value>4,5 puan ve üzeri</value></data><data name="StayAmenities"><value>Konaklama olanakları</value></data><data name="ShowResults"><value>Sonuçları göster</value></data><data name="ClearAllFilters"><value>Tüm filtreleri temizle</value></data><data name="StaysFound"><value>konaklama bulundu</value></data><data name="Newest"><value>En yeni</value></data><data name="PriceAscending"><value>Fiyat: Artan</value></data><data name="PriceDescending"><value>Fiyat: Azalan</value></data><data name="HighestRating"><value>En yüksek puan</value></data><data name="UnspecifiedArea"><value>Bölge belirtilmemiş</value></data><data name="NewListing"><value>Yeni</value></data><data name="PerNight"><value>gecelik</value></data><data name="Person"><value>kişi</value></data><data name="ViewStay"><value>İncele</value></data><data name="NoStayFoundTitle"><value>Aradığınız kriterlerde konaklama bulunamadı</value></data><data name="NoStayFoundText"><value>Filtrelerinizi değiştirebilirsiniz.</value></data><data name="AdminPanel"><value>Yönetim Paneli</value></data><data name="CollapseMenu"><value>Menüyü daralt</value></data><data name="SearchPages"><value>Sayfalarda ara</value></data><data name="QuickSearch"><value>Hızlı ara...</value></data><data name="Notifications"><value>Bildirimler</value></data><data name="SystemAdministrator"><value>Sistem Yöneticisi</value></data><data name="Language"><value>Dil</value></data><data name="AdminMenu"><value>Yönetim menüsü</value></data><data name="General"><value>Genel</value></data><data name="Dashboard"><value>Dashboard</value></data><data name="ReservationManagement"><value>Rezervasyon Yönetimi</value></data><data name="Calendar"><value>Takvim</value></data><data name="CancelledReservations"><value>İptal Edilen Rezervasyonlar</value></data><data name="AccommodationManagement"><value>Konaklama Yönetimi</value></data><data name="Cities"><value>Şehirler</value></data><data name="Districts"><value>Bölgeler</value></data><data name="CustomerManagement"><value>Müşteri Yönetimi</value></data><data name="Customers"><value>Müşteriler</value></data><data name="System"><value>Sistem</value></data><data name="Settings"><value>Ayarlar</value></data><data name="Logout"><value>Çıkış Yap</value></data><data name="DashboardOverview"><value>Stayora yönetim paneline genel bakış.</value></data><data name="TotalReservations"><value>Toplam Rezervasyon</value></data><data name="AllReservations"><value>Tüm rezervasyonlar</value></data><data name="TotalCustomers"><value>Toplam Müşteri</value></data><data name="Active"><value>Aktif</value></data><data name="Published"><value>Yayında</value></data><data name="TotalHouses"><value>Toplam Ev</value></data><data name="TotalRevenue"><value>Toplam Gelir</value></data><data name="PaidReservations"><value>Ödemesi alınan rezervasyonlar</value></data><data name="CancelledRecords"><value>İptal edilmiş kayıtlar</value></data><data name="OccupancyRate"><value>Doluluk Oranı</value></data><data name="ActivePublishedHouses"><value>Aktif ve yayındaki evler</value></data><data name="PendingReservations"><value>Bekleyen Rezervasyon</value></data><data name="AwaitingAction"><value>İşlem bekliyor</value></data><data name="ApprovedReservations"><value>Onaylanan Rezervasyon</value></data><data name="ApprovedRecords"><value>Onaylanmış kayıtlar</value></data><data name="AverageRating"><value>Ortalama Puan</value></data><data name="ReviewsCount"><value>değerlendirme</value></data><data name="CompletedReservations"><value>Tamamlanan Rezervasyon</value></data><data name="CompletedTransactions"><value>Tamamlanmış işlemler</value></data><data name="MonthlyRevenue"><value>Aylık Gelir</value></data><data name="ReservationStatuses"><value>Rezervasyon Durumları</value></data><data name="Pending"><value>Bekleyen</value></data><data name="Approved"><value>Onaylanan</value></data><data name="Completed"><value>Tamamlanan</value></data><data name="Cancelled"><value>İptal Edilen</value></data><data name="Amenity_SwimmingPool"><value>Yüzme havuzu</value></data><data name="Amenity_Garden"><value>Bahçe</value></data><data name="Amenity_BBQArea"><value>Barbekü alanı</value></data><data name="Amenity_Heating"><value>Isıtma</value></data><data name="AboutStay" xml:space="preserve"><value>Konaklama hakkında</value></data><data name="Bathroom" xml:space="preserve"><value>Banyo</value></data><data name="Bed" xml:space="preserve"><value>Yatak</value></data><data name="Bedroom" xml:space="preserve"><value>Yatak odası</value></data><data name="GuestCapacity" xml:space="preserve"><value>Misafir kapasitesi</value></data><data name="GuestReviews" xml:space="preserve"><value>Misafir değerlendirmeleri</value></data><data name="HomeBreadcrumb" xml:space="preserve"><value>Ana Sayfa</value></data><data name="LocationAddress" xml:space="preserve"><value>Konum ve adres</value></data><data name="MakeReservation" xml:space="preserve"><value>Rezervasyon yap</value></data><data name="NoAmenities" xml:space="preserve"><value>Henüz olanak bilgisi eklenmemiş.</value></data><data name="NoRatingYet" xml:space="preserve"><value>Henüz değerlendirme yok</value></data><data name="NoReviewsYet" xml:space="preserve"><value>Henüz değerlendirme yapılmamış.</value></data><data name="PerNightSlash" xml:space="preserve"><value>/ gece</value></data><data name="PhotoCount" xml:space="preserve"><value>fotoğraf</value></data><data name="ReservationLater" xml:space="preserve"><value>Rezervasyon işlemini sonraki adımda tamamlayabilirsiniz.</value></data><data name="ReviewCountSuffix" xml:space="preserve"><value>değerlendirme</value></data><data name="SimilarStays" xml:space="preserve"><value>Benzer konaklamalar</value></data><data name="StayArea" xml:space="preserve"><value>Konaklama alanı</value></data><data name="StaysBreadcrumb" xml:space="preserve"><value>Konaklamalar</value></data><data name="ViewStayAction" xml:space="preserve"><value>Konaklamayı incele</value></data><data name="WhatThisStayOffers" xml:space="preserve"><value>Bu konaklama yeri neler sunuyor?</value></data><data name="Amenity_AirConditioning" xml:space="preserve"><value>Klima</value></data><data name="Amenity_Balcony" xml:space="preserve"><value>Balkon</value></data><data name="Amenity_FreeParking" xml:space="preserve"><value>Ücretsiz otopark</value></data><data name="Amenity_Jacuzzi" xml:space="preserve"><value>Jakuzi</value></data><data name="Amenity_Kitchen" xml:space="preserve"><value>Mutfak</value></data><data name="Amenity_PetFriendly" xml:space="preserve"><value>Evcil hayvan dostu</value></data><data name="Amenity_Pool" xml:space="preserve"><value>Havuz</value></data><data name="Amenity_SeaView" xml:space="preserve"><value>Deniz manzarası</value></data><data name="Amenity_Security" xml:space="preserve"><value>7/24 güvenlik</value></data><data name="Amenity_TV" xml:space="preserve"><value>Televizyon</value></data><data name="Amenity_WashingMachine" xml:space="preserve"><value>Çamaşır makinesi</value></data><data name="Amenity_Wifi" xml:space="preserve"><value>Wi-Fi</value></data></root>

@@ -1,7 +1,25 @@
-﻿@model MYAcademy_AirbnbProject.Dtos.ExploreDtos.ExploreViewModel
+﻿@using Microsoft.Extensions.Localization
+@using System.Globalization
+@inject IStringLocalizer<MYAcademy_AirbnbProject.SharedResource> Localizer
+@model MYAcademy_AirbnbProject.Dtos.ExploreDtos.ExploreViewModel
 
 @{
-    ViewData["Title"] = "Konaklamaları Keşfet";
+    ViewData["Title"] = Localizer["StaysHeading"].Value;
+
+    string TranslateCategory(string? name)
+    {
+        var key = name?.Trim() switch
+        {
+            "Bungalow" or "Bungalov" => "Category_Bungalow",
+            "Dağ Evi" or "Dağ Evleri" or "Mountain House" => "Category_MountainHouse",
+            "Daire" or "Apartment" or "Şehir Daireleri" => "Category_Apartment",
+            "Deniz Manzaralı" or "Deniz Manzaralı Evler" or "Sea View" => "Category_SeaView",
+            "Lüks Konaklama" or "Lüks Konaklamalar" or "Luxury" => "Category_Luxury",
+            "Villa" or "Havuzlu Villalar" => "Category_Villa",
+            _ => ""
+        };
+        return string.IsNullOrEmpty(key) ? (name ?? "") : Localizer[key].Value;
+    }
 }
 
 <style>
@@ -675,9 +693,9 @@
 
         <!-- PAGE HEADER -->
         <div class="stays-heading">
-            <span class="stays-eyebrow">STAYORA COLLECTION</span>
-            <h1>Konaklama Yerlerini Keşfet</h1>
-            <p>Size uygun konaklamayı bulun ve yeni yerler keşfedin.</p>
+            <span class="stays-eyebrow">@Localizer["FeaturedSelection"]</span>
+            <h1>@Localizer["StaysHeading"]</h1>
+            <p>@Localizer["StaysIntro"]</p>
         </div>
 
         <div class="row g-4">
@@ -690,7 +708,7 @@
                         id="mobileFilterToggle">
                     <span>
                         <i class="fa-solid fa-sliders me-2"></i>
-                        Filtreler
+                        @Localizer["Filters"]
                     </span>
                     <i class="fa-solid fa-chevron-down"
                        id="filterToggleIcon"></i>
@@ -709,15 +727,15 @@
                                 <i class="fa-solid fa-sliders"></i>
                             </div>
                             <div>
-                                <h3>Filtreler</h3>
-                                <span>Konaklamanı özelleştir</span>
+                                <h3>@Localizer["Filters"]</h3>
+                                <span>@Localizer["CustomizeStay"]</span>
                             </div>
                         </div>
 
                         <a asp-controller="Explore"
                            asp-action="Stays"
                            class="filter-reset"
-                           title="Filtreleri temizle">
+                           title="@Localizer["ClearFilters"]">
                             <i class="fa-solid fa-rotate-left"></i>
                         </a>
                     </div>
@@ -729,13 +747,13 @@
                         <div class="filter-section">
                             <div class="filter-section-heading">
                                 <i class="fa-solid fa-location-dot"></i>
-                                <span>Konum ve kategori</span>
+                                <span>@Localizer["LocationCategory"]</span>
                             </div>
 
                             <div class="filter-field">
-                                <label>İlçe</label>
+                                <label>@Localizer["District"]</label>
                                 <select name="districtId" class="modern-control">
-                                    <option value="">Tüm ilçeler</option>
+                                    <option value="">@Localizer["AllDistricts"]</option>
 
                                     @foreach (var district in Model.Districts)
                                     {
@@ -748,15 +766,15 @@
                             </div>
 
                             <div class="filter-field">
-                                <label>Kategori</label>
+                                <label>@Localizer["Category"]</label>
                                 <select name="categoryId" class="modern-control">
-                                    <option value="">Tüm kategoriler</option>
+                                    <option value="">@Localizer["AllCategories"]</option>
 
                                     @foreach (var category in Model.Categories)
                                     {
                                         <option value="@category.CategoryId"
                                                 selected="@(Model.CategoryId == category.CategoryId)">
-                                            @category.CategoryName
+                                            @TranslateCategory(category.CategoryName)
                                         </option>
                                     }
                                 </select>
@@ -767,11 +785,11 @@
                         <div class="filter-section">
                             <div class="filter-section-heading">
                                 <i class="fa-solid fa-wallet"></i>
-                                <span>Fiyat ve misafir</span>
+                                <span>@Localizer["PriceGuests"]</span>
                             </div>
 
                             <div class="filter-field">
-                                <label>Gecelik fiyat aralığı</label>
+                                <label>@Localizer["NightlyPriceRange"]</label>
 
                                 <div class="filter-price-row">
                                     <div>
@@ -781,7 +799,7 @@
                                                value="@Model.MinPrice"
                                                min="0"
                                                class="modern-control price-control"
-                                               placeholder="Minimum" />
+                                               placeholder="@Localizer["Minimum"]" />
                                     </div>
 
                                     <div>
@@ -791,13 +809,13 @@
                                                value="@Model.MaxPrice"
                                                min="0"
                                                class="modern-control price-control"
-                                               placeholder="Maksimum" />
+                                               placeholder="@Localizer["Maximum"]" />
                                     </div>
                                 </div>
                             </div>
 
                             <div class="filter-field">
-                                <label>Misafir sayısı</label>
+                                <label>@Localizer["GuestCountLabel"]</label>
 
                                 <div class="control-with-icon">
                                     <i class="fa-solid fa-users"></i>
@@ -806,7 +824,7 @@
                                            value="@Model.GuestCount"
                                            min="1"
                                            class="modern-control"
-                                           placeholder="Kaç kişi?" />
+                                           placeholder="@Localizer["HowManyPeople"]" />
                                 </div>
                             </div>
                         </div>
@@ -815,11 +833,11 @@
                         <div class="filter-section">
                             <div class="filter-section-heading">
                                 <i class="fa-regular fa-calendar"></i>
-                                <span>Tarih ve değerlendirme</span>
+                                <span>@Localizer["DateRating"]</span>
                             </div>
 
                             <div class="filter-field">
-                                <label>Giriş tarihi</label>
+                                <label>@Localizer["CheckInDateLabel"]</label>
                                 <input type="date"
                                        name="checkInDate"
                                        value="@Model.CheckInDate?.ToString("yyyy-MM-dd")"
@@ -827,7 +845,7 @@
                             </div>
 
                             <div class="filter-field">
-                                <label>Çıkış tarihi</label>
+                                <label>@Localizer["CheckOutDateLabel"]</label>
                                 <input type="date"
                                        name="checkOutDate"
                                        value="@Model.CheckOutDate?.ToString("yyyy-MM-dd")"
@@ -835,12 +853,12 @@
                             </div>
 
                             <div class="filter-field">
-                                <label>Minimum misafir puanı</label>
+                                <label>@Localizer["MinimumGuestRating"]</label>
                                 <select name="minRating" class="modern-control">
-                                    <option value="">Tüm puanlar</option>
-                                    <option value="3" selected="@(Model.MinRating == 3)">3+ puan</option>
-                                    <option value="4" selected="@(Model.MinRating == 4)">4+ puan</option>
-                                    <option value="4.5" selected="@(Model.MinRating == 4.5)">4.5+ puan</option>
+                                    <option value="">@Localizer["AllRatings"]</option>
+                                    <option value="3" selected="@(Model.MinRating == 3)">@Localizer["Points3"]</option>
+                                    <option value="4" selected="@(Model.MinRating == 4)">@Localizer["Points4"]</option>
+                                    <option value="4.5" selected="@(Model.MinRating == 4.5)">@Localizer["Points45"]</option>
                                 </select>
                             </div>
                         </div>
@@ -849,7 +867,7 @@
                         <div class="filter-section">
                             <div class="filter-section-heading">
                                 <i class="fa-solid fa-star"></i>
-                                <span>Konaklama olanakları</span>
+                                <span>@Localizer["StayAmenities"]</span>
                             </div>
 
                             <div class="amenity-grid">
@@ -877,13 +895,13 @@
 
                         <button type="submit" class="apply-filter">
                             <i class="fa-solid fa-magnifying-glass"></i>
-                            Sonuçları Göster
+                            @Localizer["ShowResults"]
                         </button>
 
                         <a asp-controller="Explore"
                            asp-action="Stays"
                            class="clear-filter">
-                            Tüm filtreleri temizle
+                            @Localizer["ClearAllFilters"]
                         </a>
                     </div>
 
@@ -896,7 +914,7 @@
                 <div class="results-toolbar">
                     <p class="results-count">
                         <strong>@Model.TotalHouseCount</strong>
-                        konaklama bulundu
+                        @Localizer["StaysFound"]
                     </p>
 
                     <!-- SORTING -->
@@ -926,19 +944,19 @@
                                 onchange="this.form.submit()">
 
                             <option value="newest" selected="@(Model.SortBy == "newest")">
-                                En yeni
+                                @Localizer["Newest"]
                             </option>
 
                             <option value="priceAsc" selected="@(Model.SortBy == "priceAsc")">
-                                Fiyat: Artan
+                                @Localizer["PriceAscending"]
                             </option>
 
                             <option value="priceDesc" selected="@(Model.SortBy == "priceDesc")">
-                                Fiyat: Azalan
+                                @Localizer["PriceDescending"]
                             </option>
 
                             <option value="rating" selected="@(Model.SortBy == "rating")">
-                                En yüksek puan
+                                @Localizer["HighestRating"]
                             </option>
                         </select>
                     </form>
@@ -951,6 +969,8 @@
 
                         @foreach (var house in Model.Houses)
                         {
+                            var currentCulture = CultureInfo.CurrentUICulture.Name;
+                            var displayTitle = currentCulture.StartsWith("de") && !string.IsNullOrWhiteSpace(house.TitleDe) ? house.TitleDe : currentCulture.StartsWith("en") && !string.IsNullOrWhiteSpace(house.TitleEn) ? house.TitleEn : house.Title;
                             var rating = Model.HouseRatings.ContainsKey(house.HouseId)
                                 ? Model.HouseRatings[house.HouseId]
                                 : 0;
@@ -965,7 +985,7 @@
                                         @if (!string.IsNullOrWhiteSpace(house.ImageUrl))
                                         {
                                             <img src="@house.ImageUrl"
-                                                 alt="@house.Title"
+                                                 alt="@displayTitle"
                                                  class="stay-image"
                                                  loading="lazy" />
                                         }
@@ -981,37 +1001,37 @@
 
                                         <div class="stay-location">
                                             <i class="fa-solid fa-location-dot"></i>
-                                            @(district?.DistrictName ?? "Bölge belirtilmemiş"),
+                                            @(district?.DistrictName ?? Localizer["UnspecifiedArea"].Value),
                                             @(district?.CityName ?? "")
                                         </div>
 
                                         <h5 class="stay-name">
-                                            @house.Title
+                                            @displayTitle
                                         </h5>
 
                                         <div class="stay-info">
                                             <span>
                                                 <i class="fa-solid fa-user"></i>
-                                                @house.GuestCapacity misafir
+                                                @house.GuestCapacity @Localizer["Person"]
                                             </span>
 
                                             <span class="stay-rating">
                                                 <i class="fa-solid fa-star"></i>
-                                                @(rating > 0 ? rating.ToString("0.0") : "Yeni")
+                                                @(rating > 0 ? rating.ToString("0.0") : Localizer["NewListing"].Value)
                                             </span>
                                         </div>
 
                                         <div class="stay-footer">
                                             <div class="stay-price">
                                                 @house.PricePerNight.ToString("N0") ₺
-                                                <small>gecelik</small>
+                                                <small>@Localizer["PerNight"]</small>
                                             </div>
 
                                             <a asp-controller="Explore"
                                                asp-action="HouseDetail"
                                                asp-route-id="@house.HouseId"
-                                               class="detail-button">
-                                                İncele
+                                               class="detail-button" >
+                                                @Localizer["ViewStay"]
                                                 <i class="fa-solid fa-arrow-right"></i>
                                             </a>
                                         </div>
@@ -1030,18 +1050,17 @@
                             <i class="fa-solid fa-house-circle-xmark"></i>
                         </div>
 
-                        <h4>Aradığınız konaklamayı bulamadık</h4>
+                        <h4>@Localizer["NoStayFoundTitle"]</h4>
 
                         <p>
-                            Seçtiğiniz kriterlere uygun bir konaklama bulunamadı.
-                            Filtrelerinizi değiştirebilirsiniz.
+                            @Localizer["NoStayFoundText"]
                         </p>
 
                         <a asp-controller="Explore"
                            asp-action="Stays"
                            class="detail-button">
                             <i class="fa-solid fa-rotate-left"></i>
-                            Filtreleri temizle
+                            @Localizer["ClearFilters"]
                         </a>
                     </div>
                 }

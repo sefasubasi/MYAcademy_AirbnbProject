@@ -1,9 +1,94 @@
-﻿@model MYAcademy_AirbnbProject.Dtos.ExploreDtos.HouseDetailViewModel
+@using Microsoft.Extensions.Localization
+@using System.Globalization
+@inject IStringLocalizer<MYAcademy_AirbnbProject.SharedResource> Localizer
+@model MYAcademy_AirbnbProject.Dtos.ExploreDtos.HouseDetailViewModel
 
 @{
-    ViewData["Title"] = Model.House.Title;
+    var currentCulture = CultureInfo.CurrentUICulture.Name;
+    var displayTitle = currentCulture.StartsWith("de") && !string.IsNullOrWhiteSpace(Model.House.TitleDe) ? Model.House.TitleDe : currentCulture.StartsWith("en") && !string.IsNullOrWhiteSpace(Model.House.TitleEn) ? Model.House.TitleEn : Model.House.Title;
+    var displayDescription = currentCulture.StartsWith("de") && !string.IsNullOrWhiteSpace(Model.House.DescriptionDe) ? Model.House.DescriptionDe : currentCulture.StartsWith("en") && !string.IsNullOrWhiteSpace(Model.House.DescriptionEn) ? Model.House.DescriptionEn : Model.House.Description;
+    ViewData["Title"] = displayTitle;
 
     var house = Model.House;
+
+    string TranslateCategory(string? name)
+    {
+        var key = name?.Trim() switch
+        {
+            "Bungalow" or "Bungalov" => "Category_Bungalow",
+            "Dağ Evi" or "Dağ Evleri" or "Mountain House" => "Category_MountainHouse",
+            "Daire" or "Apartment" or "Şehir Daireleri" => "Category_Apartment",
+            "Deniz Manzaralı" or "Deniz Manzaralı Evler" or "Sea View" => "Category_SeaView",
+            "Lüks Konaklama" or "Lüks Konaklamalar" or "Luxury" => "Category_Luxury",
+            "Villa" or "Havuzlu Villalar" => "Category_Villa",
+            _ => ""
+        };
+        if (string.IsNullOrEmpty(key))
+            return name ?? "";
+
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var categoryCode = key.Replace("Category_", "");
+
+        return language switch
+        {
+            "en" => categoryCode switch
+            {
+                "Bungalow" => "Bungalow",
+                "MountainHouse" => "Mountain House",
+                "Apartment" => "Apartment",
+                "SeaView" => "Sea View",
+                "Luxury" => "Luxury",
+                "Villa" => "Villa",
+                _ => name ?? ""
+            },
+            "de" => categoryCode switch
+            {
+                "Bungalow" => "Bungalow",
+                "MountainHouse" => "Berghaus",
+                "Apartment" => "Apartment",
+                "SeaView" => "Meerblick",
+                "Luxury" => "Luxusunterkunft",
+                "Villa" => "Villa",
+                _ => name ?? ""
+            },
+            _ => categoryCode switch
+            {
+                "Bungalow" => "Bungalov",
+                "MountainHouse" => "Dağ Evi",
+                "Apartment" => "Daire",
+                "SeaView" => "Deniz Manzaralı",
+                "Luxury" => "Lüks Konaklama",
+                "Villa" => "Villa",
+                _ => name ?? ""
+            }
+        };
+    }
+
+    string TranslateAmenity(string? name)
+    {
+        var key = name?.Trim() switch
+        {
+            "Mutfak" or "Kitchen" => "Amenity_Kitchen",
+            "Çamaşır Makinesi" or "Washing Machine" => "Amenity_WashingMachine",
+            "TV" or "Televizyon" => "Amenity_TV",
+            "Deniz Manzarası" or "Sea View" => "Amenity_SeaView",
+            "Balkon" or "Balcony" => "Amenity_Balcony",
+            "Evcil Hayvan Dostu" or "Pet Friendly" => "Amenity_PetFriendly",
+            "Jakuzi" or "Jacuzzi" => "Amenity_Jacuzzi",
+            "7/24 Güvenlik" or "24/7 Security" => "Amenity_Security",
+            "Wi-Fi" or "Wifi" => "Amenity_Wifi",
+            "Klima" or "Air Conditioning" => "Amenity_AirConditioning",
+            "Ücretsiz Otopark" or "Free Parking" => "Amenity_FreeParking",
+            "Havuz" or "Pool" => "Amenity_Pool",
+            "Yüzme Havuzu" or "Swimming Pool" or "SwimmingPool" => "Amenity_SwimmingPool",
+            "Bahçe" or "Garden" => "Amenity_Garden",
+            "Barbekü Alanı" or "Barbekü" or "BBQ Area" or "Barbecue Area" => "Amenity_BBQArea",
+            "Isıtma" or "Heating" => "Amenity_Heating",
+            _ => ""
+        };
+        return string.IsNullOrEmpty(key) ? (name ?? "") : Localizer[key].Value;
+    }
+
     var galleryImages = new List<string>();
 
     if (!string.IsNullOrWhiteSpace(house.ImageUrl))
@@ -625,17 +710,17 @@
 
         <!-- Breadcrumb -->
         <div class="house-breadcrumb">
-            <a href="/">Ana Sayfa</a>
+            <a href="/">@Localizer["HomeBreadcrumb"]</a>
             <span class="mx-2">/</span>
-            <a asp-controller="Explore" asp-action="Stays">Konaklamalar</a>
+            <a asp-controller="Explore" asp-action="Stays">@Localizer["StaysBreadcrumb"]</a>
             <span class="mx-2">/</span>
-            <span>@house.Title</span>
+            <span>@displayTitle</span>
         </div>
 
         <!-- Header -->
         <div class="house-header">
             <div>
-                <h1 class="house-title">@house.Title</h1>
+                <h1 class="house-title">@displayTitle</h1>
 
                 <div class="house-meta">
                     <span>
@@ -649,7 +734,7 @@
                             <i class="fa-solid fa-star"></i>
                             @rating.ToString("0.0")
                             <span class="text-secondary fw-normal">
-                                (@Model.ReviewCount değerlendirme)
+                                (@Model.ReviewCount @Localizer["ReviewCountSuffix"])
                             </span>
                         </a>
                     }
@@ -657,7 +742,7 @@
                     {
                         <span>
                             <i class="fa-regular fa-star"></i>
-                            Henüz değerlendirme yok
+                            @Localizer["NoRatingYet"]
                         </span>
                     }
                 </div>
@@ -667,7 +752,7 @@
             {
                 <span class="house-category">
                     <i class="fa-solid fa-house me-1"></i>
-                    @Model.Category.CategoryName
+                    @TranslateCategory(Model.Category.CategoryName)
                 </span>
             }
         </div>
@@ -680,7 +765,7 @@
                 {
                     <div class="gallery-item">
                         <img src="@image"
-                             alt="@house.Title"
+                             alt="@displayTitle"
                              loading="lazy"
                              onerror="this.style.display='none'" />
 
@@ -688,7 +773,7 @@
                         {
                             <span class="gallery-count">
                                 <i class="fa-regular fa-images me-1"></i>
-                                @galleryImages.Count fotoğraf
+                                @galleryImages.Count @Localizer["PhotoCount"]
                             </span>
                         }
                     </div>
@@ -705,36 +790,36 @@
                 <div class="detail-card">
                     <h2 class="detail-heading">
                         <i class="fa-solid fa-house-chimney"></i>
-                        Konaklama hakkında
+                        @Localizer["AboutStay"]
                     </h2>
 
                     <p class="detail-description">
-                        @house.Description
+                        @displayDescription
                     </p>
 
                     <div class="feature-grid">
                         <div class="feature-box">
                             <i class="fa-solid fa-user-group"></i>
                             <strong>@house.GuestCapacity</strong>
-                            <span>Misafir</span>
+                            <span>@Localizer["Guest"]</span>
                         </div>
 
                         <div class="feature-box">
                             <i class="fa-solid fa-door-open"></i>
                             <strong>@house.BedroomCount</strong>
-                            <span>Yatak odası</span>
+                            <span>@Localizer["Bedroom"]</span>
                         </div>
 
                         <div class="feature-box">
                             <i class="fa-solid fa-bed"></i>
                             <strong>@house.BedCount</strong>
-                            <span>Yatak</span>
+                            <span>@Localizer["Bed"]</span>
                         </div>
 
                         <div class="feature-box">
                             <i class="fa-solid fa-bath"></i>
                             <strong>@house.BathroomCount</strong>
-                            <span>Banyo</span>
+                            <span>@Localizer["Bathroom"]</span>
                         </div>
                     </div>
                 </div>
@@ -743,7 +828,7 @@
                 <div class="detail-card">
                     <h2 class="detail-heading">
                         <i class="fa-solid fa-list-check"></i>
-                        Bu konaklamanın sundukları
+                        @Localizer["WhatThisStayOffers"]
                     </h2>
 
                     @if (Model.Amenities.Any())
@@ -765,7 +850,7 @@
                                     <div class="amenity-icon">
                                         <i class="@iconClass"></i>
                                     </div>
-                                    <span>@amenity.AmenityName</span>
+                                    <span>@TranslateAmenity(amenity.AmenityName)</span>
                                 </div>
                             }
                         </div>
@@ -773,7 +858,7 @@
                     else
                     {
                         <p class="text-secondary mb-0">
-                            Bu konaklama için henüz olanak bilgisi bulunmuyor.
+                            @Localizer["NoAmenities"]
                         </p>
                     }
                 </div>
@@ -782,7 +867,7 @@
                 <div class="detail-card">
                     <h2 class="detail-heading">
                         <i class="fa-solid fa-map-location-dot"></i>
-                        Konum ve adres
+                        @Localizer["LocationAddress"]
                     </h2>
 
                     <div class="location-box">
@@ -803,7 +888,7 @@
                 <div class="detail-card" id="reviews">
                     <h2 class="detail-heading">
                         <i class="fa-solid fa-comments"></i>
-                        Misafir değerlendirmeleri
+                        @Localizer["GuestReviews"]
                         <span class="text-secondary fs-6 fw-normal">
                             (@Model.ReviewCount)
                         </span>
@@ -830,7 +915,7 @@
                                 </div>
 
                                 <small>
-                                    @Model.ReviewCount onaylanmış değerlendirme
+                                    @Model.ReviewCount @Localizer["ApprovedReviews"]
                                 </small>
                             </div>
                         </div>
@@ -880,7 +965,7 @@
                                style="color:#A4B9AA"></i>
 
                             <p class="text-secondary mb-0">
-                                Bu konaklama için henüz değerlendirme yapılmamış.
+                                @Localizer["NoReviewsYet"]
                             </p>
                         </div>
                     }
@@ -892,7 +977,7 @@
                 <div class="booking-card">
                     <div class="booking-price">
                         @house.PricePerNight.ToString("N0") ₺
-                        <small>/ gece</small>
+                        <small>@Localizer["PerNightSlash"]</small>
                     </div>
 
                     @if (Model.ReviewCount > 0)
@@ -902,7 +987,7 @@
                             <strong>@rating.ToString("0.0")</strong>
                             <span>·</span>
                             <a href="#reviews">
-                                @Model.ReviewCount değerlendirme
+                                @Model.ReviewCount @Localizer["ReviewCountSuffix"]
                             </a>
                         </div>
                     }
@@ -910,29 +995,29 @@
                     <hr class="booking-divider" />
 
                     <div class="booking-info">
-                        <span>Kategori</span>
-                        <strong>@Model.Category?.CategoryName</strong>
+                        <span>@Localizer["Category"]</span>
+                        <strong>@TranslateCategory(Model.Category?.CategoryName)</strong>
                     </div>
 
                     <div class="booking-info">
-                        <span>Konaklama alanı</span>
+                        <span>@Localizer["StayArea"]</span>
                         <strong>@house.SquareMeters m²</strong>
                     </div>
 
                     <div class="booking-info">
-                        <span>Misafir kapasitesi</span>
-                        <strong>@house.GuestCapacity kişi</strong>
+                        <span>@Localizer["GuestCapacity"]</span>
+                        <strong>@house.GuestCapacity @Localizer["Person"]</strong>
                     </div>
 
                     <a asp-controller="Booking"
                        asp-action="Create"
                        asp-route-houseId="@Model.House.HouseId"
                        class="btn btn-success w-100">
-                        Rezervasyon Yap
+                        @Localizer["MakeReservation"]
                     </a>
 
                     <p class="booking-note">
-                        Rezervasyon işlemi sonraki aşamada aktif edilecek.
+                        @Localizer["ReservationLater"]
                     </p>
                 </div>
             </aside>
@@ -944,7 +1029,7 @@
             <div class="similar-section">
                 <h2 class="similar-heading">
                     <i class="fa-solid fa-house-circle-check me-2"></i>
-                    Benzer konaklamalar
+                    @Localizer["SimilarStays"]
                 </h2>
 
                 <div class="row g-4">
@@ -953,19 +1038,19 @@
                         <div class="col-md-6 col-lg-3">
                             <div class="similar-card">
                                 <img src="@similar.ImageUrl"
-                                     alt="@similar.Title"
+                                     alt="@(currentCulture.StartsWith("de") && !string.IsNullOrWhiteSpace(similar.TitleDe) ? similar.TitleDe : currentCulture.StartsWith("en") && !string.IsNullOrWhiteSpace(similar.TitleEn) ? similar.TitleEn : similar.Title)"
                                      class="similar-image"
                                      loading="lazy" />
 
                                 <div class="similar-body">
                                     <h3 class="similar-title">
-                                        @similar.Title
+                                        @(currentCulture.StartsWith("de") && !string.IsNullOrWhiteSpace(similar.TitleDe) ? similar.TitleDe : currentCulture.StartsWith("en") && !string.IsNullOrWhiteSpace(similar.TitleEn) ? similar.TitleEn : similar.Title)
                                     </h3>
 
                                     <div class="similar-price">
                                         @similar.PricePerNight.ToString("N0") ₺
                                         <span class="text-secondary fw-normal small">
-                                            / gece
+                                            @Localizer["PerNightSlash"]
                                         </span>
                                     </div>
 
@@ -973,7 +1058,7 @@
                                        asp-action="HouseDetail"
                                        asp-route-id="@similar.HouseId"
                                        class="similar-link">
-                                        Konaklamayı incele
+                                        @Localizer["ViewStayAction"]
                                         <i class="fa-solid fa-arrow-right ms-1"></i>
                                     </a>
                                 </div>

@@ -1,10 +1,12 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MYAcademy_AirbnbProject.Dtos.ReservationDtos;
 using MYAcademy_AirbnbProject.Services.Abstract;
 
 namespace MYAcademy_AirbnbProject.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class ReservationController : Controller
     {
         private readonly IReservationService _reservationService;

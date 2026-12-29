@@ -3,7 +3,7 @@
 }
 
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
 
 @await Component.InvokeAsync("_AdminLayoutStyleComponentPartial")
 
@@ -22,7 +22,7 @@
             </main>
 
 
-    </div>
+        </div>
     </div>
 
     @await Component.InvokeAsync("_AdminLayoutScriptComponentPartial")

@@ -1,7 +1,8 @@
-﻿@model MYAcademy_AirbnbProject.Dtos.DashboardDtos.ResultDashboardDto
+﻿@inject Microsoft.Extensions.Localization.IStringLocalizer<MYAcademy_AirbnbProject.SharedResource> Localizer
+@model MYAcademy_AirbnbProject.Dtos.DashboardDtos.ResultDashboardDto
 
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = Localizer["Dashboard"].Value;
     Layout = "~/Views/AdminLayout/Index.cshtml";
 }
 
@@ -362,9 +363,9 @@
 
     <div class="dashboard-header">
         <div>
-            <h2 class="dashboard-heading">Dashboard</h2>
+            <h2 class="dashboard-heading">@Localizer["Dashboard"]</h2>
             <p class="dashboard-description">
-                Stayora yönetim paneline genel bakış.
+                @Localizer["DashboardOverview"]
             </p>
         </div>
 
@@ -378,83 +379,83 @@
 
         <div class="card stat-card">
             <div class="card-body">
-                <p class="stat-label">Toplam Rezervasyon</p>
+                <p class="stat-label">@Localizer["TotalReservations"]</p>
                 <h3 class="stat-value">@Model.TotalReservations</h3>
-                <p class="stat-note">Tüm rezervasyonlar</p>
+                <p class="stat-note">@Localizer["AllReservations"]</p>
             </div>
         </div>
 
         <div class="card stat-card">
             <div class="card-body">
-                <p class="stat-label">Toplam Müşteri</p>
+                <p class="stat-label">@Localizer["TotalCustomers"]</p>
                 <h3 class="stat-value">@Model.TotalCustomers</h3>
-                <p class="stat-note">Aktif: @Model.ActiveCustomers</p>
+                <p class="stat-note">@Localizer["Active"] : @Model.ActiveCustomers</p>
             </div>
         </div>
 
         <div class="card stat-card">
             <div class="card-body">
-                <p class="stat-label">Toplam Ev</p>
+                <p class="stat-label">@Localizer["TotalHouses"]</p>
                 <h3 class="stat-value">@Model.TotalHouses</h3>
-                <p class="stat-note">Yayında: @Model.PublishedHouses</p>
+                <p class="stat-note">@Localizer["Published"] : @Model.PublishedHouses</p>
             </div>
         </div>
 
         <div class="card stat-card">
             <div class="card-body">
-                <p class="stat-label">Toplam Gelir</p>
+                <p class="stat-label">@Localizer["TotalRevenue"]</p>
                 <h3 class="stat-value">@Model.TotalRevenue.ToString("N2") ₺</h3>
-                <p class="stat-note">Ödemesi alınan rezervasyonlar</p>
+                <p class="stat-note">@Localizer["PaidReservations"]</p>
             </div>
         </div>
 
-        <!-- İptal Edilen Rezervasyon -->
+        <!-- @Localizer["CancelledReservations"] -->
         <div class="card stat-card">
             <div class="card-body">
-                <p class="stat-label">İptal Edilen Rezervasyon</p>
+                <p class="stat-label">@Localizer["CancelledReservations"]</p>
                 <h3 class="stat-value">@Model.CancelledReservations</h3>
-                <p class="stat-note">İptal edilmiş kayıtlar</p>
+                <p class="stat-note">@Localizer["CancelledRecords"]</p>
             </div>
         </div>
 
-        <!-- Doluluk Oranı -->
+        <!-- @Localizer["OccupancyRate"] -->
         <div class="card stat-card">
             <div class="card-body">
-                <p class="stat-label">Doluluk Oranı</p>
+                <p class="stat-label">@Localizer["OccupancyRate"]</p>
                 <h3 class="stat-value">%@Model.OccupancyRate.ToString("N1")</h3>
-                <p class="stat-note">Aktif ve yayındaki evler</p>
+                <p class="stat-note">@Localizer["ActivePublishedHouses"]</p>
             </div>
         </div>
 
         <div class="card stat-card">
             <div class="card-body">
-                <p class="stat-label">Bekleyen Rezervasyon</p>
+                <p class="stat-label">@Localizer["PendingReservations"]</p>
                 <h3 class="stat-value">@Model.PendingReservations</h3>
-                <p class="stat-note">İşlem bekliyor</p>
+                <p class="stat-note">@Localizer["AwaitingAction"]</p>
             </div>
         </div>
 
         <div class="card stat-card">
             <div class="card-body">
-                <p class="stat-label">Onaylanan Rezervasyon</p>
+                <p class="stat-label">@Localizer["ApprovedReservations"]</p>
                 <h3 class="stat-value">@Model.ApprovedReservations</h3>
-                <p class="stat-note">Onaylanmış kayıtlar</p>
+                <p class="stat-note">@Localizer["ApprovedRecords"]</p>
             </div>
         </div>
 
         <div class="card stat-card">
             <div class="card-body">
-                <p class="stat-label">Ortalama Puan</p>
+                <p class="stat-label">@Localizer["AverageRating"]</p>
                 <h3 class="stat-value">@Model.AverageRating.ToString("N1") / 5</h3>
-                <p class="stat-note">@Model.TotalReviews değerlendirme</p>
+                <p class="stat-note">@Model.TotalReviews @Localizer["ReviewsCount"]</p>
             </div>
         </div>
 
         <div class="card stat-card">
             <div class="card-body">
-                <p class="stat-label">Tamamlanan Rezervasyon</p>
+                <p class="stat-label">@Localizer["CompletedReservations"]</p>
                 <h3 class="stat-value">@Model.CompletedReservations</h3>
-                <p class="stat-note">Tamamlanmış işlemler</p>
+                <p class="stat-note">@Localizer["CompletedTransactions"]</p>
             </div>
         </div>
 
@@ -464,7 +465,7 @@
 
         <div class="card chart-card">
             <div class="card-body">
-                <h5 class="chart-title">Aylık Gelir</h5>
+                <h5 class="chart-title">@Localizer["MonthlyRevenue"]</h5>
 
                 <div class="chart-container">
                     <canvas id="revenueChart"></canvas>
@@ -474,7 +475,7 @@
 
         <div class="card chart-card">
             <div class="card-body">
-                <h5 class="chart-title">Rezervasyon Durumları</h5>
+                <h5 class="chart-title">@Localizer["ReservationStatuses"]</h5>
 
                 <div class="chart-container reservation-container">
                     <canvas id="reservationChart"></canvas>
@@ -495,7 +496,16 @@
 @{
     var monthLabelsJson = System.Text.Json.JsonSerializer.Serialize(Model.MonthLabels);
     var monthlyRevenueJson = System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRevenue);
-    var statusLabelsJson = System.Text.Json.JsonSerializer.Serialize(Model.ReservationStatusLabels);
+    var translatedStatusLabels = Model.ReservationStatusLabels.Select(status =>
+        status switch
+        {
+            "Bekleyen" or "Pending" => Localizer["Pending"].Value,
+            "Onaylanan" or "Approved" => Localizer["Approved"].Value,
+            "Tamamlanan" or "Completed" => Localizer["Completed"].Value,
+            "İptal Edilen" or "Cancelled" => Localizer["Cancelled"].Value,
+            _ => status
+        }).ToList();
+    var statusLabelsJson = System.Text.Json.JsonSerializer.Serialize(translatedStatusLabels);
     var statusCountsJson = System.Text.Json.JsonSerializer.Serialize(Model.ReservationStatusCounts);
 }
 

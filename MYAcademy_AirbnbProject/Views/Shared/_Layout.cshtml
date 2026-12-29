@@ -1,4 +1,21 @@
-﻿<!DOCTYPE html>
+﻿@using System.Globalization
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    var currentCulture = CultureInfo.CurrentUICulture.Name;
+
+    var currentLanguage = currentCulture switch
+    {
+        "en-US" => "EN",
+        "de-DE" => "DE",
+        _ => "TR"
+    };
+
+    var returnUrl = Context.Request.Path.Value
+                    + Context.Request.QueryString.Value;
+}
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
@@ -111,6 +128,77 @@
                 margin: 8px auto 0;
             }
         }
+
+        
+        .stayora-language-dropdown {
+            position: relative;
+        }
+
+            .stayora-language-dropdown .stayora-language {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                border: 0;
+                background: transparent;
+                color: #202A27;
+                font-size: 12px;
+                font-weight: 700;
+                padding: 10px 12px;
+            }
+
+                .stayora-language-dropdown .stayora-language::after {
+                    display: none;
+                }
+
+                .stayora-language-dropdown .stayora-language i {
+                    font-size: 9px;
+                    color: #77817B;
+                }
+
+        .stayora-language-menu {
+            min-width: 175px;
+            padding: 7px;
+            margin-top: 12px !important;
+            border: 1px solid #E8ECE7;
+            border-radius: 13px;
+            box-shadow: 0 12px 32px rgba(32, 42, 39, .13);
+        }
+
+            .stayora-language-menu .dropdown-item {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                min-height: 42px;
+                padding: 9px 11px;
+                border-radius: 8px;
+                color: #202A27;
+                font-size: 12px;
+            }
+
+                .stayora-language-menu .dropdown-item:hover {
+                    background: #F0F2ED;
+                    color: #276B5B;
+                }
+
+                .stayora-language-menu .dropdown-item img {
+                    width: 23px;
+                    height: 16px;
+                    object-fit: cover;
+                    border-radius: 3px;
+                }
+
+                .stayora-language-menu .dropdown-item i {
+                    margin-left: auto;
+                    color: #276B5B;
+                    font-size: 11px;
+                }
+
+        .stayora-language-dropdown .stayora-language img {
+            width: 21px;
+            height: 15px;
+            object-fit: cover;
+            border-radius: 3px;
+        }
     </style>
 
 </head>
@@ -132,18 +220,106 @@
 
                 <div class="collapse stayora-nav-content" id="stayoraNavbar">
                     <ul class="stayora-nav-links">
-                        <li><a href="@(Url.Action("HomePage", "Home") + "#top")">Ana Sayfa</a></li>
-                        <li><a href="/Explore/Stays">Konaklamalar</a></li>
-                        <li><a href="@(Url.Action("HomePage", "Home") + "#destinasyonlar")">Bölgeler</a></li>
-                        <li><a href="@(Url.Action("HomePage", "Home") + "#neden-stayora")">Hakkımızda</a></li>
+                        <li>
+                            <a href="@(Url.Action("HomePage", "Home") + "#top")">
+                                @Localizer["Home"]
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="/Explore/Stays">
+                                @Localizer["Stays"]
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="@(Url.Action("HomePage", "Home") + "#destinasyonlar")">
+                                @Localizer["Destinations"]
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="@(Url.Action("HomePage", "Home") + "#neden-stayora")">
+                                @Localizer["About"]
+                            </a>
+                        </li>
                     </ul>
 
+
+
                     <div class="stayora-nav-actions">
-                        <button class="stayora-language" type="button" aria-label="Dil seçimi">
-                            <span>TR</span>
-                            <span class="stayora-chevron">⌄</span>
-                        </button>
-                        <a class="stayora-nav-cta" href="/Explore/Stays">Konaklamaları keşfet <span>↗</span></a>
+                        <div class="dropdown stayora-language-dropdown">
+                            <button class="stayora-language dropdown-toggle"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+
+                                @if (currentCulture == "en-US")
+                                {
+                                    <img src="https://flagcdn.com/w40/gb.png" alt="English" />
+                                }
+                                else if (currentCulture == "de-DE")
+                                {
+                                    <img src="https://flagcdn.com/w40/de.png" alt="Deutsch" />
+                                }
+                                else
+                                {
+                                    <img src="https://flagcdn.com/w40/tr.png" alt="Türkçe" />
+                                }
+
+                                <span>@currentLanguage</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end stayora-language-menu">
+                                <li>
+                                    <form asp-controller="Language" asp-action="SetLanguage" method="post">
+                                        <input type="hidden" name="culture" value="tr-TR" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="dropdown-item">
+                                            <img src="https://flagcdn.com/w40/tr.png" alt="Türkçe" />
+                                            <span>Türkçe</span>
+                                            @if (currentCulture == "tr-TR")
+                                            {
+                                                <i class="fa-solid fa-check"></i>
+                                            }
+                                        </button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form asp-controller="Language" asp-action="SetLanguage" method="post">
+                                        <input type="hidden" name="culture" value="en-US" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="dropdown-item">
+                                            <img src="https://flagcdn.com/w40/gb.png" alt="English" />
+                                            <span>English</span>
+                                            @if (currentCulture == "en-US")
+                                            {
+                                                <i class="fa-solid fa-check"></i>
+                                            }
+                                        </button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form asp-controller="Language" asp-action="SetLanguage" method="post">
+                                        <input type="hidden" name="culture" value="de-DE" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="dropdown-item">
+                                            <img src="https://flagcdn.com/w40/de.png" alt="Deutsch" />
+                                            <span>Deutsch</span>
+                                            @if (currentCulture == "de-DE")
+                                            {
+                                                <i class="fa-solid fa-check"></i>
+                                            }
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <a class="stayora-nav-cta" href="/Explore/Stays">
+                            @Localizer["Explore"] <span>↗</span>
+                        </a>
                     </div>
                 </div>
             </div>

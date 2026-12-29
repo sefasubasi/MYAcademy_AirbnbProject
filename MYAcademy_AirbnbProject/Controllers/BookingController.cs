@@ -1,7 +1,8 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MYAcademy_AirbnbProject.Services.Abstract;
 using MYAcademy_AirbnbProject.Dtos.ReservationDtos;
+using MYAcademy_AirbnbProject.Services.Abstract;
 
 namespace MYAcademy_AirbnbProject.Controllers
 {
