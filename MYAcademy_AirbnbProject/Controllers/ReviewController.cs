@@ -9,10 +9,12 @@ namespace MYAcademy_AirbnbProject.Controllers
     public class ReviewController : Controller
     {
         private readonly IReviewService _reviewService;
+        private readonly IAITranslationService _aiTranslationService;
 
-        public ReviewController(IReviewService reviewService)
+        public ReviewController(IReviewService reviewService, IAITranslationService aiTranslationService)
         {
             _reviewService = reviewService;
+            _aiTranslationService = aiTranslationService;
         }
 
         public IActionResult CreateReview()
@@ -115,9 +117,7 @@ namespace MYAcademy_AirbnbProject.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateReview(UpdateReviewDto updateReviewDto)
         {
-            var existingReview = await _reviewService
-                .GetByIdReviewAsync(updateReviewDto.ReviewId);
-
+            var existingReview = await _reviewService.GetByIdReviewAsync(updateReviewDto.ReviewId);
             if (existingReview == null)
                 return NotFound();
 
@@ -140,6 +140,37 @@ namespace MYAcademy_AirbnbProject.Controllers
             TempData["Success"] = "Değerlendirme başarıyla güncellendi.";
 
             return RedirectToAction(nameof(ReviewList));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AnalyzeReviews()
+        {
+            try
+            {
+                var reviews = await _reviewService.GetReviewsForAIAnalysisAsync();
+
+                if (reviews == null || !reviews.Any())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Analiz edilecek yayınlanmış yorum bulunamadı."
+                    });
+                }
+
+                var result = await _aiTranslationService.AnalyzeReviewsAsync(reviews);
+
+                return Json(new{success = true,analysis = result});
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "AI analizi sırasında bir hata oluştu. Lütfen daha sonra tekrar deneyin."
+                });
+            }
         }
 
     }

@@ -24,5 +24,6 @@ namespace MYAcademy_AirbnbProject.Services.Abstract
 
         Task<List<(string HouseName, double AverageRating, long ReviewCount)>> GetTopRatedHousesAsync();
 
+        Task<List<ReviewAnalysisItemDto>> GetReviewsForAIAnalysisAsync();
     }
 }

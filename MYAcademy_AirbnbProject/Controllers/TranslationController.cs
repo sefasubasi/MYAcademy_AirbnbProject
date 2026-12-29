@@ -10,52 +10,32 @@ namespace MYAcademy_AirbnbProject.Controllers
     {
         private readonly IAITranslationService _translationService;
 
-        public TranslationController(
-            IAITranslationService translationService)
+        public TranslationController(IAITranslationService translationService)
         {
             _translationService = translationService;
         }
 
         [HttpPost]
-        public async Task<IActionResult> TranslateHouse(
-            [FromBody] TranslateHouseRequestDto request)
+        public async Task<IActionResult> TranslateHouse([FromBody] TranslateHouseRequestDto request)
         {
-            if (request == null ||
-                string.IsNullOrWhiteSpace(request.Title) ||
-                string.IsNullOrWhiteSpace(request.Description))
+            if (request == null || string.IsNullOrWhiteSpace(request.Title) ||string.IsNullOrWhiteSpace(request.Description))
             {
-                return BadRequest(new
-                {
-                    success = false,
-                    message = "Başlık ve açıklama alanları zorunludur."
-                });
+                return BadRequest(new{success = false,message = "Başlık ve açıklama alanları zorunludur."});
             }
 
             try
             {
                 var result = await _translationService.TranslateHouseAsync(request);
 
-                return Ok(new
-                {
-                    success = true,
-                    data = result
-                });
+                return Ok(new{success = true, data = result});
             }
             catch (HttpRequestException ex)
             {
-                return StatusCode(502, new
-                {
-                    success = false,
-                    message = ex.Message
-                });
+                return StatusCode(502, new{success = false,message = ex.Message});
             }
             catch (Exception)
             {
-                return StatusCode(500, new
-                {
-                    success = false,
-                    message = "Çeviri işlemi sırasında bir hata oluştu."
-                });
+                return StatusCode(500, new{success = false,message = "Çeviri işlemi sırasında bir hata oluştu."});
             }
         }
     }

@@ -95,8 +95,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
 
             foreach (var item in values)
             {
-                if (!string.IsNullOrEmpty(item.AppUserId) &&
-                    userDictionary.TryGetValue(item.AppUserId, out var user))
+                if (!string.IsNullOrEmpty(item.AppUserId) && userDictionary.TryGetValue(item.AppUserId, out var user))
                 {
                     item.FirstName = user.FirstName;
                     item.LastName = user.LastName;
@@ -107,8 +106,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
                     item.LastName = "Müşteri";
                 }
 
-                if (!string.IsNullOrEmpty(item.HouseId) &&
-                    houseDictionary.TryGetValue(item.HouseId, out var house))
+                if (!string.IsNullOrEmpty(item.HouseId) && houseDictionary.TryGetValue(item.HouseId, out var house))
                 {
                     item.HouseName = house.Title;
                 }
@@ -183,7 +181,7 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
                 var categoryHouseIds = houses.Where(x => x.CategoryId == category.CategoryId).Select(x => x.HouseId).ToHashSet();
                 var categoryReviews = reviews.Where(x => categoryHouseIds.Contains(x.HouseId)).ToList();
 
-                if (categoryReviews.Any())
+                if (categoryReviews.Any()) 
                     result[category.CategoryName] = Math.Round(categoryReviews.Average(x => x.Rating), 1);
             }
 
@@ -209,6 +207,13 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             var update = Builders<Review>.Update.Set(x => x.Status, status).Set(x => x.IsActive, isActive);
 
             await _ReviewCollection.UpdateOneAsync(x => x.ReviewId == id, update);
+        }
+
+        public async Task<List<ReviewAnalysisItemDto>> GetReviewsForAIAnalysisAsync()
+        {
+            var reviews = await _ReviewCollection.Find(x => x.IsActive && x.Status == "Onaylandı" &&!string.IsNullOrWhiteSpace(x.Comment)).ToListAsync();
+
+            return reviews.Select(x => new ReviewAnalysisItemDto{Rating = x.Rating,Comment = x.Comment}).ToList();
         }
 
     }

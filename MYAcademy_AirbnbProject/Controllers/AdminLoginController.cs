@@ -28,9 +28,7 @@ namespace MYAcademy_AirbnbProject.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(
-            LoginAdminDto model,
-            string? returnUrl = null)
+        public async Task<IActionResult> Login(LoginAdminDto model, string? returnUrl = null)
         {
             if (!ModelState.IsValid)
             {
@@ -38,16 +36,11 @@ namespace MYAcademy_AirbnbProject.Controllers
                 return View(model);
             }
 
-            var admin = await _adminService.LoginAsync(
-                model.Email,
-                model.Password);
+            var admin = await _adminService.LoginAsync(model.Email,model.Password);
 
             if (admin == null)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    "E-posta veya şifre hatalı.");
-
+                ModelState.AddModelError(string.Empty,"E-posta veya şifre hatalı.");
                 ViewBag.ReturnUrl = returnUrl;
                 return View(model);
             }
@@ -60,23 +53,13 @@ namespace MYAcademy_AirbnbProject.Controllers
                 new Claim(ClaimTypes.Role, "Admin")
             };
 
-            var identity = new ClaimsIdentity(
-                claims,
-                CookieAuthenticationDefaults.AuthenticationScheme);
+            var identity = new ClaimsIdentity(claims,CookieAuthenticationDefaults.AuthenticationScheme);
 
             var principal = new ClaimsPrincipal(identity);
 
-            await HttpContext.SignInAsync(
-    CookieAuthenticationDefaults.AuthenticationScheme,
-    principal,
-    new AuthenticationProperties
-    {
-        IsPersistent = false,
-        AllowRefresh = true
-    });
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,principal,new AuthenticationProperties{ IsPersistent = false,AllowRefresh = true});
 
-            if (!string.IsNullOrEmpty(returnUrl) &&
-                Url.IsLocalUrl(returnUrl))
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
                 return Redirect(returnUrl);
             }
@@ -89,8 +72,7 @@ namespace MYAcademy_AirbnbProject.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
-            await HttpContext.SignOutAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 
             return RedirectToAction("Login", "AdminLogin");
         }
