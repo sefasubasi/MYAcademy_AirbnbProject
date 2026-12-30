@@ -46,22 +46,17 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
                 x.CheckOutDate > startDate
             ).ToListAsync();
 
-            var todayReservations = await _reservationCollection.Find(x =>
+            var todayReservations = calendarReservations
+            .Where(x =>
+                x.CheckInDate.Date <= today &&
+                x.CheckOutDate.Date >= today &&
                 x.ReservationStatus != "Cancelled" &&
-                x.ReservationStatus != "İptal Edildi" &&
-                x.CheckInDate < tomorrow &&
-                x.CheckOutDate > today
-            ).ToListAsync();
+                x.ReservationStatus != "İptal Edildi")
+            .ToList();
 
-            var upcomingReservations = await _reservationCollection.Find(x =>
-                x.ReservationStatus != "Cancelled" &&
-                x.ReservationStatus != "İptal Edildi" &&
-                (
-                    (x.CheckInDate >= today &&
-                     x.CheckInDate < sevenDaysLater.AddDays(1)) ||
-                    (x.CheckOutDate >= today &&
-                     x.CheckOutDate < sevenDaysLater.AddDays(1))
-                )
+            var upcomingReservations = await _reservationCollection.Find(x =>x.ReservationStatus != "Cancelled" &&x.ReservationStatus != "İptal Edildi" &&
+                ((x.CheckInDate >= today && x.CheckInDate < sevenDaysLater.AddDays(1)) ||
+                    (x.CheckOutDate >= today && x.CheckOutDate < sevenDaysLater.AddDays(1)))
             ).ToListAsync();
 
             var allReservations = calendarReservations.Concat(todayReservations).Concat(upcomingReservations).GroupBy(x => x.ReservationId).Select(x => x.First()).ToList();
@@ -89,35 +84,27 @@ namespace MYAcademy_AirbnbProject.Services.Concrete
             return data;
         }
 
-        public async Task<CalendarStatsDto> GetCalendarStatsAsync(
-            DateTime selectedMonth,
-            DateTime? referenceDate = null)
+
+        public async Task<CalendarStatsDto> GetCalendarStatsAsync(DateTime selectedMonth,DateTime? referenceDate = null)
         {
             var today = (referenceDate ?? DateTime.Today).Date;
-            var monthStart = new DateTime(selectedMonth.Year, selectedMonth.Month, 1);
+            var monthStart = new DateTime(selectedMonth.Year,selectedMonth.Month,1);
             var monthEnd = monthStart.AddMonths(1);
-            var todayReservations = await _reservationCollection.Find(x =>x.ReservationStatus != "Cancelled" &&x.ReservationStatus != "İptal Edildi" &&x.CheckInDate < today.AddDays(1) &&x.CheckOutDate > today).ToListAsync();
-            var monthlyReservations = await _reservationCollection.Find(x => x.ReservationStatus != "Cancelled" &&x.ReservationStatus != "İptal Edildi" && x.CheckInDate >= monthStart && x.CheckInDate < monthEnd).ToListAsync();
-            var activeHouses = await _houseCollection.Find(x => x.IsActive && x.IsPublished).ToListAsync();
+            var allReservations = await _reservationCollection.Find(x =>x.ReservationStatus != "Cancelled" &&x.ReservationStatus != "İptal Edildi").ToListAsync();
+            var todayReservations = allReservations.Where(x =>x.CheckInDate.Date <= today &&x.CheckOutDate.Date > today).ToList();
+            var monthlyReservations = allReservations.Where(x =>x.CheckInDate.Date >= monthStart && x.CheckInDate.Date < monthEnd).ToList();
+            var activeHouses = await _houseCollection.Find(x =>x.IsActive && x.IsPublished).ToListAsync();
             var activeHouseIds = activeHouses.Select(x => x.HouseId).Where(x => !string.IsNullOrWhiteSpace(x)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var occupiedHouseIds = todayReservations
-                .Where(x =>x.CheckInDate.Date <= today &&
-                    x.CheckOutDate.Date > today &&
-                    !string.IsNullOrWhiteSpace(x.HouseId) &&
-                    activeHouseIds.Contains(x.HouseId))
-                .Select(x => x.HouseId)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToList();
-
+            var occupiedHouseIds = todayReservations.Where(x =>!string.IsNullOrWhiteSpace(x.HouseId) &&activeHouseIds.Contains(x.HouseId)).Select(x => x.HouseId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             var totalHouses = activeHouseIds.Count;
             var occupiedHouses = occupiedHouseIds.Count;
-            var occupancyRate = totalHouses == 0? 0: Math.Round((double)occupiedHouses / totalHouses * 100, 1);
+            var occupancyRate = totalHouses == 0 ? 0 : Math.Round((double)occupiedHouses / totalHouses * 100,1);
 
             return new CalendarStatsDto
             {
-                TodayCheckIns = todayReservations.Count(x =>x.CheckInDate.Date == today),
-                TodayCheckOuts = todayReservations.Count(x =>x.CheckOutDate.Date == today),
-                TonightStays = todayReservations.Count(x =>x.CheckInDate.Date <= today &&x.CheckOutDate.Date > today),
+                TodayCheckIns = allReservations.Count(x =>x.CheckInDate.Date == today),
+                TodayCheckOuts = allReservations.Count(x =>x.CheckOutDate.Date == today),
+                TonightStays = todayReservations.Count,
                 OccupiedHouses = occupiedHouses,
                 TotalHouses = totalHouses,
                 OccupancyRate = occupancyRate,

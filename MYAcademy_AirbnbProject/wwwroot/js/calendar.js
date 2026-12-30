@@ -429,7 +429,7 @@
                     const checkOut = parseDate(x.checkOutDate);
 
                     return checkIn && checkOut &&
-                        checkIn <= date && checkOut > date;
+                        checkIn <= date && checkOut >= date;
                 });
 
                 html += `
@@ -487,7 +487,13 @@
             0
         ).getDate();
 
-        const reservations = filteredReservations();
+        const reservations = filteredReservations().filter(item => {
+            const start = parseDate(item.checkInDate);
+            const end = parseDate(item.checkOutDate);
+
+            return start && end && start <= date && end >= date;
+        });
+
 
         const houses = [
             ...new Map(
@@ -714,16 +720,28 @@
             const start = parseDate(item.checkInDate);
             const end = parseDate(item.checkOutDate);
 
-            return start && end && start <= date && end > date;
+            // Giriş ve çıkış günleri dahil.
+            return start && end &&
+                start <= date &&
+                end >= date;
         });
 
         $("#dayTitle").textContent = formatDate(date);
         $("#daySub").textContent =
-            `${reservations.length} konaklama kaydı`;
+            `${reservations.length} rezervasyon kaydı`;
 
         $("#dayBody").innerHTML = reservations.length
-            ? reservations.map(item => eventRow(item, "stay")).join("")
-            : '<div class="cal-empty">Bu tarihte konaklama bulunmuyor.</div>';
+            ? reservations.map(item => {
+                const checkOut = parseDate(item.checkOutDate);
+
+                const type = checkOut &&
+                    dateKey(checkOut) === key
+                    ? "out"
+                    : "stay";
+
+                return eventRow(item, type);
+            }).join("")
+            : '<div class="cal-empty">Bu tarihte rezervasyon bulunmuyor.</div>';
 
         showModal($("#dayModal"));
         bindEventRows();
