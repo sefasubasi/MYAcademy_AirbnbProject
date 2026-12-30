@@ -35,23 +35,64 @@ Stayora supports **Turkish, English and German** and includes AI-assisted transl
 - Turkish, English and German interface localization.
 
 ### Administration panel
-- Administrator sign-in with cookie-based authentication.
-- Dashboard with reservation, customer, accommodation, revenue, occupancy and review metrics.
-- Accommodation management: create, list and update stays.
-- Category and amenity management.
-- City and district management.
-- Customer management.
-- Reservation management and status updates.
-- Reservation calendar with daily activity, arrivals, departures and occupancy information.
-- Cancellation request management.
-- Guest review moderation, including approval, hiding, editing and deletion workflows.
 
-### AI and localization
-- Resource-based localization using `.resx` files.
-- AI-assisted accommodation title and description translation.
-- AI-supported guest review analysis and insight presentation.
+The administration panel is organized around the dashboard first, followed by the operational modules used to manage the platform.
 
-> AI functionality requires the provider configuration and a valid API credential. Never commit API keys or other secrets to source control.
+1. **Dashboard**
+   - Central overview of platform activity through dynamic statistics.
+   - Reservation, customer, accommodation, revenue, occupancy and review indicators.
+   - Charts that help the administrator follow revenue and reservation/occupancy trends.
+
+2. **Customer management**
+   - View customer contact and profile information.
+   - Follow reservation history and customer activity from the administration interface.
+
+3. **Reservation management**
+   - List and inspect reservation records with related customer and accommodation information.
+   - Follow reservation lifecycle and update reservation statuses.
+   - Review and manage cancellation requests.
+
+4. **Reservation calendar**
+   - Calendar-based view of reservation activity.
+   - Follow arrivals, departures and daily occupancy at a glance.
+
+5. **Accommodation management**
+   - Create, list and update accommodation records.
+   - Manage descriptions, category, location, price, capacity, images and amenities.
+
+6. **Category management**
+   - Maintain the accommodation categories used across the platform.
+
+7. **Amenity management**
+   - Manage facilities that can be associated with accommodation listings.
+
+8. **City and district management**
+   - Maintain location records used by accommodation listings and discovery.
+
+9. **Review management**
+   - Inspect guest reviews and their related accommodation/customer information.
+   - Moderate reviews through approval, hiding, editing and deletion workflows.
+
+### AI-powered features and localization
+
+Stayora integrates Gemini AI into two application workflows. These features are intended to reduce repetitive content work and make guest feedback easier to interpret.
+
+**1. AI-assisted accommodation translation**
+- Administrators can use the translation workflow for accommodation titles and descriptions.
+- The AI service generates translated text for the supported language versions, helping keep listing content consistent across Turkish, English and German.
+- The generated text can be used as translated listing content instead of manually translating each field from scratch.
+- This AI content workflow is separate from the application's interface localization, which uses resource files (`.resx`).
+
+**2. AI-assisted guest review analysis**
+- Review analysis uses guest comments as input and presents AI-generated insights in the administration experience.
+- It helps the administrator interpret the general tone and recurring feedback themes in reviews, rather than having to read every comment in isolation.
+- The analysis is intended as decision support for understanding guest satisfaction; moderation and final administrative decisions remain with the administrator.
+
+**3. Multilingual interface**
+- The application interface supports Turkish (`tr-TR`), English (`en-US`) and German (`de-DE`).
+- Shared interface text is maintained with ASP.NET Core resource files, while AI translation supports accommodation content.
+
+> AI functionality requires the configured provider and a valid API credential. Review AI-generated translations and insights before relying on them. Never commit API keys or other secrets to source control.
 
 ## Screenshots
 
@@ -73,23 +114,27 @@ All screenshots are stored in `MYAcademy_AirbnbProject/wwwroot/Images/`. GitHub 
 
 ![Accommodation detail — additional view](MYAcademy_AirbnbProject/wwwroot/Images/HouseDetail2.png)
 
-![Accommodation management](MYAcademy_AirbnbProject/wwwroot/Images/Houses.png)
+### Administration panel — dashboard first
 
-![Accommodation management — additional view](MYAcademy_AirbnbProject/wwwroot/Images/Houses2.png)
+![Administration dashboard](MYAcademy_AirbnbProject/wwwroot/Images/Dashboard.png)
 
-### Booking and reservation management
-
-![Visitor reservation form](MYAcademy_AirbnbProject/wwwroot/Images/Booking.png)
+### Customer, reservation and calendar management
 
 ![Reservation management](MYAcademy_AirbnbProject/wwwroot/Images/Reservation.png)
 
 ![Reservation calendar](MYAcademy_AirbnbProject/wwwroot/Images/Calender.png)
 
-### Administration and regional management
+### Accommodation and location management
 
-![Administration dashboard](MYAcademy_AirbnbProject/wwwroot/Images/Dashboard.png)
+![Accommodation management](MYAcademy_AirbnbProject/wwwroot/Images/Houses.png)
+
+![Accommodation management — additional view](MYAcademy_AirbnbProject/wwwroot/Images/Houses2.png)
 
 ![Regional management and map](MYAcademy_AirbnbProject/wwwroot/Images/Regions.png)
+
+### Visitor booking flow
+
+![Visitor reservation form](MYAcademy_AirbnbProject/wwwroot/Images/Booking.png)
 
 ### Reviews and AI-assisted analysis
 
@@ -118,53 +163,246 @@ All screenshots are stored in `MYAcademy_AirbnbProject/wwwroot/Images/`. GitHub 
 
 ## Architecture
 
-The project separates request handling, data contracts, domain entities and application services.
+Stayora follows a layered ASP.NET Core MVC structure. Responsibilities are separated between HTTP request handling, DTOs, MongoDB document models, application services, mapping, Razor views and static assets.
+
+### Solution structure
 
 ```text
-MYAcademy_AirbnbProject/
-├── Controllers/
-├── Dtos/
-│   ├── AdminDtos/
-│   ├── AmenityDtos/
-│   ├── AppUserDtos/
-│   ├── CalendarDtos/
-│   ├── CategoryDtos/
-│   ├── CityDtos/
-│   ├── DashboardDtos/
-│   ├── DistrictDtos/
-│   ├── ExploreDtos/
-│   ├── HouseDtos/
-│   ├── ReservationDtos/
-│   ├── ReviewDtos/
-│   └── TranslationDtos/
-├── Entities/
-├── Mapping/
-├── Models/
-├── Resources/
-├── Services/
-│   ├── Abstract/
-│   └── Concrete/
-├── Settings/
-├── ViewComponents/
-├── Views/
-└── wwwroot/
-    ├── css/
-    ├── Images/
-    ├── js/
-    └── lib/
+Stayora/
+├── .gitattributes
+├── .gitignore
+├── MYAcademy_AirbnbProject.slnx
+├── .postman/
+│   └── resources.yaml
+├── postman/
+│   ├── collections/
+│   │   └── Performance Test Sample Collection/
+│   └── globals/
+└── MYAcademy_AirbnbProject/
+    ├── Program.cs
+    ├── SharedResource.cs
+    ├── appsettings.json
+    ├── appsettings.Development.json
+    ├── MYAcademy_AirbnbProject.csproj
+    │
+    ├── Controllers/
+    │   ├── AdminLayoutController.cs
+    │   ├── AdminLoginController.cs
+    │   ├── AmenityController.cs
+    │   ├── AppUserController.cs
+    │   ├── BookingController.cs
+    │   ├── CalendarController.cs
+    │   ├── CategoryController.cs
+    │   ├── CityController.cs
+    │   ├── DistrictController.cs
+    │   ├── ExploreController.cs
+    │   ├── HomeController.cs
+    │   ├── HouseController.cs
+    │   ├── LanguageController.cs
+    │   ├── ReservationController.cs
+    │   ├── ReviewController.cs
+    │   └── TranslationController.cs
+    │
+    ├── Dtos/
+    │   ├── AdminDtos/
+    │   ├── AmenityDtos/
+    │   ├── AppUserDtos/
+    │   ├── CalendarDtos/
+    │   ├── CategoryDtos/
+    │   ├── CityDtos/
+    │   ├── DashboardDtos/
+    │   ├── DistrictDtos/
+    │   ├── ExploreDtos/
+    │   ├── HouseDtos/
+    │   ├── ReservationDtos/
+    │   ├── ReviewDtos/
+    │   └── TranslationDtos/
+    │
+    ├── Entities/
+    │   ├── Admin.cs
+    │   ├── Amenity.cs
+    │   ├── AppUser.cs
+    │   ├── Category.cs
+    │   ├── City.cs
+    │   ├── District.cs
+    │   ├── House.cs
+    │   ├── Reservation.cs
+    │   └── Review.cs
+    │
+    ├── Mapping/
+    │   └── GeneralMapping.cs
+    │
+    ├── Models/
+    │   ├── ErrorViewModel.cs
+    │   └── HomePageViewModel.cs
+    │
+    ├── Services/
+    │   ├── Abstract/
+    │   │   ├── IAdminService.cs
+    │   │   ├── IAITranslationService.cs
+    │   │   ├── IAmenityService.cs
+    │   │   ├── IAppUserService.cs
+    │   │   ├── ICalendarService.cs
+    │   │   ├── ICategoryService.cs
+    │   │   ├── ICityService.cs
+    │   │   ├── IDashboardService.cs
+    │   │   ├── IDistrictService.cs
+    │   │   ├── IHouseService.cs
+    │   │   ├── IReservationService.cs
+    │   │   └── IReviewService.cs
+    │   │
+    │   └── Concrete/
+    │       ├── AdminSeedService.cs
+    │       ├── AdminService.cs
+    │       ├── AITranslationService.cs
+    │       ├── AmenityService.cs
+    │       ├── AppUserService.cs
+    │       ├── CalendarService.cs
+    │       ├── CategoryService.cs
+    │       ├── CityService.cs
+    │       ├── DashboardService.cs
+    │       ├── DistrictService.cs
+    │       ├── HouseService.cs
+    │       ├── ReservationService.cs
+    │       └── ReviewService.cs
+    │
+    ├── Settings/
+    │   └── MongoDbSettings.cs
+    │
+    ├── Resources/
+    │   ├── SharedResource.resx
+    │   ├── SharedResource.en-US.resx
+    │   └── SharedResource.de-DE.resx
+    │
+    ├── ViewComponents/
+    │   ├── AdminLayoutViewComponents/
+    │   ├── CategoryViewComponents/
+    │   └── ReviewViewComponents/
+    │
+    ├── Views/
+    │   ├── AdminLayout/
+    │   ├── AdminLogin/
+    │   ├── Amenity/
+    │   ├── AppUser/
+    │   ├── Booking/
+    │   ├── Calendar/
+    │   ├── Category/
+    │   ├── City/
+    │   ├── District/
+    │   ├── Explore/
+    │   ├── Home/
+    │   ├── House/
+    │   ├── Reservation/
+    │   ├── Review/
+    │   └── Shared/
+    │
+    └── wwwroot/
+        ├── css/
+        ├── Images/
+        ├── js/
+        └── lib/
 ```
 
-### Layer responsibilities
+> Generated `bin/` and `obj/` build folders are intentionally omitted from this overview. Third-party library files under `wwwroot/lib/` are also grouped to keep the tree readable.
 
-- **Controllers:** Handle HTTP requests, coordinate operations and return views or responses.
-- **Entities:** Represent MongoDB documents such as houses, users, reservations and reviews.
-- **DTOs:** Define data structures for create, update, detail and list operations.
-- **Services:** Encapsulate application and data-access operations behind interfaces.
-- **Mapping:** Holds AutoMapper configuration.
-- **Settings:** Contains strongly typed application configuration, including MongoDB settings.
-- **ViewComponents:** Provides reusable layout and page components.
-- **Resources:** Stores localized strings for supported cultures.
-- **Views:** Contains Razor pages for visitor and administration interfaces.
+### Main folders and responsibilities
+
+| Folder / file | Responsibility |
+|---|---|
+| `Program.cs` | Application startup, dependency injection, middleware and route configuration. |
+| `Controllers/` | Receives HTTP requests, calls the relevant services and returns Razor views or action results. |
+| `Dtos/` | Defines data contracts for create, update, detail, list and feature-specific operations. DTOs help avoid binding database entities directly to every view or request. |
+| `Entities/` | Defines the main MongoDB document models, including houses, customers, reservations, reviews and location data. |
+| `Services/Abstract/` | Contains service interfaces that describe the operations exposed to controllers. |
+| `Services/Concrete/` | Contains the implementations of application operations and MongoDB-related workflows. |
+| `Mapping/` | Holds AutoMapper configuration used to map between entities and DTOs. |
+| `Models/` | Contains view models used to compose data for pages, such as the homepage. |
+| `Settings/` | Holds strongly typed configuration models, including MongoDB settings. |
+| `Resources/` | Contains shared localization resources for Turkish, English and German. |
+| `ViewComponents/` | Provides reusable UI components, including admin layout elements and review-related components. |
+| `Views/` | Contains Razor pages grouped by controller and feature. |
+| `wwwroot/css/` | Contains application stylesheets. |
+| `wwwroot/js/` | Contains client-side scripts for calendar, charts, district interactions, reservations and general UI behavior. |
+| `wwwroot/Images/` | Stores project screenshots and image assets used by the application. |
+| `wwwroot/lib/` | Contains client-side dependencies such as Bootstrap, jQuery and jQuery Validation. |
+
+### Controller and feature organization
+
+Controllers are grouped by application responsibility rather than placing all actions in a single controller.
+
+- **Administration:** `AdminLoginController` handles administrator sign-in, while `AdminLayoutController` serves the administration layout and dashboard.
+- **Dashboard:** `DashboardService` and `IDashboardService` provide the dashboard data workflow used by the dashboard interface.
+- **Accommodation:** `HouseController` manages accommodation records; `ExploreController` serves discovery and detail pages.
+- **Reservations:** `BookingController` handles the visitor booking flow, `ReservationController` handles reservation administration, and `CalendarController` provides calendar data.
+- **Customers and reviews:** `AppUserController` manages customer records, while `ReviewController` handles review operations and moderation.
+- **Catalog and locations:** `CategoryController`, `AmenityController`, `CityController` and `DistrictController` manage the supporting catalog and location data.
+- **Language and AI translation:** `LanguageController` handles language selection, and `TranslationController` coordinates accommodation translation requests through the translation service.
+
+### DTO organization
+
+DTOs are separated by feature so that each workflow has clear request and response models.
+
+- `HouseDtos/`: accommodation create, update, detail and result models.
+- `ReservationDtos/`: guest reservation input, reservation creation options, detail, update and result models.
+- `ReviewDtos/`: review create/update/result models, customer-enriched review data and review analysis response models.
+- `CalendarDtos/`: calendar reservations, calendar data and calendar statistics.
+- `DashboardDtos/`: dashboard result data.
+- `TranslationDtos/`: accommodation translation request and response models.
+- `ExploreDtos/`: visitor-facing discovery and accommodation detail view models.
+- `AppUserDtos/`, `CategoryDtos/`, `AmenityDtos/`, `CityDtos/` and `DistrictDtos/`: feature-specific create, update, detail and list/result models.
+- `AdminDtos/`: administrator login input.
+
+### Service flow
+
+A typical request follows this sequence:
+
+```text
+Browser
+   │
+   ▼
+MVC Controller
+   │
+   ▼
+Service Interface (Abstract)
+   │
+   ▼
+Service Implementation (Concrete)
+   │
+   ▼
+MongoDB Driver
+   │
+   ▼
+MongoDB Database
+```
+
+The controller is responsible for coordinating the request and response. Business and data operations are delegated to services, while DTOs define the data passed between application layers. AutoMapper is used where entity-to-DTO or DTO-to-entity mapping is configured.
+
+### AI service organization
+
+AI translation is kept in its own service abstraction and implementation:
+
+- `IAITranslationService.cs` defines the translation service contract.
+- `AITranslationService.cs` implements the AI-assisted translation workflow.
+- `TranslationController.cs` receives translation-related requests.
+- `TranslateHouseRequestDto.cs` and `TranslateHouseResponseDto.cs` define the translation request and response data.
+- The translation workflow is focused on accommodation content; interface text localization is maintained separately through `.resx` resource files.
+
+Review analysis has its own DTOs under `ReviewDtos/`, including `ReviewAnalysisItemDto.cs` and `ReviewAnalysisResponseDto.cs`. Review-related UI components are grouped under `ReviewViewComponents/`.
+
+### Razor view organization
+
+The `Views/` directory follows the MVC convention: each controller's pages are stored in a matching folder. For example, `Views/House/` contains accommodation create, list and update pages; `Views/Reservation/` contains reservation list and cancellation request pages; and `Views/Review/` contains review create, list and update pages.
+
+The shared administration shell is under `Views/AdminLayout/`. Reusable navbar, sidebar, style and script components are placed under `ViewComponents/AdminLayoutViewComponents/` and their Razor templates under `Views/Shared/Components/`.
+
+### Front-end assets
+
+- `calendar.js`: calendar interactions.
+- `chart-config.js`: chart configuration.
+- `district.js`: district-related client-side behavior.
+- `reservation-list.js`: reservation list interactions and filtering.
+- `site.js`: general visitor-side interactions.
+- `stayora.css`, `site.css` and `district.css`: application styling.
 
 ## Database
 
